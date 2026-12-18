@@ -1,5 +1,5 @@
 /** Set false and redeploy to restore the original website. No URL/storage bypass. */
-export const SITE_SUSPENDED: boolean = true;
+export const SITE_SUSPENDED: boolean = false;
 
 export const SUSPENSION_CONTACT = {
   brand: "https://www.tarracoata.com",

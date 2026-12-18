@@ -5,7 +5,7 @@ import { SITE_SUSPENDED, SUSPENSION_CONTACT } from "./suspension";
 const expect = (actual: unknown) => ({ toBe: (expected: unknown) => assert.equal(actual, expected) });
 
 describe("suspension rules", () => {
-  it("enables the centralized suspension", () => expect(SITE_SUSPENDED).toBe(true));
+  it("disables the centralized suspension", () => expect(SITE_SUSPENDED).toBe(false));
   it("uses the requested brand destination", () => expect(SUSPENSION_CONTACT.brand).toBe("https://www.tarracoata.com"));
   it("addresses the support mailbox with the requested subject", () => {
     const url = new URL(SUSPENSION_CONTACT.emailHref);
