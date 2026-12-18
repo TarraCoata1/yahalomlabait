@@ -33,7 +33,7 @@ export type SiteSettings = {
   gtm_container_id: string;
   facebook_pixel_id: string;
   gsc_verification: string;
-  business_hours: Json;
+  business_hours: NonNullable<Json>;
   // Fulfillment
   pickup_enabled: boolean;
   pickup_address: string;

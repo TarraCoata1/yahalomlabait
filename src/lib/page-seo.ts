@@ -18,7 +18,7 @@ export type PageSeo = {
   robots_index: boolean;
   robots_follow: boolean;
   breadcrumb_title: string;
-  schema_jsonld: Json;
+  schema_jsonld: NonNullable<Json>;
   is_active: boolean;
 };
 
