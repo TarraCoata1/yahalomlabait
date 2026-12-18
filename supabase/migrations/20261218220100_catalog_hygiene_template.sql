@@ -11,11 +11,18 @@ UPDATE public.products SET style = 'טבע' WHERE trim(style) = 'טבעי';
 UPDATE public.products SET style = 'קודש' WHERE trim(style) IN ('יהודי', 'יודאיקה');
 UPDATE public.products SET style = 'ריאליסטי-פנטזיה' WHERE trim(style) IN ('ריאליסטי פנטזיה', 'פנטזיה-ריאליסטי');
 
--- 3. Trim trailing hyphens/underscores on malformed product slugs
+-- 3. Trim trailing hyphens/underscores on malformed product slugs (skip collisions)
 --    (keep legacy -> trimmed pairs in src/data/redirects.ts for HTTP 301).
-UPDATE public.products
-SET slug = regexp_replace(regexp_replace(slug, '[-_]+$', ''), '^[-_]+', '')
-WHERE slug ~ '([-_]+$|^[-_]+)';
+UPDATE public.products p
+SET slug = regexp_replace(regexp_replace(p.slug, '[-_]+$', ''), '^[-_]+', '')
+WHERE p.slug ~ '([-_]+$|^[-_]+)'
+  AND regexp_replace(regexp_replace(p.slug, '[-_]+$', ''), '^[-_]+', '') <> ''
+  AND NOT EXISTS (
+    SELECT 1
+    FROM public.products existing
+    WHERE existing.id <> p.id
+      AND existing.slug = regexp_replace(regexp_replace(p.slug, '[-_]+$', ''), '^[-_]+', '')
+  );
 
 -- 4. Update site_settings default contact email & stale large install note.
 UPDATE public.site_settings

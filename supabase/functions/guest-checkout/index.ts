@@ -1,6 +1,7 @@
 // Lovable-native Supabase Edge Function: guest-checkout
 // Recomputes authoritative prices server-side (reading dynamic `site_settings` overrides with
 // safe fallback to canonical SSOT values) while keeping `place_order` revoked from `anon`.
+// Matches production `public.orders` / `public.order_items` columns and `place_order` validation rules.
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 
 const RECT_PRICE: Record<string, { w: number; h: number; price: number }> = {
@@ -33,6 +34,10 @@ const SQUARE_PRICE: Record<string, { w: number; h: number; price: number }> = {
   "100x100": { w: 100, h: 100, price: 1080 },
 };
 
+const VALID_PAYMENT_METHODS = new Set(["bank_transfer", "bit", "cash", "online"]);
+const VALID_SCREW_COLORS = new Set(["silver", "gold", "black"]);
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
@@ -64,6 +69,12 @@ function isIsraeliPhone(phone: string) {
   return /^(05\d{8}|9725\d{8}|0[23489]\d{7}|972[23489]\d{7})$/.test(digits);
 }
 
+function sizeOrientation(sizeId: string): "square" | "rectangle" | null {
+  const parts = sizeId.split("x");
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null;
+  return parts[0] === parts[1] ? "square" : "rectangle";
+}
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
@@ -86,10 +97,19 @@ Deno.serve(async (req) => {
 
   const items = Array.isArray(payload.items) ? payload.items : [];
   const customer = (payload.customer ?? {}) as Record<string, string>;
-  const fulfillment = payload.fulfillment === "pickup" ? "pickup" : "shipping";
+  const rawFulfillment = payload.fulfillment;
+  if (rawFulfillment !== "shipping" && rawFulfillment !== "pickup") {
+    return json({ error: "אופן האספקה אינו תקין." }, 400);
+  }
+  const fulfillment = rawFulfillment;
+  const paymentMethod = String(payload.payment_method ?? "");
+  if (!VALID_PAYMENT_METHODS.has(paymentMethod)) {
+    return json({ error: "אמצעי התשלום שנבחר אינו תקין." }, 400);
+  }
   const addr = (payload.shipping_address ?? null) as Record<string, string> | null;
 
-  if (!items.length || items.length > 30) return json({ error: "העגלה ריקה." }, 400);
+  if (items.length === 0) return json({ error: "העגלה ריקה." }, 400);
+  if (items.length > 50) return json({ error: "ניתן להזמין עד 50 פריטים בהזמנה אחת." }, 400);
   if (!customer.name?.trim() || !customer.email?.includes("@") || !isIsraeliPhone(customer.phone ?? "")) {
     return json({ error: "אנא בדקו את פרטי הקשר." }, 400);
   }
@@ -127,32 +147,85 @@ Deno.serve(async (req) => {
   for (const raw of items) {
     const it = raw as Record<string, unknown>;
     const sizeId = String(it.size_id ?? "");
-    const orientation = it.orientation === "square" ? "square" : "rectangle";
-    const size = orientation === "square" ? SQUARE_PRICE[sizeId] : RECT_PRICE[sizeId];
-    if (!size) return json({ error: `מידה לא מוכרת: ${sizeId}` }, 400);
+    const screwColor = String(it.screw_color ?? "");
+    if (!VALID_SCREW_COLORS.has(screwColor)) {
+      return json({ error: "צבע ברגי התלייה אינו תקין.", code: "invalid_screw_color" }, 400);
+    }
 
-    const qty = Math.max(1, Math.min(20, Math.floor(Number(it.quantity ?? 1))));
+    const rawQty = Number(it.quantity ?? 0);
+    if (!Number.isInteger(rawQty) || rawQty <= 0 || rawQty > 100) {
+      return json({ error: "כמות הפריט אינה תקינה.", code: "invalid_quantity" }, 400);
+    }
+    const qty = rawQty;
+
+    const sizeOrient = sizeOrientation(sizeId);
+    if (!sizeOrient) {
+      return json({ error: `מידה לא מוכרת: ${sizeId}`, code: "invalid_size" }, 400);
+    }
+
     const productId = String(it.product_id ?? "");
     const isCustom = productId.startsWith("custom-print-");
+    let prodName: string;
+    let prodImage: string | null;
+    let prodSku: string | null;
+    let prodOrient: "square" | "rectangle";
+
+    if (isCustom) {
+      if (it.orientation && it.orientation !== sizeOrient) {
+        return json({ error: `המידה ${sizeId} אינה תואמת לפורמט היצירה.`, code: "orientation_mismatch" }, 400);
+      }
+      prodName = "הדפסה בעיצוב אישי";
+      prodImage = null;
+      prodSku = "CUSTOM";
+      prodOrient = sizeOrient;
+    } else {
+      if (!UUID_RE.test(productId)) {
+        return json({ error: "מזהה המוצר אינו תקין.", code: "invalid_product" }, 400);
+      }
+      const { data: prod, error: prodErr } = await admin
+        .from("products")
+        .select("id, name, image_key, sku, orientation")
+        .eq("id", productId)
+        .eq("is_hidden", false)
+        .maybeSingle();
+
+      if (prodErr || !prod) {
+        return json({ error: "המוצר שנבחר אינו זמין.", code: "invalid_product" }, 400);
+      }
+      if (sizeOrient !== prod.orientation) {
+        return json({ error: `המידה ${sizeId} אינה תואמת לפורמט היצירה.`, code: "orientation_mismatch" }, 400);
+      }
+      prodName = prod.name;
+      prodImage = prod.image_key || null;
+      prodSku = prod.sku || null;
+      prodOrient = prod.orientation as "square" | "rectangle";
+    }
+
+    const size = prodOrient === "square" ? SQUARE_PRICE[sizeId] : RECT_PRICE[sizeId];
+    if (!size) return json({ error: `מידה לא מוכרת: ${sizeId}`, code: "invalid_size" }, 400);
+
     const withInst = Boolean(it.with_installation);
     const minDim = Math.min(size.w, size.h);
     const maxDim = Math.max(size.w, size.h);
     const inst = withInst ? (minDim <= 70 && maxDim <= 100 ? installStd : installLarge) : 0;
     const baseUnit = size.price + (isCustom ? customSurcharge : 0);
-    const unitPrice = baseUnit + inst;
 
     subtotal += baseUnit * qty;
     instTotal += inst * qty;
     computedItems.push({
       product_id: productId,
+      product_name: prodName,
+      product_image: prodImage,
+      sku: prodSku,
       size_id: sizeId,
       size_label: String(it.size_label ?? sizeId),
-      orientation,
+      screw_color: screwColor,
+      orientation: prodOrient,
       with_installation: withInst,
       installation_fee: inst,
       quantity: qty,
-      unit_price: unitPrice,
-      line_total: unitPrice * qty,
+      unit_price: baseUnit,
+      line_total: baseUnit * qty,
       customization: (it.customization ?? {}) as Record<string, unknown>,
     });
   }
@@ -172,21 +245,22 @@ Deno.serve(async (req) => {
     .from("orders")
     .insert({
       user_id: null,
-      customer_name: customer.name.trim(),
-      customer_email: customer.email.trim(),
-      customer_phone: customer.phone.trim(),
-      payment_method: String(payload.payment_method ?? "bit"),
-      payment_meta: { method_label: String(payload.payment_label ?? payload.payment_method ?? "") },
-      fulfillment,
-      shipping_address: fulfillment === "shipping" ? addr : {},
-      notes: orderNotes,
+      status: "pending_payment",
+      payment_method: paymentMethod,
+      payment_status: "pending",
+      payment_meta: { method_label: String(payload.payment_label ?? paymentMethod) },
+      currency: "ILS",
       subtotal,
       shipping_fee: shippingFee,
       installation_fee: instTotal,
       discount: 0,
       total,
-      status: "new",
-      payment_status: "pending",
+      customer_name: customer.name.trim(),
+      customer_email: customer.email.trim(),
+      customer_phone: customer.phone.trim(),
+      shipping_address: fulfillment === "shipping" ? addr : {},
+      fulfillment_type: fulfillment,
+      notes: orderNotes || null,
     })
     .select("id, order_number")
     .single();
@@ -197,7 +271,10 @@ Deno.serve(async (req) => {
     .from("order_items")
     .insert(computedItems.map((ci) => ({ ...ci, order_id: order.id })));
 
-  if (itemsErr) return json({ error: "שגיאה בשמירת פריטי ההזמנה." }, 500);
+  if (itemsErr) {
+    await admin.from("orders").delete().eq("id", order.id);
+    return json({ error: "שגיאה בשמירת פריטי ההזמנה." }, 500);
+  }
 
   return json(
     {
