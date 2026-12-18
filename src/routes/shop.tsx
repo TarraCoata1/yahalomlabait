@@ -3,7 +3,7 @@ import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Search, X } from "lucide-react";
+import { Search, SlidersHorizontal, X } from "lucide-react";
 import { FROM_PRICE, fromPriceFor } from "@/data/pricing";
 import { ensureScrollTrigger, gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 import {
@@ -118,6 +118,7 @@ export function ShopCatalogView({
   const [query, setQuery] = useState(initialQuery);
   const [styles, setStyles] = useState<string[]>([]);
   const [colors, setColors] = useState<string[]>([]);
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
   const catalogRef = useRef<HTMLDivElement>(null);
   const revealedIdsRef = useRef<Set<string>>(new Set());
@@ -338,21 +339,21 @@ export function ShopCatalogView({
       <nav aria-label="קולקציות" className="mb-8 flex flex-wrap gap-2">
         <Link
           to="/shop"
-          className={`min-h-10 inline-flex items-center border px-4 text-sm transition-colors ${
-            !cat ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian" : "border-hairline text-foreground hover:border-bronze"
+          className={`rounded-full min-h-11 md:min-h-10 inline-flex items-center border px-4 text-sm transition-colors ${
+            !cat ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian" : "border-hairline text-foreground hover:border-copper-deep"
           }`}
         >
           הכל
         </Link>
         <Link
           to="/shop/square"
-          className="min-h-10 inline-flex items-center border border-hairline px-4 text-sm text-foreground transition-colors hover:border-bronze"
+          className="rounded-full min-h-11 md:min-h-10 inline-flex items-center border border-hairline px-4 text-sm text-foreground transition-colors hover:border-copper-deep"
         >
           מרובעות
         </Link>
         <Link
           to="/shop/rectangle"
-          className="min-h-10 inline-flex items-center border border-hairline px-4 text-sm text-foreground transition-colors hover:border-bronze"
+          className="rounded-full min-h-11 md:min-h-10 inline-flex items-center border border-hairline px-4 text-sm text-foreground transition-colors hover:border-copper-deep"
         >
           מלבניות
         </Link>
@@ -361,10 +362,10 @@ export function ShopCatalogView({
             key={c.id}
             to="/shop/$category"
             params={{ category: c.slug }}
-            className={`min-h-10 inline-flex items-center border px-4 text-sm transition-colors ${
+            className={`rounded-full min-h-11 md:min-h-10 inline-flex items-center border px-4 text-sm transition-colors ${
               cat === c.slug
-                ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian"
-                : "border-hairline text-foreground hover:border-bronze"
+                ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian"
+                : "border-hairline text-foreground hover:border-copper-deep"
             }`}
           >
             {c.name}
@@ -372,9 +373,22 @@ export function ShopCatalogView({
         ))}
       </nav>
 
-      <div className="grid gap-10 lg:grid-cols-[248px_minmax(0,1fr)]">
+      <div className="grid gap-6 lg:grid-cols-[248px_minmax(0,1fr)] lg:gap-10">
         {/* Sidebar Filters */}
-        <aside className="space-y-6">
+        <button
+          type="button"
+          onClick={() => setFiltersOpen((v) => !v)}
+          aria-expanded={filtersOpen}
+          aria-controls="shop-filters"
+          className="rounded-full inline-flex min-h-11 items-center justify-center gap-2 border border-hairline px-4 text-sm text-foreground transition-colors hover:border-copper-deep active:scale-[0.97] lg:hidden"
+        >
+          <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+          {filtersOpen ? "הסתרת סינון" : "סינון לפי פורמט, סגנון וצבע"}
+          {styles.length + colors.length + (orient !== "all" ? 1 : 0) > 0 && (
+            <bdi className="tabular-nums text-copper-deep">({styles.length + colors.length + (orient !== "all" ? 1 : 0)})</bdi>
+          )}
+        </button>
+        <aside id="shop-filters" className={`space-y-6 lg:block ${filtersOpen ? "block" : "hidden"}`}>
           <div className="border-t border-hairline pt-5">
             <h2 className="mb-3 font-sans text-xs font-semibold tracking-wider text-foreground">פורמט היצירה</h2>
             <div className="flex flex-wrap gap-2">
@@ -382,10 +396,10 @@ export function ShopCatalogView({
                 type="button"
                 onClick={() => onSearchChange({ orient: "all" })}
                 aria-pressed={orient === "all"}
-                className={`min-h-9 border px-3 text-xs transition-colors ${
+                className={`rounded-full min-h-11 border px-3 text-xs transition-colors lg:min-h-9 ${
                   orient === "all"
-                    ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian"
-                    : "border-hairline hover:border-bronze"
+                    ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian"
+                    : "border-hairline hover:border-copper-deep"
                 }`}
               >
                 הכל
@@ -396,10 +410,10 @@ export function ShopCatalogView({
                   type="button"
                   onClick={() => onSearchChange({ orient: o.id })}
                   aria-pressed={orient === o.id}
-                  className={`inline-flex min-h-9 items-center gap-1.5 border px-3 text-xs transition-colors ${
+                  className={`rounded-full inline-flex min-h-11 lg:min-h-9 items-center gap-1.5 border px-3 text-xs transition-colors ${
                     orient === o.id
-                      ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian"
-                      : "border-hairline hover:border-bronze"
+                      ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian"
+                      : "border-hairline hover:border-copper-deep"
                   }`}
                 >
                   <span aria-hidden="true" className="block w-3 border border-current opacity-70" style={{ aspectRatio: o.ratio }} />
@@ -408,7 +422,7 @@ export function ShopCatalogView({
               ))}
             </div>
             {orient !== "all" && (
-              <Link to={orientationPath(orient)} className="mt-3 inline-block text-xs text-bronze underline underline-offset-4">
+              <Link to={orientationPath(orient)} className="mt-3 inline-block text-xs text-copper-deep underline underline-offset-4">
                 לעמוד הקולקציה המלא
               </Link>
             )}
@@ -417,14 +431,14 @@ export function ShopCatalogView({
           {allStyles.length > 0 && (
             <div className="border-t border-hairline pt-5">
               <h2 className="mb-3 font-sans text-xs font-semibold tracking-wider text-foreground">סגנון</h2>
-              <div className="space-y-2">
+              <div className="grid grid-cols-2 gap-x-3 lg:block lg:space-y-2">
                 {allStyles.map((s) => (
-                  <label key={s} className="flex min-h-7 cursor-pointer items-center gap-2.5 text-sm text-ink-secondary hover:text-foreground">
+                  <label key={s} className="flex min-h-11 lg:min-h-7 cursor-pointer items-center gap-2.5 text-sm text-ink-secondary hover:text-foreground">
                     <input
                       type="checkbox"
                       checked={styles.includes(s)}
                       onChange={() => toggle(styles, s, setStyles)}
-                      className="h-4 w-4 accent-bronze"
+                      className="h-4 w-4 accent-copper-deep"
                     />
                     <span>{s}</span>
                   </label>
@@ -443,10 +457,10 @@ export function ShopCatalogView({
                     type="button"
                     onClick={() => toggle(colors, c, setColors)}
                     aria-pressed={colors.includes(c)}
-                    className={`min-h-8 border px-2.5 text-xs transition-colors ${
+                    className={`rounded-full min-h-11 min-w-11 border px-2.5 text-xs transition-colors lg:min-h-8 lg:min-w-0 ${
                       colors.includes(c)
-                        ? "border-bronze bg-bronze-tint text-foreground font-medium"
-                        : "border-hairline text-ink-secondary hover:border-bronze"
+                        ? "border-copper-deep bg-copper-tint text-foreground font-medium"
+                        : "border-hairline text-ink-secondary hover:border-copper-deep"
                     }`}
                   >
                     {c}
@@ -459,7 +473,7 @@ export function ShopCatalogView({
           <div className="border-t border-hairline pt-5 text-xs leading-relaxed text-muted-foreground">
             <h2 className="mb-1.5 font-sans text-xs font-semibold tracking-wider text-foreground">מחיר</h2>
             <p className="tabular-nums-bidi">
-              החל מ־<bdi>₪{FROM_PRICE}</bdi> כולל מע״מ. המידות נקבעות לפי פורמט היצירה (מרובע או מלבני) עם אפשרות להתקנה מקצועית.
+              החל מ־<bdi dir="ltr">₪{FROM_PRICE}</bdi> כולל מע״מ. המידות נקבעות לפי פורמט היצירה (מרובע או מלבני) עם אפשרות להתקנה מקצועית.
             </p>
           </div>
         </aside>
@@ -477,14 +491,14 @@ export function ShopCatalogView({
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="חיפוש לפי שם, סגנון או צבע…"
                 aria-label="חיפוש בקטלוג"
-                className="h-11 w-full border border-hairline bg-gallery-elevated ps-9 pe-9 text-sm outline-none transition-colors focus:border-bronze"
+                className="rounded-full h-11 w-full border border-hairline bg-gallery-elevated ps-9 pe-11 text-sm outline-none transition-colors focus:border-copper-deep"
               />
               {query && (
                 <button
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="נקה חיפוש"
-                  className="absolute top-1/2 end-2 grid h-7 w-7 -translate-y-1/2 place-items-center text-muted-foreground hover:text-foreground"
+                  className="absolute top-1/2 end-0 grid h-11 w-11 -translate-y-1/2 place-items-center text-muted-foreground hover:text-foreground"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -503,7 +517,7 @@ export function ShopCatalogView({
                     sort: e.target.value as "featured" | "price-asc" | "price-desc" | "newest" | "title-asc",
                   })
                 }
-                className="h-11 border border-hairline bg-gallery-elevated px-3 text-sm outline-none focus:border-bronze"
+                className="rounded-full h-11 border border-hairline bg-gallery-elevated px-3 text-sm outline-none focus:border-copper-deep"
               >
                 <option value="featured">מומלצים</option>
                 <option value="price-asc">מחיר: מהנמוך לגבוה</option>
@@ -521,7 +535,7 @@ export function ShopCatalogView({
               <button
                 type="button"
                 onClick={resetAll}
-                className="inline-flex min-h-8 items-center gap-1 border border-hairline px-3 text-xs text-foreground hover:border-bronze"
+                className="rounded-full inline-flex min-h-8 items-center gap-1 border border-hairline px-3 text-xs text-foreground hover:border-copper-deep"
               >
                 <X className="h-3 w-3" aria-hidden="true" />
                 אפס את כל הסינונים
@@ -530,7 +544,7 @@ export function ShopCatalogView({
           )}
 
           {filtered.length === 0 ? (
-            <div className="border border-hairline bg-gallery-surface px-6 py-16 text-center">
+            <div className="rounded-3xl border border-hairline bg-gallery-surface px-6 py-16 text-center">
               <h2 className="font-display text-2xl text-foreground">לא נמצאו יצירות תואמות</h2>
               <p className="mt-2 text-sm text-muted-foreground">
                 {query ? `אין תוצאות עבור "${query}".` : "נסו לשנות או לאפס את הסינונים שנבחרו."}
@@ -571,7 +585,7 @@ export function ShopCatalogView({
           )}
 
           <p className="mt-10 border-t border-hairline pt-5 text-xs text-muted-foreground tabular-nums-bidi">
-            * המחירים החל מ־<bdi>₪{FROM_PRICE}</bdi> כולל מע״מ (מידה <bdi>15×20 ס״מ</bdi>). המידות הזמינות נגזרות מפורמט היצירה, והתקנה מקצועית אופציונלית זמינה בעמוד המוצר.
+            * המחירים החל מ־<bdi dir="ltr">₪{FROM_PRICE}</bdi> כולל מע״מ (מידה <bdi dir="ltr">15×20 ס״מ</bdi>). המידות הזמינות נגזרות מפורמט היצירה, והתקנה מקצועית אופציונלית זמינה בעמוד המוצר.
           </p>
         </section>
       </div>

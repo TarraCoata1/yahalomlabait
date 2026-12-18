@@ -1,6 +1,6 @@
 import { describe, it } from "node:test";
 import { strict as assert } from "node:assert";
-import { SITE_SUSPENDED, SUSPENSION_CONTACT } from "./suspension";
+import { SITE_SUSPENDED, SUSPENSION_CONTACT } from "./suspension.ts";
 
 const expect = (actual: unknown) => ({ toBe: (expected: unknown) => assert.equal(actual, expected) });
 

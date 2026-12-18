@@ -234,7 +234,7 @@ function CustomPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 md:px-8 md:py-16">
       <header className="mx-auto max-w-2xl text-center">
-        <p className="text-xs font-medium tracking-[0.18em] text-bronze">הקשבה לחלל · עיצוב אישי</p>
+        <p className="text-xs font-medium tracking-[0.18em] text-copper-deep">הקשבה לחלל · עיצוב אישי</p>
         <h1 className="text-display-section mt-3 text-foreground">היצירה שלך, על זכוכית פרימיום</h1>
         <p className="mt-3 text-sm text-ink-secondary md:text-base">
           העלו תמונה ללא צורך בהתחברות, או ענו על שאלון קצר להתאמה לחלל. הצוות שלנו בודק כל קובץ ושולח הוכחה דיגיטלית לפני ההדפסה.
@@ -244,7 +244,7 @@ function CustomPage() {
         <div className="mt-8">
           <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums-bidi">
             <span>שלב {step} מתוך 4</span>
-            <span className="font-medium text-bronze">{progressPct}% הושלם</span>
+            <span className="font-medium text-copper-deep">{progressPct}% הושלם</span>
           </div>
           <div
             role="progressbar"
@@ -255,21 +255,21 @@ function CustomPage() {
             className="mt-2 h-1.5 w-full overflow-hidden bg-hairline"
           >
             <div
-              className="h-full bg-bronze transition-[width] duration-300 ease-out"
+              className="h-full bg-copper-deep transition-[width] duration-300 ease-out"
               style={{ width: `${progressPct}%` }}
             />
           </div>
         </div>
 
         {/* Mode Toggle */}
-        <div role="tablist" aria-label="בחירת מסלול" className="mt-6 inline-flex border border-hairline bg-gallery-surface p-0.5">
+        <div role="tablist" aria-label="בחירת מסלול" className="rounded-full mt-6 inline-flex border border-hairline bg-gallery-surface p-0.5">
           <button
             type="button"
             role="tab"
             aria-selected={mode === "upload"}
             onClick={() => setMode("upload")}
-            className={`inline-flex min-h-10 items-center gap-2 px-5 text-sm font-medium transition-colors ${
-              mode === "upload" ? "bg-obsidian text-gallery-canvas dark:bg-bronze dark:text-obsidian" : "text-muted-foreground hover:text-foreground"
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors ${
+              mode === "upload" ? "bg-obsidian text-gallery-canvas dark:bg-copper-deep dark:text-obsidian" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Upload className="h-4 w-4" aria-hidden="true" />
@@ -280,8 +280,8 @@ function CustomPage() {
             role="tab"
             aria-selected={mode === "quiz"}
             onClick={() => setMode("quiz")}
-            className={`inline-flex min-h-10 items-center gap-2 px-5 text-sm font-medium transition-colors ${
-              mode === "quiz" ? "bg-obsidian text-gallery-canvas dark:bg-bronze dark:text-obsidian" : "text-muted-foreground hover:text-foreground"
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors ${
+              mode === "quiz" ? "bg-obsidian text-gallery-canvas dark:bg-copper-deep dark:text-obsidian" : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Compass className="h-4 w-4" aria-hidden="true" />
@@ -293,8 +293,8 @@ function CustomPage() {
       {mode === "quiz" ? (
         <section className="mx-auto mt-12 max-w-4xl space-y-8 border-t border-hairline pt-10">
           <div className="grid gap-6 md:grid-cols-2">
-            <fieldset className="border border-hairline bg-gallery-elevated p-5">
-              <legend className="px-2 text-xs font-medium text-bronze">1. תאורה בחלל</legend>
+            <fieldset className="rounded-2xl border border-hairline bg-gallery-elevated p-5">
+              <legend className="px-2 text-xs font-medium text-copper-deep">1. תאורה בחלל</legend>
               <div className="mt-2 flex flex-col gap-2">
                 {QUIZ_LIGHT.map((l) => (
                   <button
@@ -302,8 +302,8 @@ function CustomPage() {
                     type="button"
                     onClick={() => { setQuizLight(l); setStep((s) => (s < 2 ? 2 : s)); }}
                     aria-pressed={quizLight === l}
-                    className={`min-h-11 border px-4 text-start text-sm transition-colors ${
-                      quizLight === l ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian" : "border-hairline hover:border-bronze"
+                    className={`rounded-full min-h-11 border px-4 text-start text-sm transition-colors ${
+                      quizLight === l ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian" : "border-hairline hover:border-copper-deep"
                     }`}
                   >
                     {l}
@@ -312,8 +312,8 @@ function CustomPage() {
               </div>
             </fieldset>
 
-            <fieldset className="border border-hairline bg-gallery-elevated p-5">
-              <legend className="px-2 text-xs font-medium text-bronze">2. סגנון עיצוב</legend>
+            <fieldset className="rounded-2xl border border-hairline bg-gallery-elevated p-5">
+              <legend className="px-2 text-xs font-medium text-copper-deep">2. סגנון עיצוב</legend>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {QUIZ_STYLE.map((s) => (
                   <button
@@ -321,8 +321,8 @@ function CustomPage() {
                     type="button"
                     onClick={() => { setQuizStyle(s); setStep((prev) => (prev < 3 ? 3 : prev)); }}
                     aria-pressed={quizStyle === s}
-                    className={`min-h-11 border px-3 text-start text-xs transition-colors ${
-                      quizStyle === s ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian" : "border-hairline hover:border-bronze"
+                    className={`rounded-full min-h-11 border px-3 text-start text-xs transition-colors ${
+                      quizStyle === s ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian" : "border-hairline hover:border-copper-deep"
                     }`}
                   >
                     {s}
@@ -331,8 +331,8 @@ function CustomPage() {
               </div>
             </fieldset>
 
-            <fieldset className="border border-hairline bg-gallery-elevated p-5">
-              <legend className="px-2 text-xs font-medium text-bronze">3. רוחב הקיר / הרהיט</legend>
+            <fieldset className="rounded-2xl border border-hairline bg-gallery-elevated p-5">
+              <legend className="px-2 text-xs font-medium text-copper-deep">3. רוחב הקיר / הרהיט</legend>
               <div className="mt-2 flex flex-col gap-2">
                 {QUIZ_WALL.map((w, idx) => (
                   <button
@@ -345,8 +345,8 @@ function CustomPage() {
                       setStep(4);
                     }}
                     aria-pressed={quizWallIdx === idx}
-                    className={`min-h-11 border px-4 text-start text-sm transition-colors ${
-                      quizWallIdx === idx ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian" : "border-hairline hover:border-bronze"
+                    className={`rounded-full min-h-11 border px-4 text-start text-sm transition-colors ${
+                      quizWallIdx === idx ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian" : "border-hairline hover:border-copper-deep"
                     }`}
                   >
                     {w.label}
@@ -355,8 +355,8 @@ function CustomPage() {
               </div>
             </fieldset>
 
-            <fieldset className="border border-hairline bg-gallery-elevated p-5">
-              <legend className="px-2 text-xs font-medium text-bronze">4. פלטת צבעים</legend>
+            <fieldset className="rounded-2xl border border-hairline bg-gallery-elevated p-5">
+              <legend className="px-2 text-xs font-medium text-copper-deep">4. פלטת צבעים</legend>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 {QUIZ_PALETTE.map((p) => (
                   <button
@@ -364,8 +364,8 @@ function CustomPage() {
                     type="button"
                     onClick={() => { setQuizPalette(p); setStep(4); }}
                     aria-pressed={quizPalette === p}
-                    className={`min-h-11 border px-3 text-start text-xs transition-colors ${
-                      quizPalette === p ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian" : "border-hairline hover:border-bronze"
+                    className={`rounded-full min-h-11 border px-3 text-start text-xs transition-colors ${
+                      quizPalette === p ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian" : "border-hairline hover:border-copper-deep"
                     }`}
                   >
                     {p}
@@ -378,7 +378,7 @@ function CustomPage() {
           <div className="border-t border-hairline pt-8">
             <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <p className="text-xs font-medium text-bronze">המלצות הגלריה לחלל שלך</p>
+                <p className="text-xs font-medium text-copper-deep">המלצות הגלריה לחלל שלך</p>
                 <h2 className="font-display text-2xl text-foreground">
                   יצירות מותאמות ({orientationLabel(QUIZ_WALL[quizWallIdx].orient)})
                 </h2>
@@ -395,9 +395,9 @@ function CustomPage() {
           </div>
         </section>
       ) : (
-        <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
+        <div className="mt-12 grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
           {/* STICKY Live Wall-Scale Preview */}
-          <div className="lg:sticky lg:top-24 lg:self-start">
+          <div className="lg:sticky lg:top-24 lg:self-start lg:pb-4">
             <WallScalePreview
               src={primaryPreview ?? catCustom}
               alt={primaryPreview ? "תצוגה מקדימה של היצירה שלך" : "דוגמה להדפסה על זכוכית מחוסמת"}
@@ -409,7 +409,7 @@ function CustomPage() {
             />
             {dpiFeedback && (
               <p
-                className={`mt-3 border px-3 py-2 text-xs tabular-nums-bidi ${
+                className={`rounded-xl mt-3 border px-3 py-2 text-xs tabular-nums-bidi ${
                   dpiFeedback.level === "warning"
                     ? "border-amber-500/40 bg-amber-500/10 text-foreground"
                     : "border-hairline bg-gallery-surface text-ink-secondary"
@@ -423,13 +423,13 @@ function CustomPage() {
           {/* 4-Step Configuration Form */}
           <div className="space-y-6">
             {/* Step 1: Guest Upload (NO Sign-In Wall!) */}
-            <section onFocus={() => setStep(1)} className="border border-hairline bg-gallery-elevated p-6">
+            <section onFocus={() => setStep(1)} className="rounded-2xl border border-hairline bg-gallery-elevated p-6">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-xl text-foreground">1. העלאת קבצים (ללא התחברות)</h2>
                 <span className="tabular-nums-bidi text-xs text-muted-foreground">{uploads.length}/{MAX_FILES}</span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
-                JPG / PNG / WEBP / HEIC / SVG / PDF / AI / EPS · עד <bdi>{MAX_FILE_MB}MB</bdi> לקובץ
+                JPG / PNG / WEBP / HEIC / SVG / PDF / AI / EPS · עד <bdi dir="ltr">{MAX_FILE_MB}MB</bdi> לקובץ
               </p>
               <input
                 ref={fileRef}
@@ -449,11 +449,11 @@ function CustomPage() {
                   setDragOver(false);
                   if (e.dataTransfer.files?.length) void handleFiles(e.dataTransfer.files);
                 }}
-                className={`mt-4 flex min-h-28 w-full flex-col items-center justify-center gap-2 border border-dashed px-4 py-6 text-sm transition-colors ${
-                  dragOver ? "border-bronze bg-bronze-tint" : "border-hairline bg-gallery-surface hover:border-bronze"
+                className={`rounded-full mt-4 flex min-h-28 w-full flex-col items-center justify-center gap-2 border border-dashed px-4 py-6 text-sm transition-colors ${
+                  dragOver ? "border-copper-deep bg-copper-tint" : "border-hairline bg-gallery-surface hover:border-copper-deep"
                 }`}
               >
-                <Upload className="h-5 w-5 text-bronze" aria-hidden="true" />
+                <Upload className="h-5 w-5 text-copper-deep" aria-hidden="true" />
                 <span>{uploads.length ? "הוסף קבצים נוספים" : "בחר קבצים או גרור לכאן"}</span>
               </button>
 
@@ -461,7 +461,7 @@ function CustomPage() {
                 <ul className="mt-4 divide-y divide-hairline border-t border-hairline">
                   {uploads.map((u) => (
                     <li key={u.id} className="flex items-center gap-3 py-3">
-                      <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden border border-hairline bg-gallery-surface">
+                      <div className="rounded-xl grid h-12 w-12 shrink-0 place-items-center overflow-hidden border border-hairline bg-gallery-surface">
                         {u.previewUrl ? (
                           <img src={u.previewUrl} alt="" className="h-full w-full object-cover" />
                         ) : (
@@ -470,10 +470,10 @@ function CustomPage() {
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="truncate text-sm text-foreground">{u.file.name}</div>
-                        <div className="tabular-nums-bidi text-xs text-muted-foreground"><bdi>{formatSize(u.file.size)}</bdi></div>
+                        <div className="tabular-nums-bidi text-xs text-muted-foreground"><bdi dir="ltr">{formatSize(u.file.size)}</bdi></div>
                         {u.status === "uploading" && (
                           <div className="mt-1.5 h-1 w-full overflow-hidden bg-hairline">
-                            <div className="h-full bg-bronze transition-all" style={{ width: `${u.progress}%` }} />
+                            <div className="h-full bg-copper-deep transition-all" style={{ width: `${u.progress}%` }} />
                           </div>
                         )}
                         {u.status === "error" && (
@@ -484,7 +484,7 @@ function CustomPage() {
                         )}
                       </div>
                       <div className="flex items-center gap-1">
-                        {u.status === "uploading" && <Loader2 className="h-4 w-4 animate-spin text-bronze" aria-hidden="true" />}
+                        {u.status === "uploading" && <Loader2 className="h-4 w-4 animate-spin text-copper-deep" aria-hidden="true" />}
                         {u.status === "done" && <Check className="h-4 w-4 text-success" aria-hidden="true" />}
                         <button
                           type="button"
@@ -502,7 +502,7 @@ function CustomPage() {
             </section>
 
             {/* Step 2: Format & Size */}
-            <section onFocus={() => setStep(2)} className="border border-hairline bg-gallery-elevated p-6">
+            <section onFocus={() => setStep(2)} className="rounded-2xl border border-hairline bg-gallery-elevated p-6">
               <h2 className="font-display text-xl text-foreground">2. בחירת פורמט ומידה</h2>
               <fieldset className="mt-4">
                 <legend className="text-xs text-muted-foreground">פורמט היצירה</legend>
@@ -510,8 +510,8 @@ function CustomPage() {
                   {ORIENTATIONS.map((o) => (
                     <label
                       key={o.id}
-                      className={`flex min-h-11 cursor-pointer items-center gap-2 border px-3 text-sm transition-colors ${
-                        orientation === o.id ? "border-obsidian bg-gallery-surface font-medium dark:border-bronze" : "border-hairline hover:border-bronze"
+                      className={`rounded-full flex min-h-11 cursor-pointer items-center gap-2 border px-3 text-sm transition-colors ${
+                        orientation === o.id ? "border-obsidian bg-gallery-surface font-medium dark:border-copper-deep" : "border-hairline hover:border-copper-deep"
                       }`}
                     >
                       <input
@@ -520,7 +520,7 @@ function CustomPage() {
                         value={o.id}
                         checked={orientation === o.id}
                         onChange={() => { setOrientation(o.id); setSizeIdx(0); setStep(2); }}
-                        className="h-4 w-4 accent-bronze"
+                        className="h-4 w-4 accent-copper-deep"
                       />
                       <span aria-hidden="true" className="block w-4 border border-current opacity-70" style={{ aspectRatio: o.ratio }} />
                       <span>{o.label}</span>
@@ -535,10 +535,10 @@ function CustomPage() {
                     type="button"
                     onClick={() => { setSizeIdx(i); setStep(3); }}
                     aria-pressed={size.id === s.id}
-                    className={`min-h-14 border px-2.5 py-2 text-center transition-colors active:scale-[0.97] ${
+                    className={`rounded-full min-h-14 border px-2.5 py-2 text-center transition-colors active:scale-[0.97] ${
                       size.id === s.id
-                        ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian"
-                        : "border-hairline hover:border-bronze"
+                        ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian"
+                        : "border-hairline hover:border-copper-deep"
                     }`}
                   >
                     <div className="tabular-nums-bidi text-xs font-medium"><bdi dir="ltr">{s.w}×{s.h}</bdi> ס״מ</div>
@@ -551,7 +551,7 @@ function CustomPage() {
             </section>
 
             {/* Step 3: Standoff Hardware & Installation */}
-            <section onFocus={() => setStep(3)} className="border border-hairline bg-gallery-elevated p-6 space-y-5">
+            <section onFocus={() => setStep(3)} className="rounded-2xl border border-hairline bg-gallery-elevated p-6 space-y-5">
               <div>
                 <div className="mb-3 flex items-center justify-between">
                   <h2 className="font-display text-xl text-foreground">3. ברגי סטנד־אוף והתקנה</h2>
@@ -565,8 +565,8 @@ function CustomPage() {
                       onClick={() => { setScrewColor(opt.id); setStep(3); }}
                       aria-label={`ברגי סטנד־אוף בגימור ${opt.label}`}
                       aria-pressed={screwColor === opt.id}
-                      className={`inline-flex min-h-11 items-center gap-2 border py-1.5 ps-2 pe-4 text-sm transition-colors ${
-                        screwColor === opt.id ? "border-obsidian bg-gallery-surface font-medium dark:border-bronze" : "border-hairline hover:border-bronze"
+                      className={`rounded-full inline-flex min-h-11 items-center gap-2 border py-1.5 ps-2 pe-4 text-sm transition-colors ${
+                        screwColor === opt.id ? "border-obsidian bg-gallery-surface font-medium dark:border-copper-deep" : "border-hairline hover:border-copper-deep"
                       }`}
                     >
                       <span aria-hidden="true" className="h-5 w-5 rounded-full ring-1 ring-black/15" style={{ background: opt.swatch }} />
@@ -578,45 +578,45 @@ function CustomPage() {
               </div>
 
               <label
-                className={`flex cursor-pointer items-start gap-3 border p-4 transition-colors ${
-                  withInstall ? "border-bronze bg-bronze-tint/60" : "border-hairline hover:border-bronze"
+                className={`rounded-2xl flex cursor-pointer items-start gap-3 border p-4 transition-colors ${
+                  withInstall ? "border-copper-deep bg-copper-tint/60" : "border-hairline hover:border-copper-deep"
                 }`}
               >
                 <input
                   type="checkbox"
                   checked={withInstall}
                   onChange={(e) => { setWithInstall(e.target.checked); setStep(4); }}
-                  className="mt-1 h-4 w-4 accent-bronze"
+                  className="mt-1 h-4 w-4 accent-copper-deep"
                 />
                 <div className="flex-1 text-xs leading-relaxed text-muted-foreground">
                   <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
-                    <Wrench className="h-4 w-4 text-bronze" aria-hidden="true" />
+                    <Wrench className="h-4 w-4 text-copper-deep" aria-hidden="true" />
                     הוסף התקנה מקצועית בבית
                   </div>
                   <p className="mt-1 tabular-nums-bidi">
-                    עד <bdi>70×100 ס״מ</bdi>: <bdi>₪{INSTALLATION_STANDARD_ILS}</bdi> · מעל <bdi>70×100 ס״מ</bdi>: <bdi>₪{INSTALLATION_LARGE_ILS}</bdi> (כולל מע״מ).
+                    עד <bdi dir="ltr">70×100 ס״מ</bdi>: <bdi dir="ltr">₪{INSTALLATION_STANDARD_ILS}</bdi> · מעל <bdi dir="ltr">70×100 ס״מ</bdi>: <bdi dir="ltr">₪{INSTALLATION_LARGE_ILS}</bdi> (כולל מע״מ).
                   </p>
                 </div>
-                <div className="tabular-nums-bidi text-sm font-semibold text-bronze"><bdi>+₪{installFee}</bdi></div>
+                <div className="tabular-nums-bidi text-sm font-semibold text-copper-deep"><bdi dir="ltr">+₪{installFee}</bdi></div>
               </label>
             </section>
 
             {/* Step 4: Transparent Pricing Breakdown & Order */}
-            <section onFocus={() => setStep(4)} className="border border-hairline bg-gallery-elevated p-6">
+            <section onFocus={() => setStep(4)} className="rounded-2xl border border-hairline bg-gallery-elevated p-6">
               <h2 className="font-display text-xl text-foreground">4. פירוט מחיר והוספה לעגלה</h2>
               <dl className="mt-4 space-y-2 border-b border-hairline pb-4 text-sm tabular-nums-bidi">
                 <div className="flex justify-between text-muted-foreground">
-                  <dt>הדפסה על זכוכית (<bdi>{size.w}×{size.h} ס״מ</bdi>)</dt>
-                  <dd className="text-foreground"><bdi>₪{size.price.toLocaleString("he-IL")}</bdi></dd>
+                  <dt>הדפסה על זכוכית (<bdi dir="ltr">{size.w}×{size.h} ס״מ</bdi>)</dt>
+                  <dd className="text-foreground"><bdi dir="ltr">₪{size.price.toLocaleString("he-IL")}</bdi></dd>
                 </div>
                 <div className="flex justify-between text-muted-foreground">
                   <dt>הכנה מקצועית, איזון צבע והוכחה דיגיטלית (Proof)</dt>
-                  <dd className="text-foreground"><bdi>₪{CUSTOM_SURCHARGE_ILS.toLocaleString("he-IL")}</bdi></dd>
+                  <dd className="text-foreground"><bdi dir="ltr">₪{CUSTOM_SURCHARGE_ILS.toLocaleString("he-IL")}</bdi></dd>
                 </div>
                 {withInstall && (
                   <div className="flex justify-between text-muted-foreground">
                     <dt>התקנה מקצועית בבית</dt>
-                    <dd className="text-foreground"><bdi>₪{installFee.toLocaleString("he-IL")}</bdi></dd>
+                    <dd className="text-foreground"><bdi dir="ltr">₪{installFee.toLocaleString("he-IL")}</bdi></dd>
                   </div>
                 )}
               </dl>
@@ -625,7 +625,7 @@ function CustomPage() {
                 <div>
                   <div className="text-xs text-muted-foreground">סה״כ (כולל מע״מ 18% · אספקה {LEAD_TIME_TEXT})</div>
                   <div className="tabular-nums-bidi text-2xl font-medium text-foreground">
-                    <bdi>₪{totalPrice.toLocaleString("he-IL")}</bdi>
+                    <bdi dir="ltr">₪{totalPrice.toLocaleString("he-IL")}</bdi>
                   </div>
                 </div>
                 <SignatureButton
@@ -634,7 +634,7 @@ function CustomPage() {
                   variant="primary"
                 >
                   {hasPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Sparkles className="h-4 w-4" aria-hidden="true" />}
-                  {hasPending ? "מעלה קבצים…" : "הוסף לעגלה"}
+                  {hasPending ? "מעלה קבצים…" : "הוסף יצירה אישית לעגלה"}
                 </SignatureButton>
               </div>
               {!canAdd && !hasPending && (

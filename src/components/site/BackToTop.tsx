@@ -17,7 +17,7 @@ export function BackToTop() {
       type="button"
       onClick={scrollToTopSmooth}
       aria-label="חזרה למעלה"
-      className={`back-to-top-control fixed right-4 z-30 hidden h-12 w-12 place-items-center rounded-full glass-strong text-rose-gold border border-rose-gold/40 shadow-elegant transition-all duration-300 hover:scale-110 hover:border-rose-gold sm:grid sm:right-6 ${
+      className={`back-to-top-control fixed end-4 z-30 hidden h-12 w-12 place-items-center rounded-full glass-strong text-copper-deep border border-copper-deep/40 shadow-elegant transition-[opacity,transform,border-color] duration-200 ease-out hover:border-copper-deep active:scale-[0.97] sm:grid sm:end-6 ${
         show && !footerVisible ? "opacity-100 translate-y-0 pointer-events-auto" : "opacity-0 translate-y-4 pointer-events-none"
       }`}
     >

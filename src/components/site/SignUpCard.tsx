@@ -43,7 +43,7 @@ export function SignUpCard({
   };
 
   return (
-    <div className="rounded-2xl border-2 border-dashed border-rose-gold/40 bg-rose-gold/5 p-5 text-right">
+    <div className="rounded-2xl border-2 border-dashed border-copper-deep/40 bg-copper-deep/5 p-5 text-start">
       <h4 className="font-serif text-lg">{title}</h4>
       <p className="mt-1 text-sm text-muted-foreground">{description}</p>
       <div className="mt-4 space-y-2">
@@ -54,7 +54,7 @@ export function SignUpCard({
         type="button"
         onClick={signIn}
         disabled={busy || !legal}
-        className="mt-4 flex w-full items-center justify-center gap-2 rounded-full btn-rose py-3 text-sm font-semibold hover:btn-rose-hover disabled:opacity-50"
+        className="btn-copper-pill mt-4 w-full text-sm"
       >
         {busy && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
         המשך עם Google

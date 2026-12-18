@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Lock, Check, Truck, Store, Loader2, AlertCircle } from "lucide-react";
+import { Lock, Check, Truck, Store, Loader2, AlertCircle, ArrowLeft } from "lucide-react";
 import { useCart, cartTotal, cartInstallationTotal } from "@/lib/cart";
 import { siteSettingsQuery, type PaymentMethodConfig } from "@/lib/site-settings";
 import { pageSeoQuery, buildSeoHead } from "@/lib/page-seo";
@@ -32,16 +32,17 @@ function Checkout() {
   const pickupEnabled = !!settings?.pickup_enabled;
   const [fulfillment, setFulfillment] = useState<FulfillmentType>("shipping");
 
-  // Reconcile payment options: hide cash-on-pickup when pickup is disabled (unless installation is selected).
+  // Cash needs an in-person handover: self-pickup or an installation visit (mirrored in guest-checkout).
   const hasInstall = items.some((i) => i.withInstallation);
+  const cashAllowed = fulfillment === "pickup" || hasInstall;
   const enabledMethods: PaymentMethodConfig[] = useMemo(() => {
     const base = settings?.payment_methods ?? [];
     return base.filter((m) => {
       if (!m.enabled) return false;
-      if (m.id === "cash" && !pickupEnabled && !hasInstall) return false;
+      if (m.id === "cash" && !cashAllowed) return false;
       return true;
     });
-  }, [settings, pickupEnabled, hasInstall]);
+  }, [settings, cashAllowed]);
 
   const subtotal = cartTotal(items);
   const installationTotal = cartInstallationTotal(items);
@@ -85,7 +86,7 @@ function Checkout() {
   if (done) {
     return (
       <div className="mx-auto max-w-lg px-4 py-20 text-center">
-        <div className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-bronze bg-bronze-tint text-bronze">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-copper-deep bg-copper-tint text-copper-deep">
           <Check className="h-7 w-7" aria-hidden="true" />
         </div>
         <h1 className="text-display-section mt-6 text-foreground">ההזמנה התקבלה</h1>
@@ -93,7 +94,7 @@ function Checkout() {
           <p className="mt-2 text-sm text-muted-foreground tabular-nums-bidi">
             מספר הזמנה:{" "}
             <span className="font-medium text-foreground">
-              <bdi>#{done.orderNumber}</bdi>
+              <bdi dir="ltr">#{done.orderNumber}</bdi>
             </span>
           </p>
         )}
@@ -101,11 +102,11 @@ function Checkout() {
           סה״כ לתשלום (כולל מע״מ): <bdi className="font-semibold text-foreground">₪{done.total.toLocaleString("he-IL")}</bdi>
         </p>
         <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
-          תודה על ההזמנה מ<BrandWordmark sparkle={false} className="font-display font-medium" />. צוות הסטודיו ייצור עמך קשר בהקדם לאישור הפרטים ולתחילת הייצור.
+          תודה על ההזמנה מ<BrandWordmark sparkle={false} className="font-display font-bold" />. צוות הסטודיו ייצור עמך קשר בהקדם לאישור הפרטים ולתחילת הייצור.
         </p>
         {done.method?.instructions && (
-          <div className="mt-6 border border-hairline bg-gallery-surface p-5 text-start">
-            <p className="text-xs font-medium text-bronze">הנחיות לתשלום — {done.method.label}</p>
+          <div className="rounded-2xl mt-6 border border-hairline bg-gallery-surface p-5 text-start">
+            <p className="text-xs font-medium text-copper-deep">הנחיות לתשלום — {done.method.label}</p>
             <p className="mt-2 whitespace-pre-line text-sm text-ink-secondary">{done.method.instructions}</p>
           </div>
         )}
@@ -218,12 +219,12 @@ function Checkout() {
     <div className="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
       <h1 className="text-display-section text-foreground">השלמת הזמנה (אורח)</h1>
       <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
-        <Lock className="h-3.5 w-3.5 text-bronze" aria-hidden="true" />
+        <Lock className="h-3.5 w-3.5 text-copper-deep" aria-hidden="true" />
         רכישה מאובטחת ללא צורך ביצירת חשבון
       </p>
 
       {errorMsg && (
-        <div role="alert" className="mt-6 flex items-start gap-2.5 border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-foreground">
+        <div role="alert" className="rounded-xl mt-6 flex items-start gap-2.5 border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-foreground">
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
           <span>{errorMsg}</span>
         </div>
@@ -232,7 +233,7 @@ function Checkout() {
       <form onSubmit={submit} className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
           {/* Contact (3 fields) */}
-          <section aria-labelledby="contact-h" className="border border-hairline bg-gallery-elevated p-6">
+          <section aria-labelledby="contact-h" className="rounded-2xl border border-hairline bg-gallery-elevated p-6">
             <h2 id="contact-h" className="font-display text-xl text-foreground">פרטי קשר</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <Field label="שם מלא" required value={form.name} onChange={(v) => setField("name", v)} autoComplete="name" />
@@ -242,7 +243,7 @@ function Checkout() {
           </section>
 
           {/* Fulfillment & Address (3-4 fields) */}
-          <section aria-labelledby="fulfill-h" className="border border-hairline bg-gallery-elevated p-6">
+          <section aria-labelledby="fulfill-h" className="rounded-2xl border border-hairline bg-gallery-elevated p-6">
             <h2 id="fulfill-h" className="font-display text-xl text-foreground">שיטת אספקה</h2>
             <div className={`mt-4 grid gap-2 ${pickupEnabled ? "sm:grid-cols-2" : ""}`} role="radiogroup" aria-labelledby="fulfill-h">
               <FulfillmentOption
@@ -277,7 +278,7 @@ function Checkout() {
           </section>
 
           {/* Payment */}
-          <section aria-labelledby="pay-h" className="border border-hairline bg-gallery-elevated p-6">
+          <section aria-labelledby="pay-h" className="rounded-2xl border border-hairline bg-gallery-elevated p-6">
             <h2 id="pay-h" className="font-display text-xl text-foreground">אמצעי תשלום</h2>
             {enabledMethods.length === 0 ? (
               <p className="mt-4 text-sm text-muted-foreground">אין כרגע אמצעי תשלום פעילים. יש לפנות אלינו להשלמת ההזמנה.</p>
@@ -290,10 +291,10 @@ function Checkout() {
                     role="radio"
                     aria-checked={selected?.id === m.id}
                     onClick={() => setMethod(m.id)}
-                    className={`flex min-h-16 flex-col items-start justify-center gap-1 border p-3.5 text-start text-sm transition-colors ${
+                    className={`rounded-2xl flex min-h-16 flex-col items-start justify-center gap-1 border p-3.5 text-start text-sm transition-colors ${
                       selected?.id === m.id
-                        ? "border-obsidian bg-gallery-surface font-medium dark:border-bronze"
-                        : "border-hairline hover:border-bronze"
+                        ? "border-obsidian bg-gallery-surface font-medium dark:border-copper-deep"
+                        : "border-hairline hover:border-copper-deep"
                     }`}
                   >
                     <span>{m.label}</span>
@@ -310,21 +311,21 @@ function Checkout() {
 
         {/* Summary */}
         <aside className="lg:sticky lg:top-24 lg:self-start">
-          <div className="border border-hairline bg-gallery-surface p-6">
+          <div className="rounded-2xl border border-hairline bg-gallery-surface p-6">
             <h2 className="font-display text-xl text-foreground">סיכום ההזמנה</h2>
             <ul className="mt-4 max-h-72 divide-y divide-hairline overflow-y-auto">
               {items.map((it) => (
                 <li key={it.key} className="flex gap-3 py-3">
-                  <img src={it.image} alt="" className="h-14 w-14 shrink-0 border border-hairline object-cover" />
+                  <img src={it.image} alt="" className="rounded-xl h-14 w-14 shrink-0 border border-hairline object-cover" />
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-sm font-medium text-foreground">{it.name}</div>
                     <div className="tabular-nums-bidi text-xs text-muted-foreground">
-                      {orientationLabel(it.orientation)} · <bdi>{it.sizeLabel}</bdi> · סטנד־אוף {it.screwColorLabel} · ×{it.qty}
+                      {orientationLabel(it.orientation)} · <bdi dir="ltr">{it.sizeLabel}</bdi> · סטנד־אוף {it.screwColorLabel} · ×{it.qty}
                     </div>
-                    {it.withInstallation && <div className="text-xs text-bronze">כולל התקנה מקצועית</div>}
+                    {it.withInstallation && <div className="text-xs text-copper-deep">כולל התקנה מקצועית</div>}
                   </div>
                   <div className="tabular-nums-bidi text-sm font-medium text-foreground">
-                    <bdi>₪{(it.unitPrice * it.qty).toLocaleString("he-IL")}</bdi>
+                    <bdi dir="ltr">₪{(it.unitPrice * it.qty).toLocaleString("he-IL")}</bdi>
                   </div>
                 </li>
               ))}
@@ -333,23 +334,23 @@ function Checkout() {
             <dl className="mt-4 space-y-2 border-t border-hairline pt-4 text-sm tabular-nums-bidi">
               <div className="flex justify-between text-muted-foreground">
                 <dt>מוצרים</dt>
-                <dd className="text-foreground"><bdi>₪{productSubtotal.toLocaleString("he-IL")}</bdi></dd>
+                <dd className="text-foreground"><bdi dir="ltr">₪{productSubtotal.toLocaleString("he-IL")}</bdi></dd>
               </div>
               {installationTotal > 0 && (
                 <div className="flex justify-between text-muted-foreground">
                   <dt>התקנה מקצועית</dt>
-                  <dd className="text-foreground"><bdi>₪{installationTotal.toLocaleString("he-IL")}</bdi></dd>
+                  <dd className="text-foreground"><bdi dir="ltr">₪{installationTotal.toLocaleString("he-IL")}</bdi></dd>
                 </div>
               )}
               <div className="flex justify-between text-muted-foreground">
                 <dt>{fulfillment === "pickup" ? "איסוף עצמי" : "משלוח מבוטח"}</dt>
                 <dd className={shippingFee === 0 ? "font-medium text-success" : "text-foreground"}>
-                  {shippingFee === 0 ? "חינם" : <bdi>₪{shippingFee}</bdi>}
+                  {shippingFee === 0 ? "חינם" : <bdi dir="ltr">₪{shippingFee}</bdi>}
                 </dd>
               </div>
               <div className="flex items-baseline justify-between border-t border-hairline pt-3 text-base font-medium text-foreground">
                 <dt>סה״כ לתשלום (כולל מע״מ)</dt>
-                <dd className="text-xl"><bdi>₪{total.toLocaleString("he-IL")}</bdi></dd>
+                <dd className="text-xl"><bdi dir="ltr">₪{total.toLocaleString("he-IL")}</bdi></dd>
               </div>
             </dl>
 
@@ -363,15 +364,26 @@ function Checkout() {
               disabled={submitting || !selected || !legalConsent}
               className="mt-5 w-full"
             >
-              {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {submitting ? (
+                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Lock className="h-4 w-4" aria-hidden="true" />
+              )}
               <span className="tabular-nums-bidi">
-                {submitting ? "שולח הזמנה…" : `אישור ושליחה · ₪${total.toLocaleString("he-IL")}`}
+                {submitting ? (
+                  "שולח הזמנה…"
+                ) : (
+                  <>
+                    להשלמת הזמנה מאובטחת · <bdi dir="ltr">₪{total.toLocaleString("he-IL")}</bdi>
+                  </>
+                )}
               </span>
+              {!submitting && <ArrowLeft className="cta-arrow h-4 w-4" aria-hidden="true" />}
             </SignatureButton>
 
             <p className="mt-3 text-center text-xs text-muted-foreground">
               למידע על ביטול עסקה:{" "}
-              <Link to="/cancel-order" className="text-bronze underline underline-offset-4">
+              <Link to="/cancel-order" className="text-copper-deep underline underline-offset-4">
                 מדיניות וטופס ביטול
               </Link>
               .
@@ -398,11 +410,11 @@ function FulfillmentOption({
       role="radio"
       aria-checked={selected}
       onClick={onClick}
-      className={`flex min-h-16 items-start gap-3 border p-4 text-start transition-colors ${
-        selected ? "border-obsidian bg-gallery-surface dark:border-bronze" : "border-hairline hover:border-bronze"
+      className={`rounded-2xl flex min-h-16 items-start gap-3 border p-4 text-start transition-colors ${
+        selected ? "border-obsidian bg-gallery-surface dark:border-copper-deep" : "border-hairline hover:border-copper-deep"
       }`}
     >
-      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-bronze" aria-hidden />
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-copper-deep" aria-hidden />
       <div>
         <div className="text-sm font-medium text-foreground">{title}</div>
         <div className="tabular-nums-bidi text-xs text-muted-foreground">{subtitle}</div>
@@ -423,13 +435,13 @@ function Field({
     <label className={`block ${className}`}>
       <span className="mb-1.5 block text-xs font-medium text-ink-secondary">
         {label}
-        {rest.required && <span className="text-bronze"> *</span>}
+        {rest.required && <span className="text-copper-deep"> *</span>}
       </span>
       <input
         {...rest}
         value={value}
         onChange={(e) => onChange?.(e.target.value)}
-        className="h-11 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none transition-colors focus:border-bronze"
+        className="rounded-xl h-11 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none transition-colors focus:border-copper-deep"
       />
     </label>
   );

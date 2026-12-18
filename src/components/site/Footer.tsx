@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { openCookieSettings } from "@/components/site/CookieConsent";
 import { Instagram, Facebook, Mail, Phone, MapPin, MessageCircle } from "lucide-react";
-import logo from "@/assets/logo.png.asset.json";
 import { BRAND_INFO } from "@/data/pricing";
 import { BrandWordmark } from "@/components/site/BrandWordmark";
 
@@ -19,35 +18,35 @@ export function Footer() {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-5 md:px-8">
         <div className="space-y-3 md:col-span-2">
           <div className="flex items-center gap-3">
-            <img src={logo.url} alt="לוגו יהלום לבית" width={48} height={48} className="h-12 w-12 rounded-full border border-hairline" />
-            <div className="font-display text-2xl font-medium">
+            <img src="/favicon-192.png" alt="לוגו יהלום לבית" width={48} height={48} className="h-12 w-12 rounded-full border border-hairline" />
+            <div className="font-display text-2xl font-bold">
               <BrandWordmark />
             </div>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-ink-secondary">
             גלריית בוטיק ישראלית לאמנות קיר על זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסת UV ישירה — מודיעין, ישראל.
           </p>
-          <ul className="space-y-1.5 pt-2 text-sm text-ink-secondary">
+          <ul className="pt-2 text-sm text-ink-secondary md:space-y-1.5">
             <li className="flex items-center gap-2">
-              <Phone className="h-4 w-4 text-bronze" aria-hidden="true" />
-              <a href={`tel:${BRAND_INFO.phoneE164}`} className="link-underline tabular-nums-bidi hover:text-foreground">
-                <bdi>{BRAND_INFO.phoneDisplay}</bdi>
+              <Phone className="h-4 w-4 text-copper-deep" aria-hidden="true" />
+              <a href={`tel:${BRAND_INFO.phoneE164}`} className="link-underline inline-flex min-h-11 items-center md:min-h-0 tabular-nums-bidi hover:text-foreground">
+                <bdi dir="ltr">{BRAND_INFO.phoneDisplay}</bdi>
               </a>
             </li>
             <li className="flex items-center gap-2">
-              <Mail className="h-4 w-4 text-bronze" aria-hidden="true" />
-              <a href={`mailto:${BRAND_INFO.email}`} className="link-underline hover:text-foreground">
-                <bdi>{BRAND_INFO.email}</bdi>
+              <Mail className="h-4 w-4 text-copper-deep" aria-hidden="true" />
+              <a href={`mailto:${BRAND_INFO.email}`} className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">
+                <bdi dir="ltr">{BRAND_INFO.email}</bdi>
               </a>
             </li>
             <li className="flex items-center gap-2">
-              <MessageCircle className="h-4 w-4 text-bronze" aria-hidden="true" />
-              <a href={BRAND_INFO.whatsappUrl} target="_blank" rel="noopener noreferrer" className="link-underline hover:text-foreground">
+              <MessageCircle className="h-4 w-4 text-copper-deep" aria-hidden="true" />
+              <a href={BRAND_INFO.whatsappUrl} target="_blank" rel="noopener noreferrer" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">
                 ייעוץ בוואטסאפ
               </a>
             </li>
             <li className="flex items-center gap-2">
-              <MapPin className="h-4 w-4 text-bronze" aria-hidden="true" />
+              <MapPin className="h-4 w-4 text-copper-deep" aria-hidden="true" />
               <span>{BRAND_INFO.address}</span>
             </li>
           </ul>
@@ -63,7 +62,7 @@ export function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={s.label}
-                className="grid h-10 w-10 place-items-center rounded-full border border-hairline text-foreground transition-colors hover:border-bronze hover:text-bronze"
+                className="grid h-11 w-11 place-items-center rounded-full border border-hairline text-foreground transition-colors hover:border-copper-deep hover:text-copper-deep"
               >
                 <s.i className="h-4 w-4" aria-hidden="true" />
               </a>
@@ -73,37 +72,37 @@ export function Footer() {
 
         <div>
           <h3 className="mb-3 font-sans text-xs font-semibold tracking-wider text-foreground">קולקציות</h3>
-          <ul className="space-y-2 text-sm text-ink-secondary">
-            <li><Link to="/shop" className="link-underline hover:text-foreground">כל היצירות</Link></li>
-            <li><Link to="/shop/square" className="link-underline hover:text-foreground">יצירות מרובעות</Link></li>
-            <li><Link to="/shop/rectangle" className="link-underline hover:text-foreground">יצירות מלבניות</Link></li>
-            <li><Link to="/custom" className="link-underline hover:text-foreground">הקשבה לחלל / עיצוב אישי</Link></li>
+          <ul className="text-sm text-ink-secondary md:space-y-2">
+            <li><Link to="/shop" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">כל היצירות</Link></li>
+            <li><Link to="/shop/square" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">יצירות מרובעות</Link></li>
+            <li><Link to="/shop/rectangle" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">יצירות מלבניות</Link></li>
+            <li><Link to="/custom" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">הקשבה לחלל / עיצוב אישי</Link></li>
           </ul>
         </div>
 
         <div>
           <h3 className="mb-3 font-sans text-xs font-semibold tracking-wider text-foreground">מדריכים ושירות</h3>
-          <ul className="space-y-2 text-sm text-ink-secondary">
-            <li><Link to="/guides/glass-art-size-guide" className="link-underline hover:text-foreground">מדריך בחירת מידה</Link></li>
-            <li><Link to="/guides/extra-clear-glass-vs-canvas" className="link-underline hover:text-foreground">זכוכית מול קנבס</Link></li>
-            <li><Link to="/hanging-guide" className="link-underline hover:text-foreground">מדריך תלייה</Link></li>
-            <li><Link to="/shipping" className="link-underline hover:text-foreground">משלוחים והתקנה</Link></li>
-            <li><Link to="/faq" className="link-underline hover:text-foreground">שאלות נפוצות</Link></li>
-            <li><Link to="/contact" className="link-underline hover:text-foreground">צור קשר</Link></li>
+          <ul className="text-sm text-ink-secondary md:space-y-2">
+            <li><Link to="/guides/glass-art-size-guide" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">מדריך בחירת מידה</Link></li>
+            <li><Link to="/guides/extra-clear-glass-vs-canvas" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">זכוכית מול קנבס</Link></li>
+            <li><Link to="/hanging-guide" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">מדריך תלייה</Link></li>
+            <li><Link to="/shipping" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">משלוחים והתקנה</Link></li>
+            <li><Link to="/faq" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">שאלות נפוצות</Link></li>
+            <li><Link to="/contact" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">צור קשר</Link></li>
           </ul>
         </div>
 
         <div>
           <h3 className="mb-3 font-sans text-xs font-semibold tracking-wider text-foreground">מידע ומשפטי</h3>
-          <ul className="space-y-2 text-sm text-ink-secondary">
-            <li><Link to="/cancel-order" className="link-underline font-medium text-foreground hover:text-bronze">ביטול עסקה</Link></li>
-            <li><Link to="/accessibility" className="link-underline font-medium text-foreground hover:text-bronze">הצהרת נגישות</Link></li>
-            <li><Link to="/returns" className="link-underline hover:text-foreground">החזרות וביטולים</Link></li>
-            <li><Link to="/terms" className="link-underline hover:text-foreground">תקנון ותנאי שימוש</Link></li>
-            <li><Link to="/privacy" className="link-underline hover:text-foreground">מדיניות פרטיות</Link></li>
-            <li><Link to="/cookies" className="link-underline hover:text-foreground">מדיניות עוגיות</Link></li>
+          <ul className="text-sm text-ink-secondary md:space-y-2">
+            <li><Link to="/cancel-order" className="link-underline inline-flex min-h-11 items-center md:min-h-0 font-medium text-foreground hover:text-copper-deep">ביטול עסקה</Link></li>
+            <li><Link to="/accessibility" className="link-underline inline-flex min-h-11 items-center md:min-h-0 font-medium text-foreground hover:text-copper-deep">הצהרת נגישות</Link></li>
+            <li><Link to="/returns" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">החזרות וביטולים</Link></li>
+            <li><Link to="/terms" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">תקנון ותנאי שימוש</Link></li>
+            <li><Link to="/privacy" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">מדיניות פרטיות</Link></li>
+            <li><Link to="/cookies" className="link-underline inline-flex min-h-11 items-center md:min-h-0 hover:text-foreground">מדיניות עוגיות</Link></li>
             <li>
-              <button type="button" onClick={openCookieSettings} className="link-underline hover:text-foreground">
+              <button type="button" onClick={openCookieSettings} className="rounded-full inline-flex min-h-11 items-center px-3 border border-hairline hover:text-foreground">
                 הגדרות עוגיות
               </button>
             </li>

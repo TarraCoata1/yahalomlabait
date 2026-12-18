@@ -21,7 +21,7 @@ export function USPBar() {
             key={it.title}
             className={`flex items-start gap-3.5 py-7 sm:px-5 ${idx > 0 ? "lg:border-s lg:border-hairline" : ""}`}
           >
-            <it.icon className="mt-0.5 h-5 w-5 shrink-0 text-bronze" strokeWidth={1.5} aria-hidden="true" />
+            <it.icon className="mt-0.5 h-5 w-5 shrink-0 text-copper-deep" strokeWidth={1.5} aria-hidden="true" />
             <div className="min-w-0">
               <div className="text-sm font-medium leading-snug text-foreground">{it.title}</div>
               <div className="mt-1 text-xs text-muted-foreground tabular-nums-bidi">{it.sub}</div>

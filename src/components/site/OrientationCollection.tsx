@@ -66,16 +66,16 @@ export function OrientationCollection({ orientation }: { orientation: Orientatio
       </header>
 
       <div className="mb-8 flex flex-wrap gap-2">
-        <Link to="/shop" className="rounded-full glass px-4 py-2 text-sm transition hover:border-rose-gold/40">כל היצירות</Link>
+        <Link to="/shop" className="rounded-full glass px-4 py-2 text-sm transition hover:border-copper-deep/40">כל היצירות</Link>
         <Link
           to="/shop/square"
-          className={`rounded-full px-4 py-2 text-sm transition ${orientation === "square" ? "btn-rose" : "glass hover:border-rose-gold/40"}`}
+          className={`rounded-full px-4 py-2 text-sm transition ${orientation === "square" ? "btn-copper" : "glass hover:border-copper-deep/40"}`}
         >
           מרובעות
         </Link>
         <Link
           to="/shop/rectangle"
-          className={`rounded-full px-4 py-2 text-sm transition ${orientation === "rectangle" ? "btn-rose" : "glass hover:border-rose-gold/40"}`}
+          className={`rounded-full px-4 py-2 text-sm transition ${orientation === "rectangle" ? "btn-copper" : "glass hover:border-copper-deep/40"}`}
         >
           מלבניות
         </Link>
@@ -90,7 +90,7 @@ export function OrientationCollection({ orientation }: { orientation: Orientatio
               onClick={() => toggle(s)}
               aria-pressed={styles.includes(s)}
               className={`rounded-full px-3 py-1.5 text-xs transition ${
-                styles.includes(s) ? "btn-rose" : "border border-border hover:border-rose-gold"
+                styles.includes(s) ? "btn-copper" : "border border-border hover:border-copper-deep"
               }`}
             >
               {s}
@@ -104,7 +104,7 @@ export function OrientationCollection({ orientation }: { orientation: Orientatio
       {filtered.length === 0 ? (
         <div className="rounded-2xl glass p-16 text-center text-muted-foreground">
           אין כרגע יצירות בקולקציה זו.{" "}
-          <Link to="/shop" className="text-rose-gold hover:underline">לכל היצירות</Link>
+          <Link to="/shop" className="text-copper-deep hover:underline">לכל היצירות</Link>
         </div>
       ) : (
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">

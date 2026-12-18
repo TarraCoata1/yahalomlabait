@@ -43,7 +43,6 @@ import {
 import { EditProductDialog } from "@/components/admin/EditProductDialog";
 import { LegalPanel } from "@/components/admin/LegalPanel";
 import { toast } from "sonner";
-import logo from "@/assets/logo.png.asset.json";
 import {
   siteSettingsQuery,
   saveSiteSettings,
@@ -133,8 +132,8 @@ function LoginScreen() {
   return (
     <div className="grid min-h-[80vh] place-items-center px-4">
       <div className="w-full max-w-md border border-hairline bg-gallery-elevated p-8 text-center">
-        <img src={logo.url} alt="" width={60} height={60} className="mx-auto rounded-full border border-hairline" />
-        <p className="mt-4 text-xs font-medium tracking-[0.18em] text-bronze">יהלום לבית</p>
+        <img src="/favicon-192.png" alt="" width={60} height={60} className="mx-auto rounded-full border border-hairline" />
+        <p className="mt-4 text-xs font-medium tracking-[0.18em] text-copper-deep">יהלום לבית</p>
         <h1 className="mt-2 font-display text-3xl text-foreground">כניסת ניהול</h1>
         <p className="mt-2 text-sm text-muted-foreground">
           התחברות מאובטחת באמצעות Google לחשבונות מנהל מורשים בלבד.
@@ -148,8 +147,8 @@ function LoginScreen() {
           <GoogleIcon className="h-4 w-4" />
           {busy ? "מעביר ל־Google…" : "התחבר עם Google"}
         </button>
-        <Link to="/" className="mt-5 inline-block text-xs text-bronze underline underline-offset-4">
-          ← חזרה לגלריה
+        <Link to="/" className="mt-3 inline-flex min-h-11 items-center text-xs text-copper-deep underline underline-offset-4">
+          → חזרה לגלריה
         </Link>
       </div>
     </div>
@@ -194,19 +193,19 @@ function Dashboard() {
     <div className="mx-auto max-w-7xl px-4 py-10 md:px-8 md:py-14">
       <header className="mb-8 flex flex-wrap items-center justify-between gap-4 border-b border-hairline pb-6">
         <div className="flex items-center gap-3">
-          <div className="grid h-11 w-11 place-items-center border border-hairline bg-gallery-surface text-bronze">
+          <div className="grid h-11 w-11 place-items-center border border-hairline bg-gallery-surface text-copper-deep">
             <ShieldCheck className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
             <h1 className="font-display text-3xl text-foreground">ניהול הגלריה</h1>
-            <p className="text-xs text-muted-foreground">מחובר כ־<bdi>{user?.email}</bdi></p>
+            <p className="text-xs text-muted-foreground">מחובר כ־<bdi dir="ltr">{user?.email}</bdi></p>
           </div>
         </div>
         <div className="flex items-center gap-2">
           <Link to="/" className="signature-btn signature-btn-secondary min-h-10 px-4 text-xs">
             צפייה באתר
           </Link>
-          <button type="button" onClick={signOut} className="inline-flex min-h-10 items-center gap-1.5 border border-hairline px-4 text-xs text-foreground hover:border-bronze">
+          <button type="button" onClick={signOut} className="inline-flex min-h-10 items-center gap-1.5 border border-hairline px-4 text-xs text-foreground hover:border-copper-deep">
             <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
             התנתק
           </button>
@@ -225,7 +224,7 @@ function Dashboard() {
               aria-current={active ? "page" : undefined}
               className={`inline-flex min-h-10 items-center gap-2 border px-4 text-sm transition-colors ${
                 active
-                  ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian"
+                  ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian"
                   : "border-transparent text-muted-foreground hover:border-hairline hover:text-foreground"
               }`}
             >
@@ -302,8 +301,8 @@ function StatCard({ label, value, highlight, onClick }: { label: string; value: 
     <button
       type="button"
       onClick={onClick}
-      className={`border p-5 text-start transition-colors hover:border-bronze ${
-        highlight ? "border-bronze bg-bronze-tint/50" : "border-hairline bg-gallery-elevated"
+      className={`border p-5 text-start transition-colors hover:border-copper-deep ${
+        highlight ? "border-copper-deep bg-copper-tint/50" : "border-hairline bg-gallery-elevated"
       }`}
     >
       <div className="text-xs text-muted-foreground">{label}</div>
@@ -314,11 +313,11 @@ function StatCard({ label, value, highlight, onClick }: { label: string; value: 
 
 function HealthRow({ ok, title, detail, onClick }: { ok: boolean; title: string; detail: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex items-start gap-3 border border-hairline bg-gallery-surface p-4 text-start hover:border-bronze">
+    <button type="button" onClick={onClick} className="flex items-start gap-3 border border-hairline bg-gallery-surface p-4 text-start hover:border-copper-deep">
       {ok ? (
         <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-success" aria-hidden="true" />
       ) : (
-        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-bronze" aria-hidden="true" />
+        <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-copper-deep" aria-hidden="true" />
       )}
       <div>
         <div className="text-sm font-medium text-foreground">{title}</div>
@@ -394,7 +393,7 @@ function ProductsPanel() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="חיפוש לפי שם, slug, מק״ט או סגנון…"
-            className="h-10 w-full border border-hairline bg-gallery-elevated ps-9 pe-4 text-sm outline-none focus:border-bronze"
+            className="h-10 w-full border border-hairline bg-gallery-elevated ps-9 pe-4 text-sm outline-none focus:border-copper-deep"
           />
         </div>
         <div className="inline-flex border border-hairline bg-gallery-surface p-0.5 text-xs">
@@ -403,7 +402,7 @@ function ProductsPanel() {
               key={id}
               type="button"
               onClick={() => setOrient(id)}
-              className={`min-h-8 px-3 transition-colors ${orient === id ? "bg-obsidian text-gallery-canvas dark:bg-bronze dark:text-obsidian" : "text-muted-foreground hover:text-foreground"}`}
+              className={`min-h-8 px-3 transition-colors ${orient === id ? "bg-obsidian text-gallery-canvas dark:bg-copper-deep dark:text-obsidian" : "text-muted-foreground hover:text-foreground"}`}
             >
               {label}
             </button>
@@ -453,7 +452,7 @@ function ProductsPanel() {
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="font-medium text-foreground">{p.name}</div>
-                      <div className={`text-[11px] ${legacy ? "text-bronze font-medium" : "text-muted-foreground"}`} dir="ltr">
+                      <div className={`text-[11px] ${legacy ? "text-copper-deep font-medium" : "text-muted-foreground"}`} dir="ltr">
                         <bdi>/product/{p.slug}</bdi>
                       </div>
                     </td>
@@ -466,10 +465,10 @@ function ProductsPanel() {
                     </td>
                     <td className="px-3 py-2.5">
                       <div className="flex justify-end gap-1">
-                        <button type="button" onClick={() => setEditing(p)} aria-label={`ערוך ${p.name}`} className="grid h-8 w-8 place-items-center border border-hairline hover:border-bronze">
+                        <button type="button" onClick={() => setEditing(p)} aria-label={`ערוך ${p.name}`} className="grid h-8 w-8 place-items-center border border-hairline hover:border-copper-deep">
                           <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>
-                        <button type="button" onClick={() => toggleHidden(p)} aria-label={p.isHidden ? `הצג ${p.name}` : `העבר לארכיון ${p.name}`} className="grid h-8 w-8 place-items-center border border-hairline hover:border-bronze">
+                        <button type="button" onClick={() => toggleHidden(p)} aria-label={p.isHidden ? `הצג ${p.name}` : `העבר לארכיון ${p.name}`} className="grid h-8 w-8 place-items-center border border-hairline hover:border-copper-deep">
                           {p.isHidden ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
                         </button>
                       </div>
@@ -522,7 +521,7 @@ function StockCell({ product }: { product: Product }) {
         value={value}
         onChange={(e) => setValue(e.target.value)}
         onBlur={commit}
-        className="tabular-nums-bidi h-8 w-14 border border-hairline bg-gallery-canvas px-2 text-xs outline-none focus:border-bronze"
+        className="tabular-nums-bidi h-8 w-14 border border-hairline bg-gallery-canvas px-2 text-xs outline-none focus:border-copper-deep"
       />
       <span className="text-[11px] text-muted-foreground">{STOCK_STATUS_LABEL[status]}</span>
     </div>
@@ -624,10 +623,10 @@ function StorefrontPanel({ editorEmail, onDirtyChange }: { editorEmail: string; 
 
         {/* Live Side-by-Side Hero Preview */}
         <div className="flex flex-col justify-center border border-hairline bg-gallery-surface p-8">
-          <p className="text-[11px] font-medium tracking-[0.2em] text-bronze">{hero.eyebrow}</p>
+          <p className="text-[11px] font-medium tracking-[0.2em] text-copper-deep">{hero.eyebrow}</p>
           <h3 className="mt-3 font-display text-3xl leading-tight text-foreground">
             {hero.headline}
-            <span className="mt-1 block text-bronze">{hero.headlineAccent}</span>
+            <span className="text-metallic-copper mt-1 block">{hero.headlineAccent}</span>
           </h3>
           <p className="mt-3 text-sm leading-relaxed text-ink-secondary">{hero.subtitle}</p>
           <div className="mt-5 flex gap-2">
@@ -659,8 +658,8 @@ function StorefrontPanel({ editorEmail, onDirtyChange }: { editorEmail: string; 
                   </div>
                 </div>
                 <div className="flex gap-1">
-                  <button type="button" onClick={() => setEditingCat(c)} aria-label={`ערוך ${c.name}`} className="grid h-9 w-9 place-items-center border border-hairline hover:border-bronze"><Pencil className="h-3.5 w-3.5" aria-hidden="true" /></button>
-                  <button type="button" onClick={() => toggleCat(c)} aria-label={c.is_active ? "הסתר קטגוריה" : "הצג קטגוריה"} className="grid h-9 w-9 place-items-center border border-hairline hover:border-bronze">{c.is_active ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}</button>
+                  <button type="button" onClick={() => setEditingCat(c)} aria-label={`ערוך ${c.name}`} className="grid h-9 w-9 place-items-center border border-hairline hover:border-copper-deep"><Pencil className="h-3.5 w-3.5" aria-hidden="true" /></button>
+                  <button type="button" onClick={() => toggleCat(c)} aria-label={c.is_active ? "הסתר קטגוריה" : "הצג קטגוריה"} className="grid h-9 w-9 place-items-center border border-hairline hover:border-copper-deep">{c.is_active ? <EyeOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Eye className="h-3.5 w-3.5" aria-hidden="true" />}</button>
                   <button type="button" onClick={() => deleteCategory(c)} aria-label={`מחק ${c.name}`} className="grid h-9 w-9 place-items-center border border-hairline text-destructive hover:border-destructive"><Trash2 className="h-3.5 w-3.5" aria-hidden="true" /></button>
                 </div>
               </div>
@@ -769,7 +768,7 @@ function OrdersPanel() {
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <div className="relative min-w-[220px] flex-1">
             <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="חיפוש לפי מס׳ הזמנה, שם, אימייל או טלפון…" className="h-10 w-full border border-hairline bg-gallery-elevated ps-9 pe-4 text-sm outline-none focus:border-bronze" />
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="חיפוש לפי מס׳ הזמנה, שם, אימייל או טלפון…" className="h-10 w-full border border-hairline bg-gallery-elevated ps-9 pe-4 text-sm outline-none focus:border-copper-deep" />
           </div>
           <span className="tabular-nums-bidi text-xs text-muted-foreground">{filtered.length} הזמנות</span>
         </div>
@@ -796,13 +795,13 @@ function OrdersPanel() {
               <tbody className="divide-y divide-hairline">
                 {filtered.map((o) => (
                   <tr key={o.id} className="align-top hover:bg-gallery-surface/50">
-                    <td className="tabular-nums-bidi px-3 py-3 text-xs font-medium"><bdi>#{o.order_number}</bdi></td>
+                    <td className="tabular-nums-bidi px-3 py-3 text-xs font-medium"><bdi dir="ltr">#{o.order_number}</bdi></td>
                     <td className="tabular-nums-bidi whitespace-nowrap px-3 py-3 text-xs text-muted-foreground">
                       {new Date(o.created_at).toLocaleDateString("he-IL")}
                     </td>
                     <td className="px-3 py-3">
                       <div className="font-medium text-foreground">{o.customer_name || "—"}</div>
-                      <div className="text-xs text-muted-foreground"><bdi>{o.customer_phone}</bdi></div>
+                      <div className="text-xs text-muted-foreground"><bdi dir="ltr">{o.customer_phone}</bdi></div>
                     </td>
                     <td className="px-3 py-3 text-xs">{PAYMENT_METHOD_LABEL[o.payment_method] ?? o.payment_method}</td>
                     <td className="px-3 py-3">
@@ -816,7 +815,7 @@ function OrdersPanel() {
                       </select>
                     </td>
                     <td className="tabular-nums-bidi whitespace-nowrap px-3 py-3 text-end font-semibold">
-                      <bdi>₪{o.total.toLocaleString("he-IL")}</bdi>
+                      <bdi dir="ltr">₪{o.total.toLocaleString("he-IL")}</bdi>
                     </td>
                     <td className="px-3 py-3">
                       <div className="flex justify-end gap-1.5">
@@ -826,12 +825,12 @@ function OrdersPanel() {
                             target="_blank"
                             rel="noopener noreferrer"
                             aria-label="WhatsApp ללקוח"
-                            className="grid h-8 w-8 place-items-center border border-hairline text-bronze hover:border-bronze"
+                            className="grid h-8 w-8 place-items-center border border-hairline text-copper-deep hover:border-copper-deep"
                           >
                             <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                           </a>
                         )}
-                        <button type="button" onClick={() => setViewing(o)} className="min-h-8 border border-hairline px-3 text-xs hover:border-bronze">
+                        <button type="button" onClick={() => setViewing(o)} className="min-h-8 border border-hairline px-3 text-xs hover:border-copper-deep">
                           פרטים
                         </button>
                       </div>
@@ -855,10 +854,10 @@ function OrdersPanel() {
               <div key={c.id} className="flex flex-wrap items-center justify-between gap-3 border border-hairline bg-gallery-elevated p-4 text-sm">
                 <div>
                   <div className="font-medium text-foreground">
-                    הזמנה <bdi>#{c.order_number}</bdi> — {c.customer_name}
+                    הזמנה <bdi dir="ltr">#{c.order_number}</bdi> — {c.customer_name}
                   </div>
                   <div className="text-xs text-muted-foreground">
-                    <bdi>{c.customer_email}</bdi> · <bdi>{c.customer_phone}</bdi> · {c.item_type === "custom_print" ? "עיצוב אישי" : "פריט קטלוג"}
+                    <bdi dir="ltr">{c.customer_email}</bdi> · <bdi dir="ltr">{c.customer_phone}</bdi> · {c.item_type === "custom_print" ? "עיצוב אישי" : "פריט קטלוג"}
                   </div>
                   {c.reason && <p className="mt-1 text-xs text-ink-secondary">{c.reason}</p>}
                 </div>
@@ -914,8 +913,8 @@ function OrderDetailDialog({ order, onClose }: { order: OrderRow; onClose: () =>
       <div onClick={(e) => e.stopPropagation()} dir="rtl" className="my-8 w-full max-w-2xl space-y-5 border border-hairline bg-gallery-elevated p-6">
         <div className="flex items-start justify-between">
           <div>
-            <h2 className="font-display text-2xl">הזמנה <bdi>#{order.order_number}</bdi></h2>
-            <p className="text-xs text-muted-foreground">{order.customer_name} · <bdi>{order.customer_email}</bdi></p>
+            <h2 className="font-display text-2xl">הזמנה <bdi dir="ltr">#{order.order_number}</bdi></h2>
+            <p className="text-xs text-muted-foreground">{order.customer_name} · <bdi dir="ltr">{order.customer_email}</bdi></p>
           </div>
           <button type="button" onClick={onClose} aria-label="סגור" className="grid h-9 w-9 place-items-center border border-hairline"><X className="h-4 w-4" aria-hidden="true" /></button>
         </div>
@@ -929,17 +928,17 @@ function OrderDetailDialog({ order, onClose }: { order: OrderRow; onClose: () =>
                 <div className="flex-1">
                   <div className="font-medium">{it.product_name}</div>
                   <div className="tabular-nums-bidi text-xs text-muted-foreground">
-                    {orientationLabel(normalizeOrientation(it.orientation))} · <bdi>{it.size_label}</bdi> · ×{it.quantity}
+                    {orientationLabel(normalizeOrientation(it.orientation))} · <bdi dir="ltr">{it.size_label}</bdi> · ×{it.quantity}
                   </div>
-                  {it.with_installation && <div className="text-xs text-bronze">כולל התקנה (+₪{it.installation_fee})</div>}
+                  {it.with_installation && <div className="text-xs text-copper-deep">כולל התקנה (+₪{it.installation_fee})</div>}
                   {it.customization?.attachments?.map((a) => (
-                    <button key={a.path} type="button" onClick={() => openFile(a.path, a.name)} className="mt-1 inline-flex items-center gap-1 border border-hairline px-2 py-0.5 text-xs hover:border-bronze">
+                    <button key={a.path} type="button" onClick={() => openFile(a.path, a.name)} className="mt-1 inline-flex items-center gap-1 border border-hairline px-2 py-0.5 text-xs hover:border-copper-deep">
                       <FileDown className="h-3 w-3" aria-hidden="true" />
                       <bdi>{a.name}</bdi>
                     </button>
                   ))}
                 </div>
-                <div className="tabular-nums-bidi font-medium"><bdi>₪{it.line_total}</bdi></div>
+                <div className="tabular-nums-bidi font-medium"><bdi dir="ltr">₪{it.line_total}</bdi></div>
               </li>
             ))}
           </ul>
@@ -1033,11 +1032,11 @@ function SiteSettingsPanel({ editorEmail, onDirtyChange }: { editorEmail: string
         </div>
 
         <label className="flex cursor-pointer items-center gap-2 pt-2 text-sm">
-          <input type="checkbox" checked={form.pickup_enabled} onChange={(e) => setField("pickup_enabled", e.target.checked)} className="h-4 w-4 accent-bronze" />
+          <input type="checkbox" checked={form.pickup_enabled} onChange={(e) => setField("pickup_enabled", e.target.checked)} className="h-4 w-4 accent-copper-deep" />
           <span>אפשר איסוף עצמי ממודיעין ב־Checkout</span>
         </label>
         <label className="flex cursor-pointer items-center gap-2 text-sm">
-          <input type="checkbox" checked={form.show_warranty} onChange={(e) => setField("show_warranty", e.target.checked)} className="h-4 w-4 accent-bronze" />
+          <input type="checkbox" checked={form.show_warranty} onChange={(e) => setField("show_warranty", e.target.checked)} className="h-4 w-4 accent-copper-deep" />
           <span>הצג טקסט אחריות באתר</span>
         </label>
       </div>
@@ -1061,7 +1060,7 @@ function SiteSettingsPanel({ editorEmail, onDirtyChange }: { editorEmail: string
                   );
                   setField("payment_methods", next);
                 }}
-                className="h-4 w-4 accent-bronze"
+                className="h-4 w-4 accent-copper-deep"
               />
             </label>
           ))}
@@ -1088,7 +1087,7 @@ function SeoAndLegalPanel({ editor, onDirtyChange }: { editor: { userId: string 
             key={id}
             type="button"
             onClick={() => setSub(id)}
-            className={`min-h-9 px-4 transition-colors ${sub === id ? "bg-obsidian text-gallery-canvas dark:bg-bronze dark:text-obsidian" : "text-muted-foreground hover:text-foreground"}`}
+            className={`min-h-9 px-4 transition-colors ${sub === id ? "bg-obsidian text-gallery-canvas dark:bg-copper-deep dark:text-obsidian" : "text-muted-foreground hover:text-foreground"}`}
           >
             {label}
           </button>
@@ -1211,7 +1210,7 @@ function PagesSeoPanel() {
                   <td className="px-3 py-2.5 text-xs">{p.title || "ברירת מחדל"}</td>
                   <td className="px-3 py-2.5 text-xs">{p.robots_index ? "פתוח" : "noindex"}</td>
                   <td className="px-3 py-2.5 text-end">
-                    <button type="button" onClick={() => setEditing(p)} className="min-h-8 border border-hairline px-3 text-xs hover:border-bronze me-1">עריכה</button>
+                    <button type="button" onClick={() => setEditing(p)} className="min-h-8 border border-hairline px-3 text-xs hover:border-copper-deep me-1">עריכה</button>
                     <button type="button" onClick={async () => { if (!confirm(`למחוק את ${p.route_path}?`)) return; await deletePageSeo(p.id); refresh(); }} className="min-h-8 border border-hairline px-2 text-xs text-destructive hover:border-destructive">מחק</button>
                   </td>
                 </tr>
@@ -1255,7 +1254,7 @@ function PageSeoDialog({ page, onClose, onSaved }: { page?: PageSeo; onClose: ()
         {/* Live Google SERP Preview */}
         <div className="border border-hairline bg-gallery-surface p-4 text-start">
           <div className="text-[11px] text-muted-foreground" dir="ltr">https://www.yahalom-la-bait.com{form.route_path || "/"}</div>
-          <div className="mt-1 text-base font-medium text-[#1a0dab] dark:text-bronze">{form.title || "יהלום לבית | תמונות זכוכית"}</div>
+          <div className="mt-1 text-base font-medium text-[#1a0dab] dark:text-copper-deep">{form.title || "יהלום לבית | תמונות זכוכית"}</div>
           <div className="mt-1 text-xs leading-relaxed text-ink-secondary">{form.description || "תיאור העמוד כפי שיופיע בתוצאות החיפוש בגוגל."}</div>
         </div>
         <Field label="נתיב (route)"><input value={form.route_path ?? ""} onChange={(e) => setForm((f) => ({ ...f, route_path: e.target.value }))} disabled={!!page} className={inputCls} dir="ltr" /></Field>
@@ -1276,7 +1275,7 @@ function PageSeoDialog({ page, onClose, onSaved }: { page?: PageSeo; onClose: ()
 
 /* -------------------- SHARED PRIMITIVES -------------------- */
 
-const inputCls = "h-10 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none transition-colors focus:border-bronze";
+const inputCls = "h-10 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none transition-colors focus:border-copper-deep";
 
 function Field({ label, hint, warn, children }: { label: string; hint?: string; warn?: boolean; children: React.ReactNode }) {
   return (

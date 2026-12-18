@@ -246,7 +246,7 @@ function Home() {
       {/* 50ms Architectural Gallery Hero — single focal image, concise H1, Signature CTA */}
       <section
         data-hero-section
-        className="relative isolate min-h-[78dvh] flex items-end border-b border-hairline overflow-hidden md:min-h-[82dvh] md:items-center"
+        className="relative isolate min-h-[72dvh] flex items-end border-b border-hairline overflow-hidden md:min-h-[78dvh] md:items-center"
       >
         <picture>
           <source srcSet={heroAvif} type="image/avif" />
@@ -264,27 +264,27 @@ function Home() {
         </picture>
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-gradient-to-t from-gallery-canvas/95 via-gallery-canvas/82 to-gallery-canvas/25 md:bg-gradient-to-l md:from-gallery-canvas/95 md:via-gallery-canvas/72 md:to-transparent"
+          className="absolute inset-0 -z-10 bg-gradient-to-t from-gallery-canvas via-gallery-canvas/85 to-gallery-canvas/20 md:bg-gradient-to-l md:from-gallery-canvas/97 md:via-gallery-canvas/76 md:to-transparent"
         />
 
-        <div className="mx-auto w-full max-w-7xl px-4 py-14 md:px-8 md:py-24">
-          <div className="max-w-xl">
-            <p data-hero-reveal className="text-xs font-medium">
+        <div className="mx-auto w-full max-w-7xl px-4 py-12 md:px-8 md:py-20">
+          <div className="max-w-2xl">
+            <p data-hero-reveal className="text-xs font-semibold">
               <BrandWordmark variant="en">
                 {heroCfg.eyebrow || "YAHALOM LA BAIT · MODI'IN"}
               </BrandWordmark>
             </p>
-            <h1 data-hero-reveal className="text-display-hero mt-4 text-foreground">
+            <h1 data-hero-reveal className="text-display-hero mt-3.5 text-foreground">
               {heroCfg.headline || "הקשבה לחלל."}
-              <span className="mt-1 block text-bronze">{heroCfg.headlineAccent || "אמנות קיר על זכוכית"}</span>
+              <span className="text-metallic-copper mt-1 block">{heroCfg.headlineAccent || "אמנות קיר על זכוכית"}</span>
             </h1>
-            <p data-hero-reveal className="mt-5 max-w-md text-base leading-relaxed text-ink-secondary md:text-lg">
+            <p data-hero-reveal className="mt-5 max-w-md text-base leading-relaxed text-ink-secondary md:text-[1.0625rem]">
               {heroCfg.subtitle || `${PRODUCT_SPECS.materialShort} בהדפסת UV ישירה ברמת גלריה, בהתאמה מדויקת לפרופורציית הקיר שלך.`}
             </p>
-            <div data-hero-reveal className="mt-8 flex flex-wrap items-center gap-3">
+            <div data-hero-reveal className="mt-7 flex flex-wrap items-center gap-3">
               <SignatureButton to="/shop" variant="primary">
                 {heroCfg.primaryCtaLabel || "לצפייה בקולקציה"}
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                <ArrowLeft className="cta-arrow h-4 w-4" aria-hidden="true" />
               </SignatureButton>
               <SignatureButton to="/custom" variant="secondary">
                 {heroCfg.secondaryCtaLabel || "התאמה לחלל / עיצוב אישי"}
@@ -303,7 +303,7 @@ function Home() {
           <div className="mb-12">
             <div className="flex flex-wrap items-end justify-between gap-4 pb-5">
               <div>
-                <p className="text-xs font-medium tracking-[0.18em] text-bronze">קולקציות</p>
+                <p className="text-xs font-medium tracking-[0.18em] text-copper-deep">קולקציות</p>
                 <h2 className="text-display-section mt-2 text-foreground">בחרו את האופי של החלל</h2>
               </div>
               <Link to="/shop" className="link-underline text-sm text-ink-secondary hover:text-foreground">
@@ -320,7 +320,7 @@ function Home() {
                 to="/shop/$category"
                 params={{ category: c.slug }}
                 data-collection-card
-                className={`group relative block overflow-hidden border border-hairline bg-gallery-surface ${
+                className={`rounded-3xl group relative block overflow-hidden border border-hairline bg-gallery-surface ${
                   i === 0 ? "lg:col-span-2 lg:row-span-2" : ""
                 }`}
               >
@@ -341,7 +341,7 @@ function Home() {
                   className="absolute inset-0 bg-gradient-to-t from-obsidian/80 via-obsidian/20 to-transparent"
                 />
                 <div className="absolute inset-x-0 bottom-0 p-6 text-gallery-canvas">
-                  <h3 className="font-display text-2xl font-medium md:text-3xl">{c.name}</h3>
+                  <h3 className="font-display text-2xl font-bold tracking-tight md:text-3xl">{c.name}</h3>
                   {c.tagline && <p className="mt-1 text-sm text-gallery-canvas/85">{c.tagline}</p>}
                   <span className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium text-gallery-canvas underline underline-offset-4">
                     לצפייה בקולקציה ←
@@ -360,7 +360,7 @@ function Home() {
             <div className="mb-12">
               <div className="flex flex-wrap items-end justify-between gap-4 pb-5">
                 <div>
-                  <p className="text-xs font-medium tracking-[0.18em] text-bronze">בחירות הגלריה</p>
+                  <p className="text-xs font-medium tracking-[0.18em] text-copper-deep">בחירות הגלריה</p>
                   <h2 className="text-display-section mt-2 text-foreground">היצירות המבוקשות ביותר</h2>
                 </div>
                 <div className="flex gap-5 text-sm">
@@ -380,13 +380,13 @@ function Home() {
       )}
 
       {/* Quiet Editorial Brand Story */}
-      <section className="mx-auto max-w-4xl px-4 py-24 text-center md:px-8 md:py-32">
-        <p className="text-xs font-medium tracking-[0.18em] text-bronze">הפילוסופיה שלנו</p>
-        <h2 className="text-display-section mt-4 text-foreground">
-          לא מוצר מדף. <span className="text-bronze">יצירה שמאזנת את החלל.</span>
+      <section className="mx-auto max-w-4xl px-4 py-16 text-center md:px-8 md:py-24">
+        <p className="text-xs font-semibold tracking-[0.18em] text-copper-deep">הפילוסופיה שלנו</p>
+        <h2 className="text-display-section mt-3.5 text-foreground">
+          לא מוצר מדף. <span className="text-copper-deep">יצירה שמאזנת את החלל.</span>
         </h2>
-        <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-ink-secondary md:text-lg">
-          <BrandWordmark sparkle={false} className="font-display font-medium" /> מייצרת תמונות זכוכית מחוסמת אקסטרה קליר במפעל במודיעין. כל הזמנה עוברת
+        <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-ink-secondary md:text-lg">
+          <BrandWordmark sparkle={false} className="font-display font-bold" /> מייצרת תמונות זכוכית מחוסמת אקסטרה קליר במפעל במודיעין. כל הזמנה עוברת
           הדפסת UV ישירה, ליטוש קצוות, ובקרת איכות לפני יציאה במשלוח מבוטח עד דלת הבית.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
@@ -408,9 +408,9 @@ function Home() {
           <div className="mb-12">
             <div className="flex flex-wrap items-end justify-between gap-4 pb-5">
               <div>
-                <p className="text-xs font-medium tracking-[0.18em] text-bronze">סטנדרט ייצור ישראלי</p>
+                <p className="text-xs font-medium tracking-[0.18em] text-copper-deep">סטנדרט ייצור ישראלי</p>
                 <h2 id="what-we-do-heading" className="text-display-section mt-2 text-foreground">
-                  מה אנחנו עושים ב<BrandWordmark sparklePosition="end" className="font-display" />
+                  מה אנחנו עושים ב<BrandWordmark sparklePosition="end" className="font-display font-bold" />
                 </h2>
               </div>
               <Link to="/guides/extra-clear-glass-vs-canvas" className="link-underline text-sm text-ink-secondary hover:text-foreground">
@@ -422,25 +422,25 @@ function Home() {
 
           <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             <div className="border-t border-hairline pt-5">
-              <h3 className="font-display text-xl text-foreground">זכוכית מחוסמת אקסטרה קליר</h3>
+              <h3 className="font-display text-lg font-bold tracking-tight text-foreground">זכוכית מחוסמת אקסטרה קליר</h3>
               <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
                 הדפסת UV ישירה על זכוכית אקסטרה קליר בעובי 6 מ״מ המיוצרת בישראל — צבעים חדים ועמוקים ללא הגוון הירקרק של זכוכית רגילה, עמידים בדהייה לאורך שנים.
               </p>
             </div>
             <div className="border-t border-hairline pt-5">
-              <h3 className="font-display text-xl text-foreground">ללא מסגרות כבדות</h3>
+              <h3 className="font-display text-lg font-bold tracking-tight text-foreground">ללא מסגרות כבדות</h3>
               <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
                 תלייה צפה ונקייה על ברגי סטנד־אוף מנירוסטה (כסוף, זהב או שחור) המחליפה מסגרות עץ עבות ותמונות קנבס שצוברות אבק — מראה ארכיטקטוני מדויק שמתנקה במטלית לחה.
               </p>
             </div>
             <div className="border-t border-hairline pt-5">
-              <h3 className="font-display text-xl text-foreground">התאמה מדויקת לרהיטים</h3>
+              <h3 className="font-display text-lg font-bold tracking-tight text-foreground">התאמה מדויקת לרהיטים</h3>
               <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
                 כל יצירה מוצעת במבחר מידות שתוכננו להשלים רהיטים בבית — מעל הספה בסלון, מעל המזנון, בפינת האוכל או בחדר השינה, כולל תצוגת קנה מידה חיה לפני ההזמנה.
               </p>
             </div>
             <div className="border-t border-hairline pt-5">
-              <h3 className="font-display text-xl text-foreground">גם למרפסת מקורה ולגינה</h3>
+              <h3 className="font-display text-lg font-bold tracking-tight text-foreground">גם למרפסת מקורה ולגינה</h3>
               <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
                 בזכות חוזק הזכוכית המחוסמת ועמידות הדפסת ה־UV ללחות ולאור, התמונות מתאימות לא רק לסלון ולמטבח אלא גם למרפסות מקורות, פאטיו וחללי אירוח מוגנים מגשם ישיר.
               </p>
@@ -459,8 +459,8 @@ function Home() {
               { q: "קיבלנו אין סוף מחמאות מאורחים. ההשקעה בפרטים הקטנים מורגשת.", a: "רוני ח." },
             ].map((t, i) => (
               <blockquote key={t.a} className={`flex flex-col justify-between ${i > 0 ? "md:border-s md:border-hairline md:ps-10" : ""}`}>
-                <p className="font-display text-xl leading-relaxed text-foreground">״{t.q}״</p>
-                <footer className="mt-5 text-xs font-medium tracking-wider text-bronze">— {t.a}</footer>
+                <p className="font-artwork text-xl leading-relaxed text-foreground">״{t.q}״</p>
+                <footer className="mt-5 text-xs font-medium tracking-wider text-copper-deep">— {t.a}</footer>
               </blockquote>
             ))}
           </div>

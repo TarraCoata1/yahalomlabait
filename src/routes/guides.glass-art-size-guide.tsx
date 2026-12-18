@@ -25,11 +25,11 @@ export const Route = createFileRoute("/guides/glass-art-size-guide")({
 function SizeGuidePage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-14 md:px-8 md:py-20">
-      <p className="text-xs font-medium tracking-[0.18em] text-bronze">מדריך רכישה</p>
+      <p className="text-xs font-medium tracking-[0.18em] text-copper-deep">מדריך רכישה</p>
       <h1 className="text-display-section mt-3 text-foreground">
         איך להתאים תמונת זכוכית לרהיטים בבית — ספה, מזנון, פינת אוכל וחדר שינה
       </h1>
-      <p className="mt-4 border-s-2 border-bronze ps-4 text-base leading-relaxed text-foreground">
+      <p className="mt-4 border-s-2 border-copper-deep ps-4 text-base leading-relaxed text-foreground">
         <strong>תשובה קצרה:</strong> רוחב תמונת זכוכית מעל ספה, מזנון או מיטה צריך להיות בין 60% ל־75% מרוחב הרהיט, ותלוי בגובה של 15–25 ס״מ מעל המשענת או המשטח. כך היצירה משלימה את הרהיטים ומאזנת את הקיר בלי להיבלע ובלי לחרוג מקווי הרהיט.
       </p>
 
@@ -45,10 +45,10 @@ function SizeGuidePage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-hairline text-ink-secondary">
-              <tr><td className="px-4 py-3"><bdi>140–160 ס״מ</bdi></td><td className="px-4 py-3"><bdi>60×90 ס״מ</bdi> / <bdi>70×100 ס״מ</bdi></td><td className="px-4 py-3"><bdi>80×80 ס״מ</bdi></td></tr>
-              <tr><td className="px-4 py-3"><bdi>180–210 ס״מ</bdi></td><td className="px-4 py-3"><bdi>80×120 ס״מ</bdi> / <bdi>70×140 ס״מ</bdi></td><td className="px-4 py-3"><bdi>100×100 ס״מ</bdi></td></tr>
-              <tr><td className="px-4 py-3"><bdi>220–260 ס״מ</bdi></td><td className="px-4 py-3"><bdi>100×150 ס״מ</bdi> / <bdi>80×160 ס״מ</bdi></td><td className="px-4 py-3">זוג <bdi>80×80 ס״מ</bdi></td></tr>
-              <tr><td className="px-4 py-3"><bdi>270+ ס״מ</bdi></td><td className="px-4 py-3"><bdi>100×200 ס״מ</bdi></td><td className="px-4 py-3">שלישייה <bdi>70×70 ס״מ</bdi></td></tr>
+              <tr><td className="px-4 py-3"><bdi>140–160 ס״מ</bdi></td><td className="px-4 py-3"><bdi dir="ltr">60×90 ס״מ</bdi> / <bdi dir="ltr">70×100 ס״מ</bdi></td><td className="px-4 py-3"><bdi dir="ltr">80×80 ס״מ</bdi></td></tr>
+              <tr><td className="px-4 py-3"><bdi>180–210 ס״מ</bdi></td><td className="px-4 py-3"><bdi dir="ltr">80×120 ס״מ</bdi> / <bdi dir="ltr">70×140 ס״מ</bdi></td><td className="px-4 py-3"><bdi dir="ltr">100×100 ס״מ</bdi></td></tr>
+              <tr><td className="px-4 py-3"><bdi>220–260 ס״מ</bdi></td><td className="px-4 py-3"><bdi dir="ltr">100×150 ס״מ</bdi> / <bdi dir="ltr">80×160 ס״מ</bdi></td><td className="px-4 py-3">זוג <bdi dir="ltr">80×80 ס״מ</bdi></td></tr>
+              <tr><td className="px-4 py-3"><bdi>270+ ס״מ</bdi></td><td className="px-4 py-3"><bdi dir="ltr">100×200 ס״מ</bdi></td><td className="px-4 py-3">שלישייה <bdi dir="ltr">70×70 ס״מ</bdi></td></tr>
             </tbody>
           </table>
         </div>
@@ -64,7 +64,7 @@ function SizeGuidePage() {
           <div className="border border-hairline bg-gallery-surface/40 p-5">
             <h3 className="font-display text-lg text-foreground">מזנון וקונסולת כניסה</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
-              מעל מזנון צר (<bdi>120–160 ס״מ</bdi>) מתאימה יצירה במידה <bdi>60×90</bdi> או <bdi>70×100 ס״מ</bdi> — עם מרווח נושם לעציצים ופריטי נוי.
+              מעל מזנון צר (<bdi>120–160 ס״מ</bdi>) מתאימה יצירה במידה <bdi dir="ltr">60×90</bdi> או <bdi dir="ltr">70×100 ס״מ</bdi> — עם מרווח נושם לעציצים ופריטי נוי.
             </p>
           </div>
           <div className="border border-hairline bg-gallery-surface/40 p-5">
@@ -76,13 +76,13 @@ function SizeGuidePage() {
           <div className="border border-hairline bg-gallery-surface/40 p-5">
             <h3 className="font-display text-lg text-foreground">חדר שינה</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-ink-secondary">
-              מעל מיטה זוגית (<bdi>160–180 ס״מ</bdi>) מומלצות מידות <bdi>70×100</bdi>, <bdi>80×120</bdi> או שלישיית יצירות קטנות בגוונים שקטים.
+              מעל מיטה זוגית (<bdi>160–180 ס״מ</bdi>) מומלצות מידות <bdi dir="ltr">70×100</bdi>, <bdi dir="ltr">80×120</bdi> או שלישיית יצירות קטנות בגוונים שקטים.
             </p>
           </div>
         </div>
 
         <p className="text-sm leading-relaxed text-ink-secondary">
-          בכל עמוד מוצר ב{BRAND_INFO.name} (החל מ־<bdi>₪{FROM_PRICE}</bdi>) תוכלו לעבור ל<strong>תצוגה על קיר</strong> ולראות את המידה הנבחרת ביחס מדויק לספה באורך 240 ס״מ על שלושה גווני קיר.
+          בכל עמוד מוצר ב{BRAND_INFO.name} (החל מ־<bdi dir="ltr">₪{FROM_PRICE}</bdi>) תוכלו לעבור ל<strong>תצוגה על קיר</strong> ולראות את המידה הנבחרת ביחס מדויק לספה באורך 240 ס״מ על שלושה גווני קיר.
         </p>
 
         <div className="flex flex-wrap gap-3 pt-4">

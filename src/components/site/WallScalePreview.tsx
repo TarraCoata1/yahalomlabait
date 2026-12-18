@@ -153,16 +153,16 @@ export function WallScalePreview({
     <div className="space-y-3">
       {/* Mode switcher */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div role="tablist" aria-label="מצב תצוגת יצירה" className="inline-flex border border-hairline bg-gallery-surface p-0.5">
+        <div role="tablist" aria-label="מצב תצוגת יצירה" className="rounded-full inline-flex border border-hairline bg-gallery-surface p-0.5">
           <button
             type="button"
             role="tab"
             aria-selected={view === "studio"}
             onClick={() => setView("studio")}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 px-3.5 text-xs font-medium transition-colors",
+              "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-[color,background-color,scale] duration-200 ease-out active:scale-[0.97] sm:min-h-9",
               view === "studio"
-                ? "bg-obsidian text-gallery-canvas dark:bg-bronze dark:text-obsidian"
+                ? "bg-obsidian text-gallery-canvas dark:bg-copper-deep dark:text-obsidian"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -175,9 +175,9 @@ export function WallScalePreview({
             aria-selected={view === "wall"}
             onClick={() => setView("wall")}
             className={cn(
-              "inline-flex min-h-9 items-center gap-1.5 px-3.5 text-xs font-medium transition-colors",
+              "inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium transition-[color,background-color,scale] duration-200 ease-out active:scale-[0.97] sm:min-h-9",
               view === "wall"
-                ? "bg-obsidian text-gallery-canvas dark:bg-bronze dark:text-obsidian"
+                ? "bg-obsidian text-gallery-canvas dark:bg-copper-deep dark:text-obsidian"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -187,7 +187,7 @@ export function WallScalePreview({
         </div>
 
         {view === "wall" && (
-          <div className="flex items-center gap-1.5" role="group" aria-label="גוון קיר">
+          <div className="flex items-center" role="group" aria-label="גוון קיר">
             {WALL_TONES.map((t) => (
               <button
                 key={t.id}
@@ -196,12 +196,17 @@ export function WallScalePreview({
                 aria-label={`גוון קיר: ${t.label}`}
                 aria-pressed={wallTone === t.id}
                 title={t.label}
-                className={cn(
-                  "h-7 w-7 rounded-full border transition-transform active:scale-95",
-                  wallTone === t.id ? "border-bronze ring-2 ring-bronze/35" : "border-hairline",
-                )}
-                style={{ background: t.wallBg }}
-              />
+                className="group/swatch grid h-11 w-11 place-items-center rounded-full transition-transform active:scale-[0.97]"
+              >
+                <span
+                  aria-hidden="true"
+                  className={cn(
+                    "h-7 w-7 rounded-full border",
+                    wallTone === t.id ? "border-copper-deep ring-2 ring-copper-deep/35" : "border-hairline group-hover/swatch:border-copper-deep",
+                  )}
+                  style={{ background: t.wallBg }}
+                />
+              </button>
             ))}
           </div>
         )}
@@ -248,7 +253,7 @@ export function WallScalePreview({
             ))}
             <div ref={sheenRef} aria-hidden="true" className="glass-specular-overlay" />
           </div>
-          <span className="absolute bottom-3 start-3 border border-hairline bg-gallery-elevated/95 px-2.5 py-1 text-[11px] text-muted-foreground tabular-nums-bidi">
+          <span className="rounded-full absolute bottom-3 start-3 border border-hairline bg-gallery-elevated/95 px-2.5 py-1 text-[11px] text-muted-foreground tabular-nums-bidi">
             זכוכית 6 מ״מ · <bdi dir="ltr">{effectiveW}×{effectiveH}</bdi> ס״מ
           </span>
         </div>
@@ -337,7 +342,7 @@ export function WallScalePreview({
           />
 
           {/* Readout pill */}
-          <div className="absolute top-3 start-3 border border-hairline bg-gallery-elevated/95 px-2.5 py-1 text-[11px] text-foreground tabular-nums-bidi">
+          <div className="rounded-full absolute top-3 start-3 border border-hairline bg-gallery-elevated/95 px-2.5 py-1 text-[11px] text-foreground tabular-nums-bidi">
             <bdi dir="ltr">{effectiveW}×{effectiveH}</bdi> ס״מ · <bdi dir="ltr">{sofaRatio}%</bdi> מרוחב הספה
           </div>
         </div>

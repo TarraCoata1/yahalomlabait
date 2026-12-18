@@ -21,9 +21,11 @@
   --color-ink-primary: var(--ink-primary);
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
-  --color-bronze: var(--bronze);
-  --color-bronze-hover: var(--bronze-hover);
-  --color-bronze-tint: var(--bronze-tint);
+  --color-copper-deep: var(--copper-deep);
+  --color-copper-hover: var(--copper-hover);
+  --color-copper: var(--copper);
+  --color-copper-sheen: var(--copper-sheen);
+  --color-copper-tint: var(--copper-tint);
   --color-hairline: var(--hairline);
   --color-success: var(--success);
 
@@ -47,14 +49,14 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-rose-gold: var(--bronze);
-  --color-rose-gold-soft: var(--bronze-tint);
-  --color-champagne: var(--champagne);
-
-  /* Typography — Apple SF Hebrew / Pro UI + Bona Nova display */
-  --font-display: "Bona Nova", "Noto Serif Hebrew", serif;
+  /* 3-Tier Hebrew Typography System:
+     - --font-display: Frank Ruhl Libre 500/700 — editorial headings and the wordmark only, never buttons or form UI
+     - --font-artwork: Gallery placard Bona Nova 400/700 (artwork titles only)
+     - --font-sans: Native Apple SF Pro / SF Hebrew UI stack */
+  --font-display: "Frank Ruhl Libre", "Noto Serif Hebrew", serif;
+  --font-artwork: "Bona Nova", "Noto Serif Hebrew", serif;
   --font-serif: var(--font-display);
-  --font-serif-he: var(--font-display);
+  --font-serif-he: var(--font-artwork);
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Hebrew", "Heebo", system-ui, sans-serif;
 
   /* Motion Curves (Emil Kowalski / V1.2) */
@@ -66,23 +68,26 @@
 :root {
   --radius: 0.25rem;
 
-  --gallery-canvas: oklch(0.985 0.004 80);
-  --gallery-surface: oklch(0.962 0.006 78);
-  --gallery-elevated: oklch(0.996 0.002 80);
-  --obsidian: oklch(0.16 0.01 60);
-  --obsidian-soft: oklch(0.22 0.01 60);
+  --gallery-canvas: oklch(0.986 0.005 50);
+  --gallery-surface: oklch(0.962 0.008 46);
+  --gallery-elevated: oklch(0.997 0.002 50);
+  --obsidian: oklch(0.17 0.014 35);
+  --obsidian-soft: oklch(0.22 0.016 35);
 
-  --ink-primary: oklch(0.18 0.01 60);
-  --ink-secondary: oklch(0.40 0.012 65);
-  --ink-muted: oklch(0.46 0.012 65);
+  --ink-primary: oklch(0.18 0.02 35);
+  --ink-secondary: oklch(0.40 0.018 38);
+  --ink-muted: oklch(0.47 0.015 40);
 
-  /* Brushed bronze/champagne tuned to >= 4.5:1 against gallery canvas */
-  --bronze: oklch(0.46 0.095 55);
-  --bronze-hover: oklch(0.38 0.095 55);
-  --bronze-tint: oklch(0.94 0.024 68);
-  --champagne: oklch(0.93 0.032 76);
+  /* Rose-copper / champagne-bronze (hue 36–50, never pink).
+     --copper-deep is the text-safe tone: >= 5.8:1 on canvas, surface and tint.
+     --copper is a decorative/large-text midtone only (3.3:1 on canvas). */
+  --copper-deep: oklch(0.48 0.09 38);
+  --copper-hover: oklch(0.42 0.088 36);
+  --copper: oklch(0.64 0.088 42);
+  --copper-sheen: oklch(0.91 0.038 48);
+  --copper-tint: oklch(0.952 0.02 44);
 
-  --hairline: oklch(0.87 0.008 75);
+  --hairline: oklch(0.89 0.012 44);
   --success: oklch(0.45 0.12 150);
 
   --background: var(--gallery-canvas);
@@ -92,52 +97,53 @@
   --popover: var(--gallery-elevated);
   --popover-foreground: var(--ink-primary);
 
-  --primary: var(--bronze);
-  --primary-foreground: oklch(0.99 0.003 80);
+  --primary: var(--copper-deep);
+  --primary-foreground: oklch(0.99 0.004 50);
 
   --secondary: var(--gallery-surface);
   --secondary-foreground: var(--ink-primary);
   --muted: var(--gallery-surface);
   --muted-foreground: var(--ink-muted);
-  --accent: var(--bronze-tint);
+  --accent: var(--copper-tint);
   --accent-foreground: var(--ink-primary);
   --destructive: oklch(0.48 0.17 25);
-  --destructive-foreground: oklch(0.99 0.003 80);
+  --destructive-foreground: oklch(0.99 0.004 50);
   --border: var(--hairline);
   --input: var(--gallery-surface);
-  --ring: var(--bronze);
+  --ring: var(--copper-deep);
 
-  --rose-gold: var(--bronze);
-  --rose-gold-soft: var(--bronze-tint);
+  --shadow-elegant: 0 18px 48px -24px oklch(0.20 0.03 38 / 0.16);
+  --shadow-artwork: 0 24px 60px -22px oklch(0.18 0.03 38 / 0.28),
+                    0 4px 12px -4px oklch(0.18 0.03 38 / 0.12);
+  --shadow-copper: 0 10px 24px -12px oklch(0.48 0.09 38 / 0.55),
+                   0 2px 6px -2px oklch(0.40 0.08 36 / 0.25);
 
-  --shadow-elegant: 0 18px 48px -24px oklch(0.20 0.02 60 / 0.16);
-  --shadow-artwork: 0 24px 60px -22px oklch(0.18 0.02 60 / 0.28),
-                    0 4px 12px -4px oklch(0.18 0.02 60 / 0.12);
-
-  --font-display: "Bona Nova", "Noto Serif Hebrew", serif;
+  --font-display: "Frank Ruhl Libre", "Noto Serif Hebrew", serif;
+  --font-artwork: "Bona Nova", "Noto Serif Hebrew", serif;
   --font-serif: var(--font-display);
-  --font-serif-he: var(--font-display);
+  --font-serif-he: var(--font-artwork);
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Hebrew", "Heebo", system-ui, sans-serif;
 }
 
 /* DARK MODE — Calibrated Obsidian (never pure #000000 to prevent halation) */
 .dark {
-  --gallery-canvas: oklch(0.16 0.01 60);
-  --gallery-surface: oklch(0.20 0.01 60);
-  --gallery-elevated: oklch(0.23 0.01 60);
-  --obsidian: oklch(0.13 0.008 60);
-  --obsidian-soft: oklch(0.19 0.01 60);
+  --gallery-canvas: oklch(0.145 0.012 35);
+  --gallery-surface: oklch(0.185 0.015 36);
+  --gallery-elevated: oklch(0.225 0.018 38);
+  --obsidian: oklch(0.12 0.01 35);
+  --obsidian-soft: oklch(0.175 0.012 35);
 
-  --ink-primary: oklch(0.96 0.006 80);
-  --ink-secondary: oklch(0.80 0.012 75);
-  --ink-muted: oklch(0.70 0.012 72);
+  --ink-primary: oklch(0.955 0.008 48);
+  --ink-secondary: oklch(0.91 0.012 45);
+  --ink-muted: oklch(0.88 0.014 42);
 
-  --bronze: oklch(0.76 0.088 68);
-  --bronze-hover: oklch(0.83 0.082 70);
-  --bronze-tint: oklch(0.26 0.028 65);
-  --champagne: oklch(0.30 0.03 70);
+  --copper-deep: oklch(0.89 0.06 48);
+  --copper-hover: oklch(0.92 0.05 50);
+  --copper: oklch(0.76 0.085 44);
+  --copper-sheen: oklch(0.94 0.025 50);
+  --copper-tint: oklch(0.23 0.028 38);
 
-  --hairline: oklch(0.30 0.01 65);
+  --hairline: oklch(0.28 0.016 38);
   --success: oklch(0.68 0.12 150);
 
   --background: var(--gallery-canvas);
@@ -147,27 +153,26 @@
   --popover: var(--gallery-elevated);
   --popover-foreground: var(--ink-primary);
 
-  --primary: var(--bronze);
-  --primary-foreground: oklch(0.16 0.01 60);
+  --primary: var(--copper-deep);
+  --primary-foreground: oklch(0.145 0.012 35);
 
   --secondary: var(--gallery-surface);
   --secondary-foreground: var(--ink-primary);
   --muted: var(--gallery-surface);
   --muted-foreground: var(--ink-muted);
-  --accent: var(--bronze-tint);
+  --accent: var(--copper-tint);
   --accent-foreground: var(--ink-primary);
   --destructive: oklch(0.66 0.18 25);
-  --destructive-foreground: oklch(0.15 0.01 60);
+  --destructive-foreground: oklch(0.145 0.012 35);
   --border: var(--hairline);
   --input: var(--gallery-surface);
-  --ring: var(--bronze);
+  --ring: var(--copper-deep);
 
-  --rose-gold: var(--bronze);
-  --rose-gold-soft: var(--bronze-tint);
-
-  --shadow-elegant: 0 20px 56px -24px oklch(0.08 0.01 60 / 0.65);
-  --shadow-artwork: 0 28px 68px -22px oklch(0.06 0.01 60 / 0.78),
-                    0 6px 16px -6px oklch(0.06 0.01 60 / 0.45);
+  --shadow-elegant: 0 20px 56px -24px oklch(0.08 0.01 35 / 0.65);
+  --shadow-artwork: 0 28px 68px -22px oklch(0.06 0.01 35 / 0.78),
+                    0 6px 16px -6px oklch(0.06 0.01 35 / 0.45);
+  --shadow-copper: 0 10px 26px -12px oklch(0.06 0.01 35 / 0.8),
+                   0 0 0 1px oklch(0.76 0.085 44 / 0.18);
 }
 
 @layer base {
@@ -197,19 +202,27 @@
     -webkit-font-smoothing: antialiased;
     overflow-x: clip;
   }
-  h1, h2, h3, h4, .font-serif, .font-display {
+  h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
     font-style: normal;
-    letter-spacing: -0.02em;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .font-serif {
+    font-family: var(--font-display);
+    font-style: normal;
+    letter-spacing: -0.015em;
   }
   h1 {
-    font-weight: 400;
+    font-weight: 700;
     line-height: 1.08;
-    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+    letter-spacing: -0.015em;
+    font-size: clamp(2.35rem, 1.5rem + 3.4vw, 4.4rem);
   }
   h2 {
-    font-weight: 400;
-    line-height: 1.15;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.012em;
   }
   /* Native SI 5568 high-contrast keyboard focus ring */
   :is(a, button, input, select, textarea, [tabindex]):focus-visible {
@@ -225,17 +238,49 @@
 /* Fluid accessible display utilities (rem-based clamp for 200% zoom) */
 @utility text-display-hero {
   font-family: var(--font-display);
-  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4.25rem);
+  font-size: clamp(2.5rem, 1.55rem + 3.6vw, 4.5rem);
   line-height: 1.08;
-  letter-spacing: -0.02em;
-  font-weight: 400;
+  letter-spacing: -0.015em;
+  font-weight: 700;
 }
 @utility text-display-section {
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  font-weight: 400;
+  font-size: clamp(1.85rem, 1.3rem + 1.9vw, 2.9rem);
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  font-weight: 700;
+}
+/* Flagship copper metallic headline. Every stop holds >= 4.6:1 on canvas (light)
+   and >= 7:1 on obsidian (dark); falls back to solid copper-deep. */
+@utility text-metallic-copper {
+  color: var(--copper-deep);
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    background-image: linear-gradient(
+      100deg,
+      var(--metal-a) 0%,
+      var(--metal-b) 46%,
+      var(--metal-c) 62%,
+      var(--metal-a) 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+:root {
+  --metal-a: oklch(0.42 0.085 36);
+  --metal-b: oklch(0.56 0.09 42);
+  --metal-c: oklch(0.48 0.09 40);
+}
+.dark {
+  --metal-a: oklch(0.72 0.085 42);
+  --metal-b: oklch(0.86 0.055 50);
+  --metal-c: oklch(0.78 0.075 46);
+}
+@utility font-artwork {
+  font-family: var(--font-artwork);
+  font-style: normal;
+  letter-spacing: -0.015em;
 }
 @utility tabular-nums-bidi {
   font-variant-numeric: tabular-nums;
@@ -262,85 +307,155 @@
   backdrop-filter: blur(10px);
   border-block-end: 1px solid var(--hairline);
 }
-@utility text-gradient-rose {
-  color: var(--bronze);
+@utility text-gradient-copper {
+  color: var(--copper-deep);
 }
-@utility btn-rose {
+/* Solid espresso selection state (chips, tabs) — deliberately quieter than the metallic CTA. */
+@utility btn-copper {
   background-color: var(--obsidian);
-  color: oklch(0.985 0.004 80);
+  color: oklch(0.985 0.005 50);
   border: 1px solid var(--obsidian);
   font-weight: 500;
   transition:
-    background-color 220ms var(--ease-out-quart),
-    border-color 220ms var(--ease-out-quart),
-    transform 140ms var(--ease-out-quart);
+    background-color 200ms var(--ease-out-quart),
+    border-color 200ms var(--ease-out-quart),
+    scale 120ms var(--ease-out-quart);
 }
-.dark .btn-rose {
-  background-color: var(--bronze);
+.dark .btn-copper {
+  background-color: var(--copper-deep);
   color: var(--obsidian);
-  border-color: var(--bronze);
+  border-color: var(--copper-deep);
 }
-@utility btn-rose-hover {
-  background-color: var(--bronze);
-  border-color: var(--bronze);
-  color: oklch(0.99 0.003 80);
+@utility btn-copper-hover {
+  background-color: var(--copper-deep);
+  border-color: var(--copper-deep);
+  color: oklch(0.99 0.004 50);
 }
-.dark .btn-rose-hover {
-  background-color: var(--bronze-hover);
-  border-color: var(--bronze-hover);
+.dark .btn-copper-hover {
+  background-color: var(--copper-hover);
+  border-color: var(--copper-hover);
   color: var(--obsidian);
 }
-.btn-rose:active {
-  transform: scale(0.97);
+.btn-copper:active {
+  scale: 0.97;
 }
 
-/* Signature button subtle sheen/tactile interaction */
-.signature-btn {
+/* Pill CTA system.
+   Hover/press use the individual `translate`/`scale` properties so they compose with
+   the GSAP magnetic `transform` instead of being overwritten by its inline style. */
+.signature-btn,
+.btn-copper-pill,
+.btn-pill-secondary {
   position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.625rem;
   min-height: 3rem;
   padding-inline: 1.75rem;
-  border-radius: 2px;
+  border-radius: 9999px;
+  font-family: var(--font-sans);
   font-weight: 500;
+  line-height: 1.2;
+  text-align: center;
+  -webkit-tap-highlight-color: transparent;
   transition:
-    transform 160ms var(--ease-out-quart),
-    background-color 220ms var(--ease-out-quart),
-    color 220ms var(--ease-out-quart),
-    border-color 220ms var(--ease-out-quart);
+    translate 200ms var(--ease-out-quart),
+    scale 120ms var(--ease-out-quart),
+    box-shadow 200ms var(--ease-out-quart),
+    background-color 200ms var(--ease-out-quart),
+    border-color 200ms var(--ease-out-quart),
+    color 200ms var(--ease-out-quart);
 }
-.signature-btn:active {
-  transform: scale(0.97);
+@media (min-width: 640px) {
+  .btn-copper-pill,
+  .signature-btn-primary {
+    min-height: 3.5rem;
+    padding-inline: 2.25rem;
+  }
 }
+.signature-btn:active,
+.btn-copper-pill:active,
+.btn-pill-secondary:active {
+  scale: 0.97;
+}
+.signature-btn:disabled,
+.btn-copper-pill:disabled,
+.btn-pill-secondary:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+  translate: none;
+  scale: none;
+}
+
+/* Primary: brushed rose-copper with copper edges and a champagne text field. */
+.btn-copper-pill,
 .signature-btn-primary {
-  background-color: var(--obsidian);
-  color: oklch(0.985 0.004 80);
-  border: 1px solid var(--obsidian);
+  color: oklch(0.18 0.02 35);
+  font-weight: 600;
+  background-color: #f0c4ac;
+  background-image: linear-gradient(90deg, #8b523e 0%, #f0c4ac 6%, #f4d4c2 50%, #edc3ad 94%, #a46c54 100%);
+  border: 1px solid oklch(0.48 0.09 38 / 0.55);
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.45), var(--shadow-copper);
 }
-.signature-btn-primary:hover {
-  background-color: var(--bronze);
-  border-color: var(--bronze);
-  color: oklch(0.99 0.003 80);
+.btn-copper-pill::after,
+.signature-btn-primary::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    transparent 30%,
+    oklch(1 0 0 / 0.5) 48%,
+    oklch(1 0 0 / 0.12) 56%,
+    transparent 70%
+  );
+  transform: translateX(-110%);
+  opacity: 0;
+  transition:
+    transform 220ms var(--ease-out-quart),
+    opacity 220ms var(--ease-out-quart);
 }
-.dark .signature-btn-primary {
-  background-color: var(--bronze);
-  color: var(--obsidian);
-  border-color: var(--bronze);
-}
-.dark .signature-btn-primary:hover {
-  background-color: var(--bronze-hover);
-  border-color: var(--bronze-hover);
-}
+
+/* Secondary: translucent ivory pill with a fine rose-copper hairline, visibly subordinate. */
+.btn-pill-secondary,
 .signature-btn-secondary {
-  background-color: transparent;
-  color: var(--foreground);
-  border: 1px solid var(--hairline);
+  color: var(--ink-primary);
+  background-color: color-mix(in oklab, var(--gallery-elevated) 78%, transparent);
+  border: 1px solid color-mix(in oklab, var(--copper) 45%, var(--hairline));
 }
-.signature-btn-secondary:hover {
-  border-color: var(--bronze);
-  color: var(--bronze);
+
+.cta-arrow {
+  display: inline-block;
+  transition: translate 200ms var(--ease-out-quart);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-copper-pill:hover:not(:disabled),
+  .signature-btn-primary:hover:not(:disabled) {
+    translate: 0 -1px;
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.55), var(--shadow-copper), 0 14px 30px -14px oklch(0.48 0.09 38 / 0.45);
+  }
+  .btn-copper-pill:hover:not(:disabled)::after,
+  .signature-btn-primary:hover:not(:disabled)::after {
+    transform: translateX(110%);
+    opacity: 1;
+  }
+  .btn-pill-secondary:hover:not(:disabled),
+  .signature-btn-secondary:hover:not(:disabled) {
+    border-color: var(--copper-deep);
+    background-color: var(--copper-tint);
+    color: var(--ink-primary);
+  }
+  .signature-btn:hover:not(:disabled) .cta-arrow,
+  .btn-copper-pill:hover:not(:disabled) .cta-arrow,
+  .btn-pill-secondary:hover:not(:disabled) .cta-arrow {
+    translate: -3px 0;
+  }
 }
 
 /* Dynamic glass specular sheen for PDP Studio View (driven smoothly by GSAP quickTo) */
@@ -370,19 +485,21 @@
   transform-origin: right center;
 }
 
-/* Luxury brushed champagne-gold wordmark with diagonal diamond glint (~4.5s) */
-@keyframes diamond-gold-sweep {
+/* Rose-copper champagne wordmark with a diagonal diamond-white sheen (~4.5s).
+   The resting metal layer only uses AA-safe stops (--wm-base ↔ --wm-light);
+   the --wm-glint band is a transient highlight layered on top. */
+@keyframes diamond-copper-sweep {
   0%, 16% {
-    background-position: 135% 50%;
-    filter: drop-shadow(0 0 0 oklch(0.84 0.11 78 / 0));
+    background-position: 135% 50%, 0 0;
+    filter: drop-shadow(0 0 0 transparent);
   }
   42% {
-    background-position: -35% 50%;
-    filter: drop-shadow(0 0 7px oklch(0.80 0.12 75 / 0.34));
+    background-position: -35% 50%, 0 0;
+    filter: drop-shadow(0 0 6px color-mix(in oklab, var(--wm-glint) 45%, transparent));
   }
   58%, 100% {
-    background-position: -35% 50%;
-    filter: drop-shadow(0 0 0 oklch(0.84 0.11 78 / 0));
+    background-position: -35% 50%, 0 0;
+    filter: drop-shadow(0 0 0 transparent);
   }
 }
 
@@ -401,81 +518,76 @@
   }
 }
 
+/* Tone stops. Light: base L0.46 ≈ 7.1:1, light L0.54 ≈ 5.0:1 on canvas.
+   Dark: base L0.72 ≈ 7.8:1, light L0.82 ≈ 11:1 on obsidian canvas. */
+.brand-wordmark,
+.brand-wordmark-light {
+  --wm-base: oklch(0.46 0.09 38);
+  --wm-light: oklch(0.54 0.09 42);
+  --wm-mid: oklch(0.64 0.088 42);
+  --wm-glint: oklch(0.95 0.02 55);
+}
+.dark .brand-wordmark,
+.brand-wordmark-dark,
+.dark .brand-wordmark-dark {
+  --wm-base: oklch(0.72 0.085 42);
+  --wm-light: oklch(0.82 0.07 46);
+  --wm-mid: oklch(0.82 0.07 46);
+  --wm-glint: oklch(0.97 0.012 60);
+}
+.dark .brand-wordmark-light {
+  --wm-base: oklch(0.46 0.09 38);
+  --wm-light: oklch(0.54 0.09 42);
+  --wm-mid: oklch(0.64 0.088 42);
+  --wm-glint: oklch(0.95 0.02 55);
+}
+
 .brand-wordmark {
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  color: var(--bronze);
+  color: var(--wm-base);
   vertical-align: baseline;
 }
 
 .brand-wordmark-text {
-  color: var(--bronze);
+  color: inherit;
   font-style: normal;
 }
 
-/* WCAG AA-safe burnished bronze/champagne gold gradient on light gallery canvas */
 @supports (background-clip: text) or (-webkit-background-clip: text) {
   .brand-wordmark-text {
-    background-image: linear-gradient(
-      115deg,
-      oklch(0.40 0.088 52) 0%,
-      oklch(0.46 0.095 55) 28%,
-      oklch(0.56 0.112 70) 44%,
-      oklch(0.93 0.038 82) 50%,
-      oklch(0.56 0.112 70) 56%,
-      oklch(0.46 0.095 55) 72%,
-      oklch(0.40 0.088 52) 100%
-    );
-    background-size: 260% 100%;
-    background-position: 135% 50%;
+    background-image:
+      linear-gradient(
+        115deg,
+        transparent 0%,
+        transparent 40%,
+        var(--wm-glint) 50%,
+        transparent 60%,
+        transparent 100%
+      ),
+      linear-gradient(
+        100deg,
+        var(--wm-base) 0%,
+        var(--wm-light) 38%,
+        var(--wm-base) 62%,
+        var(--wm-light) 100%
+      );
+    background-size: 260% 100%, 100% 100%;
+    background-position: 135% 50%, 0 0;
+    background-repeat: no-repeat;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
     color: transparent;
-    animation: diamond-gold-sweep 4.5s var(--ease-out-quart) infinite;
+    animation: diamond-copper-sweep 4.5s var(--ease-out-quart) infinite;
   }
-
-  .dark .brand-wordmark-text,
-  .brand-wordmark-dark .brand-wordmark-text {
-    background-image: linear-gradient(
-      115deg,
-      oklch(0.72 0.092 65) 0%,
-      oklch(0.80 0.098 72) 30%,
-      oklch(0.88 0.082 78) 45%,
-      oklch(0.99 0.012 85) 50%,
-      oklch(0.88 0.082 78) 55%,
-      oklch(0.80 0.098 72) 70%,
-      oklch(0.72 0.092 65) 100%
-    );
-  }
-
-  .brand-wordmark-light .brand-wordmark-text {
-    background-image: linear-gradient(
-      115deg,
-      oklch(0.40 0.088 52) 0%,
-      oklch(0.46 0.095 55) 28%,
-      oklch(0.56 0.112 70) 44%,
-      oklch(0.93 0.038 82) 50%,
-      oklch(0.56 0.112 70) 56%,
-      oklch(0.46 0.095 55) 72%,
-      oklch(0.40 0.088 52) 100%
-    );
-  }
-}
-
-.brand-wordmark-dark {
-  color: oklch(0.82 0.095 72);
-}
-
-.brand-wordmark-light {
-  color: oklch(0.46 0.095 55);
 }
 
 .brand-diamond-glint {
   width: 0.58em;
   height: 0.58em;
-  color: currentColor;
+  color: var(--wm-mid);
   transform-origin: center;
   animation: diamond-star-glint 4.5s var(--ease-out-quart) infinite;
 }
@@ -571,6 +683,20 @@
   .back-to-top-control { inset-block-end: max(5.5rem, calc(1.5rem + env(safe-area-inset-bottom))); }
 }
 
+/* PDP sticky mobile add-to-cart bar (hidden from sm up). Slides on transform only. */
+.pdp-sticky-cta {
+  padding-block-end: max(0.75rem, env(safe-area-inset-bottom));
+  transform: translateY(105%);
+  transition: transform 220ms var(--ease-out-quart);
+}
+.pdp-sticky-cta[data-visible="true"] {
+  transform: none;
+}
+/* WCAG 2.4.11: keyboard focus must never be hidden behind the sticky bar. */
+html:has(.pdp-sticky-cta[data-visible="true"]) {
+  scroll-padding-block-end: 6.5rem;
+}
+
 /* Visible native scrollbar */
 @utility visible-scrollbar {
   scrollbar-width: auto;
@@ -593,18 +719,26 @@
   .hairline-draw { transform: none !important; }
   .brand-wordmark-text {
     animation: none !important;
-    background-position: 50% 50% !important;
     filter: none !important;
-    -webkit-text-fill-color: currentColor !important;
-    color: currentColor !important;
-    background-image: none !important;
+    background-image: linear-gradient(
+      100deg,
+      var(--wm-base) 0%,
+      var(--wm-light) 38%,
+      var(--wm-base) 62%,
+      var(--wm-light) 100%
+    ) !important;
+    background-size: 100% 100% !important;
+    background-position: 0 0 !important;
   }
   .brand-diamond-glint {
     animation: none !important;
     transform: none !important;
     opacity: 0.9 !important;
   }
-  .signature-btn, .btn-rose, .link-underline::after { transition: none !important; }
+  .signature-btn, .btn-copper, .btn-copper-pill, .btn-pill-secondary, .cta-arrow, .link-underline::after,
+  .pdp-sticky-cta { transition: none !important; }
+  .btn-copper-pill::after, .signature-btn-primary::after { display: none; }
+  .btn-copper-pill:hover, .signature-btn-primary:hover, .cta-arrow { translate: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0ms !important; }
 }
 

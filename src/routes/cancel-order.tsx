@@ -58,23 +58,23 @@ function CancelOrderPage() {
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-14 md:px-8 md:py-20">
-      <p className="text-xs font-medium tracking-[0.18em] text-bronze">חוק הגנת הצרכן</p>
+      <p className="text-xs font-medium tracking-[0.18em] text-copper-deep">חוק הגנת הצרכן</p>
       <h1 className="text-display-section mt-3 text-foreground">ביטול עסקה</h1>
       <p className="mt-4 text-sm leading-relaxed text-ink-secondary md:text-base">
         בהתאם להוראות חוק הגנת הצרכן, ניתן להגיש בקשת ביטול עסקה ישירות כאן, במייל{" "}
-        <a href={`mailto:${BRAND_INFO.email}`} className="text-bronze underline underline-offset-4"><bdi>{BRAND_INFO.email}</bdi></a>{" "}
+        <a href={`mailto:${BRAND_INFO.email}`} className="text-copper-deep underline underline-offset-4"><bdi dir="ltr">{BRAND_INFO.email}</bdi></a>{" "}
         או בטלפון{" "}
-        <a href={`tel:${BRAND_INFO.phoneE164}`} className="text-bronze underline underline-offset-4"><bdi>{BRAND_INFO.phoneDisplay}</bdi></a>.
+        <a href={`tel:${BRAND_INFO.phoneE164}`} className="text-copper-deep underline underline-offset-4"><bdi dir="ltr">{BRAND_INFO.phoneDisplay}</bdi></a>.
       </p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
-        <div className="border border-hairline bg-gallery-surface p-5 text-sm">
+        <div className="rounded-2xl border border-hairline bg-gallery-surface p-5 text-sm">
           <h2 className="font-display text-lg text-foreground">פריטי קטלוג סטנדרטיים</h2>
           <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
             ניתן לבטל רכישת פריט קטלוג סטנדרטי בתוך {PRODUCT_SPECS.returnWindowDays} ימים מיום קבלת המוצר או קבלת מסמך הגילוי, לפי המאוחר, בהתאם לחוק הגנת הצרכן.
           </p>
         </div>
-        <div className="border border-hairline bg-gallery-surface p-5 text-sm">
+        <div className="rounded-2xl border border-hairline bg-gallery-surface p-5 text-sm">
           <h2 className="font-display text-lg text-foreground">הדפסות בעיצוב אישי</h2>
           <p className="mt-2 text-xs leading-relaxed text-ink-secondary">
             מוצרים שיוצרו במיוחד לפי קובץ או מידות ייחודיות שהעלה הלקוח אינם ניתנים לביטול לאחר תחילת הייצור, בהתאם לחריגים הקבועים בחוק. בכל מקרה של פגם ייצור או נזק במשלוח — אנו מחליפים על חשבוננו.
@@ -83,8 +83,8 @@ function CancelOrderPage() {
       </div>
 
       {sentId ? (
-        <div className="mt-10 border border-bronze bg-bronze-tint/50 p-8 text-center">
-          <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-bronze text-bronze">
+        <div className="rounded-3xl mt-10 border border-copper-deep bg-copper-tint/50 p-8 text-center">
+          <div className="mx-auto grid h-12 w-12 place-items-center rounded-full border border-copper-deep text-copper-deep">
             <Check className="h-6 w-6" aria-hidden="true" />
           </div>
           <h2 className="mt-4 font-display text-2xl text-foreground">בקשת הביטול התקבלה</h2>
@@ -95,10 +95,10 @@ function CancelOrderPage() {
           <Link to="/" className="signature-btn signature-btn-secondary mt-6">חזרה לדף הבית</Link>
         </div>
       ) : (
-        <form onSubmit={onSubmit} className="mt-10 space-y-4 border border-hairline bg-gallery-elevated p-6 sm:p-8">
+        <form onSubmit={onSubmit} className="rounded-3xl mt-10 space-y-4 border border-hairline bg-gallery-elevated p-6 sm:p-8">
           <h2 className="font-display text-2xl text-foreground">טופס הודעת ביטול עסקה</h2>
           {error && (
-            <div role="alert" className="flex items-start gap-2 border border-destructive/40 bg-destructive/10 p-3 text-sm text-foreground">
+            <div role="alert" className="rounded-xl flex items-start gap-2 border border-destructive/40 bg-destructive/10 p-3 text-sm text-foreground">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
               <span>{error}</span>
             </div>
@@ -111,7 +111,7 @@ function CancelOrderPage() {
                 required
                 value={form.orderNumber}
                 onChange={(e) => setForm((f) => ({ ...f, orderNumber: e.target.value }))}
-                className="h-11 w-full border border-hairline bg-gallery-canvas px-3 outline-none focus:border-bronze"
+                className="rounded-xl h-11 w-full border border-hairline bg-gallery-canvas px-3 outline-none focus:border-copper-deep"
                 dir="ltr"
               />
             </label>
@@ -121,7 +121,7 @@ function CancelOrderPage() {
                 required
                 value={form.name}
                 onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                className="h-11 w-full border border-hairline bg-gallery-canvas px-3 outline-none focus:border-bronze"
+                className="rounded-xl h-11 w-full border border-hairline bg-gallery-canvas px-3 outline-none focus:border-copper-deep"
               />
             </label>
             <label className="block text-sm">
@@ -131,7 +131,7 @@ function CancelOrderPage() {
                 type="email"
                 value={form.email}
                 onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))}
-                className="h-11 w-full border border-hairline bg-gallery-canvas px-3 outline-none focus:border-bronze"
+                className="rounded-xl h-11 w-full border border-hairline bg-gallery-canvas px-3 outline-none focus:border-copper-deep"
                 dir="ltr"
               />
             </label>
@@ -142,7 +142,7 @@ function CancelOrderPage() {
                 type="tel"
                 value={form.phone}
                 onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
-                className="h-11 w-full border border-hairline bg-gallery-canvas px-3 outline-none focus:border-bronze"
+                className="rounded-xl h-11 w-full border border-hairline bg-gallery-canvas px-3 outline-none focus:border-copper-deep"
                 dir="ltr"
               />
             </label>
@@ -158,7 +158,7 @@ function CancelOrderPage() {
                   itemType: e.target.value as "standard_catalog" | "custom_print" | "unsure",
                 }))
               }
-              className="h-11 w-full border border-hairline bg-gallery-canvas px-3 outline-none focus:border-bronze"
+              className="rounded-xl h-11 w-full border border-hairline bg-gallery-canvas px-3 outline-none focus:border-copper-deep"
             >
               <option value="standard_catalog">פריט מהקטלוג</option>
               <option value="custom_print">הדפסה בעיצוב אישי</option>
@@ -172,7 +172,7 @@ function CancelOrderPage() {
               rows={3}
               value={form.reason}
               onChange={(e) => setForm((f) => ({ ...f, reason: e.target.value }))}
-              className="w-full border border-hairline bg-gallery-canvas p-3 outline-none focus:border-bronze"
+              className="rounded-xl w-full border border-hairline bg-gallery-canvas p-3 outline-none focus:border-copper-deep"
             />
           </label>
 

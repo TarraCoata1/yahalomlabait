@@ -28,7 +28,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
       const internal = href.startsWith("/");
       out.push(
         internal ? (
-          <Link key={`${keyPrefix}-l${i}`} to={href} className="text-rose-gold hover:underline">
+          <Link key={`${keyPrefix}-l${i}`} to={href} className="text-copper-deep hover:underline">
             {m[2]}
           </Link>
         ) : (
@@ -37,7 +37,7 @@ function renderInline(text: string, keyPrefix: string): ReactNode[] {
             href={href}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-rose-gold hover:underline"
+            className="text-copper-deep hover:underline"
           >
             {m[2]}
           </a>
@@ -121,7 +121,7 @@ export function LegalContent({ content }: { content: string }) {
             <thead className="border-b border-border/50 text-xs text-muted-foreground">
               <tr>
                 {header.map((h, hi) => (
-                  <th key={hi} className="px-4 py-3 text-right font-medium">
+                  <th key={hi} className="px-4 py-3 text-start font-medium">
                     {renderInline(h, `th-${key}-${hi}`)}
                   </th>
                 ))}
@@ -152,7 +152,7 @@ export function LegalContent({ content }: { content: string }) {
         i++;
       }
       blocks.push(
-        <ul key={key++} className="mt-4 list-disc space-y-2 pr-6 text-muted-foreground">
+        <ul key={key++} className="mt-4 list-disc space-y-2 ps-6 text-muted-foreground">
           {items.map((it, ii) => (
             <li key={ii} className="leading-relaxed">{renderInline(it, `li-${key}-${ii}`)}</li>
           ))}
@@ -205,7 +205,7 @@ export function LegalPage({
         <Link to="/" className="hover:text-primary">בית</Link> / <span className="text-foreground">{title}</span>
       </nav>
       <header className="text-center">
-        {eyebrow && <span className="text-xs uppercase tracking-[0.3em] text-rose-gold">{eyebrow}</span>}
+        {eyebrow && <span className="text-xs uppercase tracking-[0.3em] text-copper-deep">{eyebrow}</span>}
         <h1 className="mt-3 font-serif text-4xl md:text-5xl">{title}</h1>
         {intro && <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">{intro}</p>}
         {updatedAt && (
@@ -228,7 +228,7 @@ export function LegalPage({
         <p className="mt-2 text-sm text-muted-foreground">
           צוות יהלום לבית זמין בטלפון 053-320-6500 ובדוא״ל info@yahalom-la-bait.com.
         </p>
-        <Link to="/contact" className="mt-5 inline-block rounded-full btn-rose px-6 py-3 text-sm font-semibold hover:btn-rose-hover">
+        <Link to="/contact" className="btn-copper-pill mt-5 text-sm">
           צור קשר
         </Link>
       </div>

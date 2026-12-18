@@ -25,17 +25,17 @@ export const Route = createFileRoute("/guides/hanging-tempered-glass-art")({
 function HangingHeavyGuidePage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-14 md:px-8 md:py-20">
-      <p className="text-xs font-medium tracking-[0.18em] text-bronze">בטיחות והתקנה</p>
+      <p className="text-xs font-medium tracking-[0.18em] text-copper-deep">בטיחות והתקנה</p>
       <h1 className="text-display-section mt-3 text-foreground">תלייה והתקנה של תמונות זכוכית כבדות על גבס או בטון</h1>
-      <p className="mt-4 border-s-2 border-bronze ps-4 text-base leading-relaxed text-foreground">
+      <p className="mt-4 border-s-2 border-copper-deep ps-4 text-base leading-relaxed text-foreground">
         <strong>תשובה קצרה:</strong> תמונת זכוכית מחוסמת 6 מ״מ שוקלת כ־15 ק״ג למ״ר. על קיר גבס חובה להשתמש בדיבלי פרפר (Butterfly) או עיגון לניצבים, ועל בטון בדיבלים 8 מ״מ. הכובעים של ברגי הסטנד־אוף מהודקים ביד בלבד — ללא מברגה חשמלית.
       </p>
 
       <div className="mt-8 space-y-4 text-sm leading-relaxed text-ink-secondary md:text-base tabular-nums-bidi">
         <p>
           כל יצירה של {BRAND_INFO.name} כוללת ערכת ברגי סטנד־אוף מנירוסטה בגימור לבחירתכם (כסוף, זהב או שחור).
-          במידות גדולות מעל <bdi>70×100 ס״מ</bdi> מומלץ לתלות בשני אנשים או להזמין התקנה מקצועית מבוטחת בעלות של{" "}
-          <bdi>₪{INSTALLATION_LARGE_ILS}</bdi> (<bdi>₪{INSTALLATION_STANDARD_ILS}</bdi> למידות עד <bdi>70×100 ס״מ</bdi>, כולל מע״מ).
+          במידות גדולות מעל <bdi dir="ltr">70×100 ס״מ</bdi> מומלץ לתלות בשני אנשים או להזמין התקנה מקצועית מבוטחת בעלות של{" "}
+          <bdi dir="ltr">₪{INSTALLATION_LARGE_ILS}</bdi> (<bdi dir="ltr">₪{INSTALLATION_STANDARD_ILS}</bdi> למידות עד <bdi dir="ltr">70×100 ס״מ</bdi>, כולל מע״מ).
         </p>
       </div>
 

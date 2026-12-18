@@ -47,11 +47,11 @@ export const Route = createFileRoute("/guides/extra-clear-glass-vs-canvas")({
 function GlassVsCanvasPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-14 md:px-8 md:py-20">
-      <p className="text-xs font-medium tracking-[0.18em] text-bronze">השוואה טכנית</p>
+      <p className="text-xs font-medium tracking-[0.18em] text-copper-deep">השוואה טכנית</p>
       <h1 className="text-display-section mt-3 text-foreground">
         תמונות זכוכית לבית מול קנבס, זכוכית רגילה ומסגרות
       </h1>
-      <p className="mt-4 border-s-2 border-bronze ps-4 text-base leading-relaxed text-foreground">
+      <p className="mt-4 border-s-2 border-copper-deep ps-4 text-base leading-relaxed text-foreground">
         <strong>תשובה קצרה:</strong> {PRODUCT_SPECS.material} מחליפה בהצלחה מסגרות עבות וקנבס — היא מציגה חדות גבוהה יותר ועומק צבע ללא גוון ירקרק, עמידה בלחות ובאור UV וניתנת לניקוי מהיר במטלית לחה, במראה צף וארכיטקטוני.
       </p>
 

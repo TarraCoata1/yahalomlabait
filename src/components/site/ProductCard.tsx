@@ -90,17 +90,17 @@ export function ProductCard({ product }: { product: Product }) {
     <>
       <article className="group flex flex-col" data-gallery-card>
         <div
-          className={`relative overflow-hidden border border-hairline bg-gallery-surface p-4 sm:p-5 ${product.isHidden ? "opacity-60" : ""}`}
+          className={`relative overflow-hidden rounded-2xl border border-hairline bg-gallery-surface p-4 sm:p-5 ${product.isHidden ? "opacity-60" : ""}`}
         >
           <Link
             to="/product/$id"
             params={{ id: product.slug }}
             viewTransition
-            className="block focus-visible:outline-2 focus-visible:outline-ring"
+            className="block rounded-xl focus-visible:outline-2 focus-visible:outline-ring"
           >
             <div
               data-gallery-media
-              className={`relative ${aspectClass(product.displayMode)} grid place-items-center overflow-hidden bg-gallery-canvas`}
+              className={`relative ${aspectClass(product.displayMode)} grid place-items-center overflow-hidden rounded-xl bg-gallery-canvas`}
             >
               <img
                 src={product.image}
@@ -118,7 +118,7 @@ export function ProductCard({ product }: { product: Product }) {
                   WebkitTouchCallout: "none",
                 } as React.CSSProperties}
                 data-gallery-img
-                className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+                className="h-full w-full object-contain transition-transform duration-[250ms] ease-out group-hover:scale-[1.03]"
               />
             </div>
           </Link>
@@ -133,23 +133,23 @@ export function ProductCard({ product }: { product: Product }) {
             }}
             aria-label={wishlisted ? `הסר ${product.name} ממועדפים` : `הוסף ${product.name} למועדפים`}
             aria-pressed={wishlisted}
-            className={`absolute top-3 end-3 z-10 grid h-10 w-10 place-items-center rounded-full border transition-colors ${
+            className={`absolute top-3 end-3 z-10 grid h-11 w-11 place-items-center rounded-full border transition-colors ${
               wishlisted
-                ? "border-bronze bg-bronze text-gallery-canvas"
-                : "border-hairline bg-gallery-elevated/95 text-foreground hover:border-bronze hover:text-bronze"
+                ? "border-copper-deep bg-copper-deep text-gallery-canvas"
+                : "border-hairline bg-gallery-elevated/95 text-foreground hover:border-copper-deep hover:text-copper-deep"
             }`}
           >
             <Heart className={`h-4 w-4 ${wishlisted ? "fill-current" : ""}`} aria-hidden="true" />
           </button>
 
           {product.bestSeller && (
-            <span className="absolute top-3 start-3 border border-hairline bg-gallery-elevated/95 px-2.5 py-1 text-[11px] font-medium text-foreground">
+            <span className="absolute top-3 start-3 rounded-full border border-hairline bg-gallery-elevated/95 px-2.5 py-1 text-[11px] font-medium text-foreground">
               נבחר הגלריה
             </span>
           )}
 
           {product.isHidden && (
-            <span className="absolute top-14 end-3 border border-hairline bg-gallery-elevated px-2.5 py-1 text-[11px] text-amber-700 dark:text-amber-300">
+            <span className="absolute top-14 end-3 rounded-full border border-hairline bg-gallery-elevated px-2.5 py-1 text-[11px] text-amber-700 dark:text-amber-300">
               מוסתר
             </span>
           )}
@@ -160,7 +160,7 @@ export function ProductCard({ product }: { product: Product }) {
                 type="button"
                 onClick={(e) => { stop(e); setEditing(true); }}
                 aria-label="ערוך מוצר"
-                className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-gallery-elevated text-foreground hover:border-bronze"
+                className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-gallery-elevated text-foreground hover:border-copper-deep"
               >
                 <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
@@ -168,7 +168,7 @@ export function ProductCard({ product }: { product: Product }) {
                 type="button"
                 onClick={toggleHidden}
                 aria-label={product.isHidden ? "הצג מוצר" : "הסתר מוצר"}
-                className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-gallery-elevated text-foreground hover:border-bronze"
+                className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-gallery-elevated text-foreground hover:border-copper-deep"
               >
                 {product.isHidden ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
               </button>
@@ -187,8 +187,8 @@ export function ProductCard({ product }: { product: Product }) {
         {/* Metadata & touch-safe actions below the artwork — never obscure the art */}
         <div className="mt-3.5 flex items-start justify-between gap-3">
           <div className="min-w-0 flex-1">
-            <Link to="/product/$id" params={{ id: product.slug }} viewTransition className="hover:text-bronze transition-colors">
-              <h3 className="truncate font-display text-lg font-medium leading-snug text-foreground">
+            <Link to="/product/$id" params={{ id: product.slug }} viewTransition className="hover:text-copper-deep transition-colors">
+              <h3 className="truncate font-artwork text-lg font-normal leading-snug text-foreground">
                 {product.name}
               </h3>
             </Link>
@@ -200,7 +200,7 @@ export function ProductCard({ product }: { product: Product }) {
           <div className="shrink-0 text-end">
             <div className="text-[11px] text-muted-foreground">החל מ־</div>
             <div className="tabular-nums-bidi text-sm font-semibold text-foreground">
-              <bdi>₪{fromPriceFor(product.orientation).toLocaleString("he-IL")}</bdi>
+              <bdi dir="ltr">₪{fromPriceFor(product.orientation).toLocaleString("he-IL")}</bdi>
             </div>
           </div>
         </div>
@@ -209,7 +209,7 @@ export function ProductCard({ product }: { product: Product }) {
           <button
             type="button"
             onClick={handleQuickAdd}
-            className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 border border-hairline bg-transparent px-3 text-xs font-medium text-foreground transition-colors hover:border-obsidian hover:bg-obsidian hover:text-gallery-canvas active:scale-[0.97] dark:hover:border-bronze dark:hover:bg-bronze dark:hover:text-obsidian"
+            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-full border border-hairline bg-transparent px-4 text-xs font-medium text-foreground transition-[color,background-color,border-color,scale] duration-200 ease-out sm:min-h-9 hover:border-obsidian hover:bg-obsidian hover:text-gallery-canvas active:scale-[0.97] dark:hover:border-copper-deep dark:hover:bg-copper-deep dark:hover:text-obsidian"
           >
             <Plus className="h-3.5 w-3.5" aria-hidden="true" />
             הוספה מהירה
@@ -218,7 +218,7 @@ export function ProductCard({ product }: { product: Product }) {
             type="button"
             onClick={(e) => { stop(e); setQuickView(true); }}
             aria-label={`מבט מהיר — ${product.name}`}
-            className="inline-flex min-h-9 items-center justify-center gap-1 border border-hairline px-3 text-xs text-muted-foreground transition-colors hover:border-bronze hover:text-foreground active:scale-[0.97]"
+            className="inline-flex min-h-11 items-center justify-center gap-1 rounded-full border border-hairline px-4 text-xs text-muted-foreground transition-[color,border-color,scale] duration-200 ease-out sm:min-h-9 hover:border-copper-deep hover:text-foreground active:scale-[0.97]"
           >
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />
             מבט מהיר

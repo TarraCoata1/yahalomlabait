@@ -1,5 +1,5 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Check, ShieldCheck, Truck, Sparkles, Wrench, Pencil, Droplet, Award } from "lucide-react";
 import {
@@ -34,6 +34,7 @@ import { useSession, useIsAdmin } from "@/hooks/use-auth";
 import { EditProductDialog } from "@/components/admin/EditProductDialog";
 import { localizedMeta, canonicalLink, canonical, jsonLd, breadcrumbSchema } from "@/lib/seo";
 import { useRecentlyViewed } from "@/lib/recently-viewed";
+import { useFooterVisible } from "@/hooks/use-footer-visible";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/product/$id")({
@@ -173,10 +174,31 @@ function ProductPage() {
   const add = useCart((s) => s.add);
   const pushRecent = useRecentlyViewed((s) => s.push);
   const recentIds = useRecentlyViewed((s) => s.ids);
+  const mainCtaRef = useRef<HTMLDivElement | null>(null);
+  const [pastMainCta, setPastMainCta] = useState(false);
+  const footerVisible = useFooterVisible();
 
   useEffect(() => {
     if (product?.id) pushRecent(product.id);
   }, [product?.id, pushRecent]);
+
+  useEffect(() => {
+    const el = mainCtaRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const sync = () => setPastMainCta(el.getBoundingClientRect().bottom <= 0);
+    const io = new IntersectionObserver(sync);
+    io.observe(el);
+    window.addEventListener("scroll", sync, { passive: true });
+    window.addEventListener("resize", sync);
+    sync();
+    return () => {
+      io.disconnect();
+      window.removeEventListener("scroll", sync);
+      window.removeEventListener("resize", sync);
+    };
+  }, []);
+
+  const stickyVisible = pastMainCta && !footerVisible;
 
   if (!product) return null;
 
@@ -227,15 +249,15 @@ function ProductPage() {
   return (
     <div className="mx-auto max-w-7xl px-4 py-10 pb-28 md:px-8 md:py-14 md:pb-16">
       {isAdmin && (
-        <div className="mb-6 flex items-center justify-between border border-hairline bg-gallery-surface px-4 py-3">
+        <div className="mb-6 flex items-center justify-between rounded-2xl border border-hairline bg-gallery-surface px-4 py-3">
           <span className="flex items-center gap-2 text-xs text-foreground">
-            <Sparkles className="h-4 w-4 text-bronze" aria-hidden="true" />
+            <Sparkles className="h-4 w-4 text-copper-deep" aria-hidden="true" />
             מצב ניהול — שינויים מתעדכנים מיידית בקטלוג
           </span>
           <button
             type="button"
             onClick={() => setEditing(true)}
-            className="inline-flex min-h-9 items-center gap-1.5 border border-obsidian bg-obsidian px-3 text-xs text-gallery-canvas"
+            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-obsidian bg-obsidian px-4 text-xs text-gallery-canvas transition-transform active:scale-[0.97]"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             עריכת מוצר
@@ -265,9 +287,11 @@ function ProductPage() {
         {/* Product Details & Conversion */}
         <div>
           {product.style && (
-            <p className="text-xs font-medium tracking-[0.16em] text-bronze">{product.style}</p>
+            <p className="text-xs font-medium tracking-[0.16em] text-copper-deep">{product.style}</p>
           )}
-          <h1 className="text-display-section mt-2 text-foreground">{product.name}</h1>
+          <h1 className="font-artwork mt-2 text-3xl font-normal leading-[1.12] tracking-[-0.015em] text-foreground md:text-4xl lg:text-[2.75rem]">
+            {product.name}
+          </h1>
 
           <div className="mt-4 flex flex-wrap items-baseline gap-3">
             <div className="tabular-nums-bidi text-3xl font-medium text-foreground">
@@ -277,8 +301,8 @@ function ProductPage() {
           </div>
           {withInstall && (
             <p className="mt-1 text-xs text-muted-foreground tabular-nums-bidi">
-              יצירה <bdi>₪{size.price.toLocaleString("he-IL")}</bdi> + התקנה מקצועית{" "}
-              <bdi>₪{installFee.toLocaleString("he-IL")}</bdi>
+              יצירה <bdi dir="ltr">₪{size.price.toLocaleString("he-IL")}</bdi> + התקנה מקצועית{" "}
+              <bdi dir="ltr">₪{installFee.toLocaleString("he-IL")}</bdi>
             </p>
           )}
 
@@ -288,14 +312,14 @@ function ProductPage() {
           <div className="mt-7 border-t border-hairline pt-5">
             <div className="flex items-center justify-between text-xs">
               <span className="font-medium text-foreground">פורמט היצירה</span>
-              <Link to={orientationPath(product.orientation)} className="text-bronze underline underline-offset-4">
+              <Link to={orientationPath(product.orientation)} className="inline-flex min-h-11 items-center text-copper-deep underline underline-offset-4 sm:min-h-0">
                 לכל ה{orientationPluralLabel(product.orientation)}
               </Link>
             </div>
-            <div className="mt-2 inline-flex items-center gap-2 border border-hairline bg-gallery-surface px-3 py-1.5 text-sm">
+            <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-hairline bg-gallery-surface px-3.5 py-1.5 text-sm">
               <span
                 aria-hidden="true"
-                className="block w-3.5 border border-bronze"
+                className="block w-3.5 border border-copper-deep"
                 style={{ aspectRatio: product.orientation === "square" ? "1 / 1" : "4 / 5" }}
               />
               <span>{orientationLabel(product.orientation)}</span>
@@ -317,10 +341,10 @@ function ProductPage() {
                   type="button"
                   onClick={() => setSizeIdx(i)}
                   aria-pressed={sizeIdx === i}
-                  className={`min-h-14 border px-2.5 py-2 text-center transition-colors active:scale-[0.97] ${
+                  className={`min-h-14 rounded-full border px-3 py-2 text-center transition-[color,background-color,border-color,scale] duration-200 ease-out active:scale-[0.97] ${
                     sizeIdx === i
-                      ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian"
-                      : "border-hairline bg-gallery-elevated text-foreground hover:border-bronze"
+                      ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian"
+                      : "border-hairline bg-gallery-elevated text-foreground hover:border-copper-deep"
                   }`}
                 >
                   <div className="tabular-nums-bidi text-xs font-medium"><bdi dir="ltr">{s.w}×{s.h}</bdi> ס״מ</div>
@@ -346,10 +370,10 @@ function ProductPage() {
                   onClick={() => setScrewColor(opt.id)}
                   aria-label={`ברגי סטנד־אוף בגימור ${opt.label}`}
                   aria-pressed={screwColor === opt.id}
-                  className={`inline-flex min-h-11 items-center gap-2 border py-1.5 ps-2 pe-4 text-sm transition-colors active:scale-[0.97] ${
+                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border py-1.5 ps-2 pe-4 text-sm transition-[color,background-color,border-color,scale] duration-200 ease-out active:scale-[0.97] ${
                     screwColor === opt.id
-                      ? "border-obsidian bg-gallery-surface text-foreground font-medium dark:border-bronze"
-                      : "border-hairline hover:border-bronze"
+                      ? "border-obsidian bg-gallery-surface text-foreground font-medium dark:border-copper-deep"
+                      : "border-hairline hover:border-copper-deep"
                   }`}
                 >
                   <span
@@ -368,53 +392,55 @@ function ProductPage() {
 
           {/* Optional Professional Installation */}
           <label
-            className={`mt-6 flex cursor-pointer items-start gap-3 border p-4 transition-colors ${
-              withInstall ? "border-bronze bg-bronze-tint/60" : "border-hairline hover:border-bronze"
+            className={`mt-6 flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
+              withInstall ? "border-copper-deep bg-copper-tint/60" : "border-hairline hover:border-copper-deep"
             }`}
           >
             <input
               type="checkbox"
               checked={withInstall}
               onChange={(e) => setWithInstall(e.target.checked)}
-              className="mt-1 h-4 w-4 accent-bronze"
+              className="mt-1 h-4 w-4 accent-copper-deep"
             />
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 text-sm font-medium text-foreground">
-                <Wrench className="h-4 w-4 text-bronze" aria-hidden="true" />
+                <Wrench className="h-4 w-4 text-copper-deep" aria-hidden="true" />
                 <span>הוסף התקנה מקצועית בבית</span>
               </div>
               <p className="mt-1 text-xs leading-relaxed text-muted-foreground tabular-nums-bidi">
-                תיאום מועד והרכבה על ידי מתקין מוסמך: <bdi>₪{INSTALLATION_STANDARD_ILS}</bdi> עד{" "}
-                <bdi>70×100 ס״מ</bdi>, ו־<bdi>₪{INSTALLATION_LARGE_ILS}</bdi> מעל{" "}
-                <bdi>70×100 ס״מ</bdi> (כולל מע״מ).
+                תיאום מועד והרכבה על ידי מתקין מוסמך: <bdi dir="ltr">₪{INSTALLATION_STANDARD_ILS}</bdi> עד{" "}
+                <bdi dir="ltr">70×100 ס״מ</bdi>, ו־<bdi dir="ltr">₪{INSTALLATION_LARGE_ILS}</bdi> מעל{" "}
+                <bdi dir="ltr">70×100 ס״מ</bdi> (כולל מע״מ).
               </p>
             </div>
             <div className="shrink-0 text-end tabular-nums-bidi">
               <div className="text-[11px] text-muted-foreground">תוספת</div>
-              <div className="text-sm font-semibold text-bronze">
-                <bdi>+₪{installFee}</bdi>
+              <div className="text-sm font-semibold text-copper-deep">
+                <bdi dir="ltr">+₪{installFee}</bdi>
               </div>
             </div>
           </label>
 
           {/* Upfront shipping notice (Zero Negative RPE) */}
           <p className="mt-4 flex items-center gap-2 text-xs text-ink-secondary tabular-nums-bidi">
-            <Truck className="h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />
+            <Truck className="h-4 w-4 shrink-0 text-copper-deep" aria-hidden="true" />
             <span>
-              משלוח מבוטח <bdi>₪{SHIPPING_FEE_ILS}</bdi> · חינם מ־<bdi>₪{FREE_SHIPPING_THRESHOLD_ILS.toLocaleString("he-IL")}</bdi> · אספקה {LEAD_TIME_TEXT}
+              משלוח מבוטח <bdi dir="ltr">₪{SHIPPING_FEE_ILS}</bdi> · חינם מ־<bdi dir="ltr">₪{FREE_SHIPPING_THRESHOLD_ILS.toLocaleString("he-IL")}</bdi> · אספקה {LEAD_TIME_TEXT}
             </span>
           </p>
 
-          <SignatureButton onClick={handleAdd} variant="primary" className="mt-5 w-full">
-            <span className="tabular-nums-bidi">
-              הוסף לעגלה · <bdi>₪{total.toLocaleString("he-IL")}</bdi>
-            </span>
-          </SignatureButton>
+          <div ref={mainCtaRef} className="mt-5">
+            <SignatureButton onClick={handleAdd} variant="primary" className="w-full">
+              <span className="tabular-nums-bidi">
+                הוסף לעגלה · <bdi dir="ltr">₪{total.toLocaleString("he-IL")}</bdi>
+              </span>
+            </SignatureButton>
+          </div>
 
           <div className="mt-6 grid gap-3 border-t border-hairline pt-5 text-xs text-ink-secondary sm:grid-cols-3">
-            <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-bronze" aria-hidden="true" />אקסטרה קליר 6 מ״מ</div>
-            <div className="flex items-center gap-2"><Truck className="h-4 w-4 text-bronze" aria-hidden="true" />משלוח מבוטח</div>
-            <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-bronze" aria-hidden="true" />ייצור במודיעין</div>
+            <div className="flex items-center gap-2"><Sparkles className="h-4 w-4 text-copper-deep" aria-hidden="true" />אקסטרה קליר 6 מ״מ</div>
+            <div className="flex items-center gap-2"><Truck className="h-4 w-4 text-copper-deep" aria-hidden="true" />משלוח מבוטח</div>
+            <div className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-copper-deep" aria-hidden="true" />ייצור במודיעין</div>
           </div>
 
           {/* Spec Tabs */}
@@ -432,8 +458,8 @@ function ProductPage() {
                   role="tab"
                   aria-selected={tab === id}
                   onClick={() => setTab(id)}
-                  className={`border-b-2 pb-2.5 text-sm transition-colors ${
-                    tab === id ? "border-bronze text-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground"
+                  className={`min-h-11 rounded-full border px-3 py-2 text-sm transition-colors ${
+                    tab === id ? "border-copper-deep bg-copper-tint text-foreground font-medium" : "border-transparent text-muted-foreground hover:text-foreground"
                   }`}
                 >
                   {label}
@@ -444,32 +470,32 @@ function ProductPage() {
             <div className="mt-5 space-y-2.5 text-sm leading-relaxed text-ink-secondary">
               {tab === "specs" && (
                 <>
-                  <p className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />{PRODUCT_SPECS.material}</p>
-                  <p className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />{PRODUCT_SPECS.printing}</p>
-                  <p className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />{PRODUCT_SPECS.mountingShort}</p>
-                  <p className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />{PRODUCT_SPECS.edgeFinish}</p>
+                  <p className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-copper-deep" aria-hidden="true" />{PRODUCT_SPECS.material}</p>
+                  <p className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-copper-deep" aria-hidden="true" />{PRODUCT_SPECS.printing}</p>
+                  <p className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-copper-deep" aria-hidden="true" />{PRODUCT_SPECS.mountingShort}</p>
+                  <p className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-copper-deep" aria-hidden="true" />{PRODUCT_SPECS.edgeFinish}</p>
                 </>
               )}
               {tab === "why" && (
                 <>
-                  <p className="flex gap-2"><Award className="mt-1 h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />זכוכית מחוסמת חזקה פי 5 מזכוכית רגילה ובטוחה לבית ולמשפחה.</p>
-                  <p className="flex gap-2"><Sparkles className="mt-1 h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />אקסטרה קליר משמר צבעים חיים ללא גוון ירקרק.</p>
-                  <p className="flex gap-2"><ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />עמידה בפני לחות ושמש — מתאימה לסלון, מטבח וחדרי רחצה.</p>
+                  <p className="flex gap-2"><Award className="mt-1 h-4 w-4 shrink-0 text-copper-deep" aria-hidden="true" />זכוכית מחוסמת חזקה פי 5 מזכוכית רגילה ובטוחה לבית ולמשפחה.</p>
+                  <p className="flex gap-2"><Sparkles className="mt-1 h-4 w-4 shrink-0 text-copper-deep" aria-hidden="true" />אקסטרה קליר משמר צבעים חיים ללא גוון ירקרק.</p>
+                  <p className="flex gap-2"><ShieldCheck className="mt-1 h-4 w-4 shrink-0 text-copper-deep" aria-hidden="true" />עמידה בפני לחות ושמש — מתאימה לסלון, מטבח וחדרי רחצה.</p>
                 </>
               )}
               {tab === "care" && (
                 <>
-                  <p className="flex gap-2"><Droplet className="mt-1 h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />ניקוי במטלית מיקרופייבר לחה בלבד — ללא חומרים שוחקים.</p>
-                  <p className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-bronze" aria-hidden="true" />אם משתמשים בנוזל חלונות — לרסס על המטלית ולא ישירות על הזכוכית.</p>
+                  <p className="flex gap-2"><Droplet className="mt-1 h-4 w-4 shrink-0 text-copper-deep" aria-hidden="true" />ניקוי במטלית מיקרופייבר לחה בלבד — ללא חומרים שוחקים.</p>
+                  <p className="flex gap-2"><Check className="mt-1 h-4 w-4 shrink-0 text-copper-deep" aria-hidden="true" />אם משתמשים בנוזל חלונות — לרסס על המטלית ולא ישירות על הזכוכית.</p>
                 </>
               )}
               {tab === "shipping" && (
                 <div className="space-y-2 tabular-nums-bidi">
                   <p>אספקה: {LEAD_TIME_TEXT} מרגע אישור ההזמנה.</p>
-                  <p>עלות משלוח מבוטח: <bdi>₪{SHIPPING_FEE_ILS}</bdi> (חינם בהזמנת מוצרים מעל <bdi>₪{FREE_SHIPPING_THRESHOLD_ILS.toLocaleString("he-IL")}</bdi>).</p>
+                  <p>עלות משלוח מבוטח: <bdi dir="ltr">₪{SHIPPING_FEE_ILS}</bdi> (חינם בהזמנת מוצרים מעל <bdi dir="ltr">₪{FREE_SHIPPING_THRESHOLD_ILS.toLocaleString("he-IL")}</bdi>).</p>
                   <p>
                     מדיניות ביטול והחזרות: פריטי קטלוג סטנדרטיים ניתנים לביטול עד 14 יום בהתאם לחוק הגנת הצרכן; הדפסות בעיצוב אישי מיוצרות לפי דרישת לקוח.{" "}
-                    <Link to="/cancel-order" className="text-bronze underline underline-offset-4">לטופס ביטול עסקה</Link>.
+                    <Link to="/cancel-order" className="text-copper-deep underline underline-offset-4">לטופס ביטול עסקה</Link>.
                   </p>
                 </div>
               )}
@@ -501,6 +527,25 @@ function ProductPage() {
       )}
 
       {editing && <EditProductDialog product={product} onClose={() => setEditing(false)} />}
+
+      <div
+        className="pdp-sticky-cta fixed inset-x-0 bottom-0 z-40 border-t border-hairline bg-gallery-canvas/95 px-4 pt-3 shadow-elegant backdrop-blur-md sm:hidden"
+        data-visible={stickyVisible}
+        aria-hidden={!stickyVisible}
+        inert={!stickyVisible}
+      >
+        <div className="mb-2 flex items-center justify-between gap-3 text-xs text-ink-secondary tabular-nums-bidi">
+          <span className="min-w-0 truncate">
+            <bdi dir="ltr">{size.w}×{size.h}</bdi> ס״מ{withInstall ? " · כולל התקנה" : ""}
+          </span>
+          <span className="shrink-0 text-muted-foreground">כולל מע״מ</span>
+        </div>
+        <button type="button" onClick={handleAdd} className="btn-copper-pill w-full">
+          <span className="tabular-nums-bidi">
+            הוסף לעגלה · <bdi dir="ltr">₪{total.toLocaleString("he-IL")}</bdi>
+          </span>
+        </button>
+      </div>
     </div>
   );
 }

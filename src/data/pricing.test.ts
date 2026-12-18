@@ -9,14 +9,16 @@ import {
   INSTALLATION_LARGE_ILS,
   INSTALLATION_STANDARD_ILS,
   ISRAEL_VAT_RATE,
+  RECT_SIZES,
   SHIPPING_FEE_ILS,
+  SQUARE_SIZES,
   calculateShippingFee,
   customUnitPrice,
   findSize,
   installationFee,
   remainingForFreeShipping,
-} from "./pricing";
-import { resolveRedirectTarget } from "./redirects";
+} from "./pricing.ts";
+import { resolveRedirectTarget } from "./redirects.ts";
 
 describe("pricing SSOT & consistency rules", () => {
   it("uses Israeli 18% VAT rate and branded domain email", () => {
@@ -69,6 +71,16 @@ describe("pricing SSOT & consistency rules", () => {
       assert.ok(!content.includes("5 שנים"));
       assert.ok(!content.includes("תלייה סמויה"));
     }
+  });
+
+  it("keeps the guest-checkout Edge Function price tables identical to RECT_SIZES / SQUARE_SIZES", () => {
+    const fn = readFileSync(resolve("supabase/functions/guest-checkout/index.ts"), "utf8");
+    const table = (name: string) =>
+      [...(fn.split(`const ${name}`)[1]?.split("};")[0] ?? "").matchAll(/"(\d+x\d+)": \{ w: (\d+), h: (\d+), price: (\d+) \}/g)]
+        .map(([, id, w, h, price]) => ({ id, w: +w, h: +h, price: +price }));
+    const ssot = (sizes: typeof RECT_SIZES) => sizes.map(({ id, w, h, price }) => ({ id, w, h, price }));
+    assert.deepEqual(table("RECT_PRICE"), ssot(RECT_SIZES));
+    assert.deepEqual(table("SQUARE_PRICE"), ssot(SQUARE_SIZES));
   });
 
   it("normalizes trailing hyphens/underscores on legacy product slugs", () => {

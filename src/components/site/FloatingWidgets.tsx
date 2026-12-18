@@ -17,7 +17,7 @@ export function FloatingWidgets() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="יצירת קשר ב־WhatsApp עם יהלום לבית"
-      className={`floating-control fixed end-4 z-30 hidden h-12 w-12 place-items-center rounded-full border border-hairline bg-obsidian text-gallery-canvas shadow-lg transition-all duration-200 hover:bg-bronze hover:border-bronze active:scale-95 sm:end-6 sm:grid dark:bg-bronze dark:text-obsidian ${
+      className={`floating-control fixed end-4 z-30 hidden h-12 w-12 place-items-center rounded-full border border-hairline bg-obsidian text-gallery-canvas shadow-lg transition-[opacity,background-color,border-color,scale] duration-200 ease-out hover:bg-copper-deep hover:border-copper-deep active:scale-[0.97] sm:end-6 sm:grid dark:bg-copper-deep dark:text-obsidian ${
         footerVisible ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100"
       }`}
     >

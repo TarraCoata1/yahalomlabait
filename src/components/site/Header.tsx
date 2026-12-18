@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ShoppingBag, Menu, X, ShieldCheck } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
-import logo from "@/assets/logo.png.asset.json";
 import { useCart, cartCount } from "@/lib/cart";
 import { ThemeToggle } from "./ThemeToggle";
 import { BrandWordmark } from "./BrandWordmark";
@@ -50,24 +49,24 @@ export function Header() {
     <header className={`site-header glass-strong sticky top-0 z-40 ${scrolled ? "is-scrolled" : ""}`}>
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-sm focus:bg-obsidian focus:px-4 focus:py-2 focus:text-sm focus:text-gallery-canvas"
+        className="sr-only focus:not-sr-only focus:absolute focus:start-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-obsidian focus:px-4 focus:py-2 focus:text-sm focus:text-gallery-canvas"
       >
         דלג לתוכן המרכזי
       </a>
       <div className="site-header-inner mx-auto grid h-16 max-w-7xl grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 md:flex md:h-20 md:justify-between md:px-8">
-        <Link to="/" className="flex min-w-0 items-center gap-3 md:shrink-0">
+        <Link to="/" className="flex min-h-11 min-w-0 items-center gap-3 md:shrink-0">
           <img
-            src={logo.url}
-            alt="יהלום לבית"
+            src="/favicon-192.png"
+            alt=""
             width={40}
             height={40}
             className="h-10 w-10 rounded-full border border-hairline object-cover"
           />
-          <div className="hidden sm:block leading-tight">
-            <div className="font-display text-lg font-medium tracking-tight">
+          <div className="min-w-0 leading-tight">
+            <div className="font-display text-base sm:text-xl font-bold leading-none">
               <BrandWordmark />
             </div>
-            <div className="text-[11px] tracking-[0.14em] text-muted-foreground" dir="ltr" aria-hidden="true">
+            <div className="hidden sm:block text-[11px] tracking-[0.14em] text-muted-foreground" dir="ltr">
               Glass Art Gallery
             </div>
           </div>
@@ -93,7 +92,7 @@ export function Header() {
               to="/admin-portal"
               aria-label="פאנל ניהול"
               title="פאנל ניהול"
-              className="grid h-11 w-11 place-items-center rounded-full border border-hairline text-foreground transition-colors hover:border-bronze hover:text-bronze"
+              className="grid h-11 w-11 place-items-center rounded-full border border-hairline text-foreground transition-colors hover:border-copper-deep hover:text-copper-deep"
             >
               <ShieldCheck className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -102,13 +101,13 @@ export function Header() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            aria-label={`פתח עגלת קניות (${count} פריטים)`}
+            aria-label={`${count} פריטים בעגלת הקניות — פתיחת עגלה`}
             data-cart-trigger
-            className="relative grid h-11 w-11 place-items-center rounded-full border border-hairline text-foreground transition-colors hover:border-bronze hover:text-bronze"
+            className="relative grid h-11 w-11 place-items-center rounded-full border border-hairline text-foreground transition-colors hover:border-copper-deep hover:text-copper-deep"
           >
             <ShoppingBag className="h-4 w-4" aria-hidden="true" />
             {count > 0 && (
-              <span aria-hidden="true" className="tabular-nums-bidi absolute -top-1 -end-1 grid h-5 min-w-5 place-items-center rounded-full bg-obsidian px-1 text-[11px] font-medium text-gallery-canvas dark:bg-bronze dark:text-obsidian">
+              <span aria-hidden="true" className="tabular-nums-bidi absolute -top-1 -end-1 grid h-5 min-w-5 place-items-center rounded-full bg-obsidian px-1 text-[11px] font-medium text-gallery-canvas dark:bg-copper-deep dark:text-obsidian">
                 {count}
               </span>
             )}
@@ -136,7 +135,7 @@ export function Header() {
                 to={n.to}
                 onClick={() => setMobile(false)}
                 className="flex min-h-12 items-center text-base text-foreground/85 hover:text-foreground"
-                activeProps={{ className: "text-bronze font-medium" }}
+                activeProps={{ className: "text-copper-deep font-medium" }}
                 activeOptions={{ exact: n.to === "/" }}
               >
                 {n.label}
@@ -146,7 +145,7 @@ export function Header() {
               <Link
                 to="/admin-portal"
                 onClick={() => setMobile(false)}
-                className="flex min-h-12 items-center text-base text-bronze"
+                className="flex min-h-12 items-center text-base text-copper-deep"
               >
                 פאנל ניהול
               </Link>

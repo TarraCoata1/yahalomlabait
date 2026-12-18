@@ -230,6 +230,10 @@ Deno.serve(async (req) => {
     });
   }
 
+  if (paymentMethod === "cash" && fulfillment !== "pickup" && !computedItems.some((ci) => ci.with_installation)) {
+    return json({ error: "תשלום במזומן זמין רק באיסוף עצמי או בהזמנה עם התקנה.", code: "cash_requires_handover" }, 400);
+  }
+
   const shippingFee = fulfillment === "pickup" ? 0 : subtotal >= freeShippingThreshold ? 0 : shippingFeeStd;
   const total = subtotal + instTotal + shippingFee;
 

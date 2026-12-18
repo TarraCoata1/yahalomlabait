@@ -9,17 +9,17 @@ export type BrandWordmarkProps = {
   sparkle?: boolean;
   /** Where to place the glint relative to reading direction (use "end" after Hebrew prefixes like "ב"). */
   sparklePosition?: "start" | "end";
-  /** Surface context: "auto" adapts via `.dark`, "dark" forces luminous champagne-gold. */
+  /** Surface context: "auto" adapts via `.dark`, "dark" forces the luminous champagne-copper tone for dark surfaces. */
   tone?: "auto" | "light" | "dark";
   className?: string;
 };
 
 /**
- * Quiet Luxury champagne-gold & diamond-glint brand wordmark.
- * - Base `color` guarantees WCAG AA contrast on both light gallery canvas and dark obsidian.
- * - `@supports (background-clip: text)` adds a subtle diagonal specular light sweep (~4.5s)
- *   and delicate 4-point diamond glint (`✦`).
- * - Falls back to static brushed champagne gold under `prefers-reduced-motion: reduce`.
+ * Quiet Luxury rose-copper champagne wordmark with a diamond glint.
+ * - Base `color` (`--wm-base`) guarantees WCAG AA contrast on both light gallery canvas and dark obsidian.
+ * - `@supports (background-clip: text)` adds a brushed-metal gradient, a diagonal diamond-white sheen (~4.5s)
+ *   and a delicate 4-point diamond glint (`✦`).
+ * - Holds the static brushed-metal gradient under `prefers-reduced-motion: reduce`.
  */
 export function BrandWordmark({
   children,

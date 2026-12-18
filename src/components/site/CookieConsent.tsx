@@ -52,9 +52,9 @@ export function CookieConsent() {
       dir="rtl"
       className="fixed inset-x-0 bottom-0 z-[70] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4"
     >
-      <div className="mx-auto max-w-4xl border border-hairline bg-gallery-elevated p-4 shadow-2xl sm:p-5">
+      <div className="rounded-2xl mx-auto max-w-4xl border border-hairline bg-gallery-elevated p-4 shadow-2xl sm:p-5">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center border border-hairline text-bronze">
+          <span className="rounded-full mt-0.5 grid h-9 w-9 shrink-0 place-items-center border border-hairline text-copper-deep">
             <Cookie className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
@@ -63,9 +63,9 @@ export function CookieConsent() {
             </h2>
             <p className="mt-1 text-xs leading-relaxed text-ink-secondary sm:text-sm">
               עוגיות חיוניות נדרשות לתפקוד העגלה והאבטחה. כלי אנליטיקה ושיווק נטענים אך ורק בהסכמתכם המפורשת. פרטים ב
-              <Link to="/cookies" className="text-bronze underline underline-offset-4">מדיניות העוגיות</Link>{" "}
+              <Link to="/cookies" className="text-copper-deep underline underline-offset-4">מדיניות העוגיות</Link>{" "}
               וב
-              <Link to="/privacy" className="text-bronze underline underline-offset-4">מדיניות הפרטיות</Link>.
+              <Link to="/privacy" className="text-copper-deep underline underline-offset-4">מדיניות הפרטיות</Link>.
             </p>
 
             {customize && (
@@ -97,14 +97,14 @@ export function CookieConsent() {
               <button
                 type="button"
                 onClick={() => decide({ analytics: true, marketing: true })}
-                className="min-h-10 border border-obsidian bg-obsidian px-5 text-sm font-medium text-gallery-canvas transition-colors hover:bg-bronze hover:border-bronze dark:border-bronze dark:bg-bronze dark:text-obsidian"
+                className="rounded-full min-h-10 border border-obsidian bg-obsidian px-5 text-sm font-medium text-gallery-canvas transition-colors hover:bg-copper-deep hover:border-copper-deep dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian"
               >
                 אישור הכל
               </button>
               <button
                 type="button"
                 onClick={() => decide({ analytics: false, marketing: false })}
-                className="min-h-10 border border-obsidian bg-obsidian px-5 text-sm font-medium text-gallery-canvas transition-colors hover:bg-bronze hover:border-bronze dark:border-bronze dark:bg-bronze dark:text-obsidian"
+                className="rounded-full min-h-10 border border-obsidian bg-obsidian px-5 text-sm font-medium text-gallery-canvas transition-colors hover:bg-copper-deep hover:border-copper-deep dark:border-copper-deep dark:bg-copper-deep dark:text-obsidian"
               >
                 דחיית לא־חיוניות
               </button>
@@ -112,7 +112,7 @@ export function CookieConsent() {
                 <button
                   type="button"
                   onClick={() => decide({ analytics, marketing })}
-                  className="min-h-10 border border-hairline px-5 text-sm font-medium text-foreground transition-colors hover:border-bronze"
+                  className="rounded-full min-h-10 border border-hairline px-5 text-sm font-medium text-foreground transition-colors hover:border-copper-deep"
                 >
                   שמירת בחירה
                 </button>
@@ -120,7 +120,7 @@ export function CookieConsent() {
                 <button
                   type="button"
                   onClick={() => setCustomize(true)}
-                  className="inline-flex min-h-10 items-center gap-1.5 border border-hairline px-5 text-sm text-foreground transition-colors hover:border-bronze"
+                  className="rounded-full inline-flex min-h-10 items-center gap-1.5 border border-hairline px-5 text-sm text-foreground transition-colors hover:border-copper-deep"
                 >
                   <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
                   התאמה אישית
@@ -132,7 +132,7 @@ export function CookieConsent() {
             type="button"
             onClick={() => decide({ analytics: false, marketing: false })}
             aria-label="סגירה ודחיית עוגיות לא־חיוניות"
-            className="grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-muted-foreground hover:text-foreground"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -152,13 +152,13 @@ function ToggleRow({
   onChange: (v: boolean) => void;
 }) {
   return (
-    <label className={`flex items-start gap-3 border border-hairline p-3 ${disabled ? "opacity-75" : "cursor-pointer hover:border-bronze"}`}>
+    <label className={`rounded-xl flex items-start gap-3 border border-hairline p-3 ${disabled ? "opacity-75" : "cursor-pointer hover:border-copper-deep"}`}>
       <input
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 accent-bronze"
+        className="mt-0.5 h-4 w-4 accent-copper-deep"
       />
       <span>
         <span className="block text-sm font-medium text-foreground">{title}</span>

@@ -61,7 +61,7 @@ function HangingGuidePage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-14 md:px-8 md:py-20">
       <header>
-        <p className="text-xs font-medium tracking-[0.18em] text-bronze">מדריך תלייה והתקנה</p>
+        <p className="text-xs font-medium tracking-[0.18em] text-copper-deep">מדריך תלייה והתקנה</p>
         <h1 className="text-display-section mt-3 text-foreground">איך תולים תמונת זכוכית מחוסמת</h1>
         <p className="mt-4 text-sm leading-relaxed text-ink-secondary md:text-base">
           {PRODUCT_SPECS.mountingDetail} המדריך שלהלן מפרט התקנה מדויקת ובטוחה על גבס, בטון, בלוק וקרמיקה.
@@ -75,7 +75,7 @@ function HangingGuidePage() {
             <li>מקדחה ומקדח מתאים (6 מ״מ לגבס, 8 מ״מ וידיה לבטון/בלוק)</li>
             <li>פלס, מטר ועיפרון סימון</li>
             <li>מברג פיליפס ידני (לעולם לא מברגה חשמלית על הזכוכית)</li>
-            <li>אדם נוסף לעזרה במידות <bdi>80×120 ס״מ</bdi> ומעלה</li>
+            <li>אדם נוסף לעזרה במידות <bdi dir="ltr">80×120 ס״מ</bdi> ומעלה</li>
           </ul>
         </div>
 
@@ -122,7 +122,7 @@ function HangingGuidePage() {
         <div className="border border-hairline bg-gallery-surface p-6 text-center">
           <h2 className="font-display text-2xl text-foreground">מעדיפים מתקין מוסמך?</h2>
           <p className="mt-2 text-sm text-ink-secondary tabular-nums-bidi">
-            התקנה מקצועית מבוטחת בכל הארץ: <bdi>₪{INSTALLATION_STANDARD_ILS}</bdi> עד <bdi>70×100 ס״מ</bdi>, ו־<bdi>₪{INSTALLATION_LARGE_ILS}</bdi> מעל <bdi>70×100 ס״מ</bdi> (כולל מע״מ).
+            התקנה מקצועית מבוטחת בכל הארץ: <bdi dir="ltr">₪{INSTALLATION_STANDARD_ILS}</bdi> עד <bdi dir="ltr">70×100 ס״מ</bdi>, ו־<bdi dir="ltr">₪{INSTALLATION_LARGE_ILS}</bdi> מעל <bdi dir="ltr">70×100 ס״מ</bdi> (כולל מע״מ).
           </p>
           <Link to="/contact" className="signature-btn signature-btn-primary mt-5">
             תיאום התקנה

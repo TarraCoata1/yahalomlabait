@@ -40,7 +40,7 @@ export function LegalPanel({ editor }: { editor: Editor }) {
           <button
             key={d.id}
             onClick={() => setSlug(d.slug)}
-            className={`rounded-full px-4 py-2 text-sm ${active?.slug === d.slug ? "btn-rose" : "border border-border text-muted-foreground hover:bg-secondary"}`}
+            className={`rounded-full px-4 py-2 text-sm ${active?.slug === d.slug ? "btn-copper" : "border border-border text-muted-foreground hover:bg-secondary"}`}
           >
             {d.page_label || d.slug}
           </button>
@@ -142,17 +142,17 @@ function LegalEditor({ doc, editor }: { doc: LegalDocAdmin; editor: Editor }) {
         <label className="block text-sm">
           <span className="text-xs text-muted-foreground">כותרת עליונה (Eyebrow)</span>
           <input value={form.eyebrow} onChange={(e) => set("eyebrow", e.target.value)}
-            className="mt-1 w-full rounded-xl border border-border bg-card px-4 py-2.5 outline-none focus:border-rose-gold" />
+            className="mt-1 w-full rounded-xl border border-border bg-card px-4 py-2.5 outline-none focus:border-copper-deep" />
         </label>
         <label className="block text-sm lg:col-span-2">
           <span className="text-xs text-muted-foreground">כותרת המסמך (H1)</span>
           <input value={form.title} onChange={(e) => set("title", e.target.value)}
-            className="mt-1 w-full rounded-xl border border-border bg-card px-4 py-2.5 outline-none focus:border-rose-gold" />
+            className="mt-1 w-full rounded-xl border border-border bg-card px-4 py-2.5 outline-none focus:border-copper-deep" />
         </label>
         <label className="block text-sm lg:col-span-3">
           <span className="text-xs text-muted-foreground">תקציר / פסקת פתיחה</span>
           <textarea value={form.intro} onChange={(e) => set("intro", e.target.value)} rows={2}
-            className="mt-1 w-full resize-none rounded-xl border border-border bg-card px-4 py-2.5 outline-none focus:border-rose-gold" />
+            className="mt-1 w-full resize-none rounded-xl border border-border bg-card px-4 py-2.5 outline-none focus:border-copper-deep" />
         </label>
       </div>
 
@@ -173,7 +173,7 @@ function LegalEditor({ doc, editor }: { doc: LegalDocAdmin; editor: Editor }) {
 
         {preview ? (
           <div className="mt-4 rounded-xl border border-border/60 bg-card/50 p-5">
-            <div className="text-xs uppercase tracking-widest text-rose-gold">{form.eyebrow}</div>
+            <div className="text-xs uppercase tracking-widest text-copper-deep">{form.eyebrow}</div>
             <h1 className="mt-1 font-serif text-2xl">{form.title}</h1>
             {form.intro && <p className="mt-2 text-sm text-muted-foreground">{form.intro}</p>}
             <div className="mt-4">
@@ -187,7 +187,7 @@ function LegalEditor({ doc, editor }: { doc: LegalDocAdmin; editor: Editor }) {
               onChange={(e) => set("draft_content", e.target.value)}
               rows={22}
               dir="rtl"
-              className="mt-4 w-full rounded-xl border border-border bg-card px-4 py-3 font-mono text-xs leading-6 outline-none focus:border-rose-gold"
+              className="mt-4 w-full rounded-xl border border-border bg-card px-4 py-3 font-mono text-xs leading-6 outline-none focus:border-copper-deep"
             />
             <p className="mt-1 text-xs text-muted-foreground">
               נתמך Markdown בסיסי: ## כותרת, - רשימה, **מודגש**, [טקסט](קישור).
@@ -201,7 +201,7 @@ function LegalEditor({ doc, editor }: { doc: LegalDocAdmin; editor: Editor }) {
             {busy === "draft" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />} שמירת טיוטה
           </button>
           <button onClick={onPublish} disabled={busy !== null}
-            className="flex items-center gap-2 rounded-full btn-rose px-5 py-2.5 text-sm font-semibold hover:btn-rose-hover disabled:opacity-50">
+            className="btn-copper-pill text-sm">
             {busy === "publish" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} פרסום לאתר
           </button>
         </div>
@@ -236,7 +236,7 @@ function VersionHistory({ doc, onRestore }: { doc: LegalDocAdmin; onRestore: (v:
                     {open === v.id ? "סגירה" : "צפייה"}
                   </button>
                   <button onClick={() => onRestore(v)}
-                    className="flex items-center gap-1.5 rounded-full border border-rose-gold/60 px-3 py-1.5 text-rose-gold hover:bg-rose-gold/10">
+                    className="flex items-center gap-1.5 rounded-full border border-copper-deep/60 px-3 py-1.5 text-copper-deep hover:bg-copper-deep/10">
                     <RotateCcw className="h-3.5 w-3.5" /> שחזור
                   </button>
                 </div>

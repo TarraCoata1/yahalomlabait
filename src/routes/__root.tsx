@@ -217,7 +217,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
         {
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Bona+Nova:wght@400;700&family=Heebo:wght@300;400;500;600;700&family=Noto+Serif+Hebrew:wght@400;700&display=swap",
+          href: "https://fonts.googleapis.com/css2?family=Bona+Nova:wght@400;700&family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;600;700&family=Noto+Serif+Hebrew:wght@400;700&display=swap",
         },
       ],
       scripts,
@@ -307,6 +307,13 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const isAdminRoute = pathname.startsWith("/admin-portal");
+  useEffect(() => {
+    try {
+      document.documentElement.classList.toggle("dark", localStorage.getItem("ylb-theme") === "dark");
+    } catch {
+      // The default light theme remains available when storage is blocked.
+    }
+  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <SmoothScrollProvider enabled={!isAdminRoute} />
@@ -320,7 +327,7 @@ function RootComponent() {
       {!isAdminRoute && <FloatingWidgets />}
       {!isAdminRoute && <BackToTop />}
       {!isAdminRoute && <CookieConsent />}
-      <Toaster />
+      <Toaster position="top-center" dir="rtl" offset={{ top: 88 }} mobileOffset={{ top: 72 }} />
       <div id="live-announcer" aria-live="polite" aria-atomic="true" className="sr-only" />
     </QueryClientProvider>
   );

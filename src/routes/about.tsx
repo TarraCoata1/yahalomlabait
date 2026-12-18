@@ -51,7 +51,7 @@ function About() {
         <img src={hero} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-40" />
         <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background/50 via-background/70 to-background" />
         <div className="mx-auto max-w-4xl px-4 py-28 text-center md:px-8">
-          <span className="text-xs uppercase tracking-[0.3em] text-rose-gold">אודות</span>
+          <span className="text-xs uppercase tracking-[0.3em] text-copper-deep">אודות</span>
           <h1 className="mt-3 font-serif text-4xl md:text-6xl">קצת עלינו</h1>
           <p className="mx-auto mt-6 max-w-2xl text-muted-foreground md:text-lg">
             ב״יהלום לבית״ אנחנו יוצרים תמונות זכוכית ועבודות עיצוב אישיות ברמה הגבוהה ביותר, מתוך חיבור עמוק לאסתטיקה, דיוק, רגש ופסטורליות.
@@ -61,7 +61,7 @@ function About() {
 
       <section className="mx-auto max-w-6xl px-4 py-20 md:px-8">
         <div className="mb-12 text-center">
-          <span className="text-xs uppercase tracking-[0.3em] text-rose-gold">התהליך שלנו</span>
+          <span className="text-xs uppercase tracking-[0.3em] text-copper-deep">התהליך שלנו</span>
           <h2 className="mt-3 font-serif text-3xl md:text-4xl">איך נולדת תמונת זכוכית יוקרתית</h2>
           <p className="mx-auto mt-3 max-w-2xl text-sm text-muted-foreground">מעטפת אישית מלאה — מהשיחה הראשונה ועד ליצירה תלויה על הקיר.</p>
         </div>
@@ -69,10 +69,10 @@ function About() {
           {STEPS.map((s) => {
             const Icon = s.icon;
             return (
-              <div key={s.n} className="group relative overflow-hidden rounded-2xl glass p-8 transition hover:-translate-y-1 hover:border-rose-gold/50">
+              <div key={s.n} className="group relative overflow-hidden rounded-2xl glass p-8 transition hover:-translate-y-1 hover:border-copper-deep/50">
                 <div className="flex items-start justify-between">
-                  <div className="text-gradient-rose font-serif text-5xl leading-none">{s.n}</div>
-                  <div className="grid h-12 w-12 place-items-center rounded-full bg-rose-gold/10 text-rose-gold ring-1 ring-rose-gold/30">
+                  <div className="text-gradient-copper font-serif text-5xl leading-none">{s.n}</div>
+                  <div className="grid h-12 w-12 place-items-center rounded-full bg-copper-deep/10 text-copper-deep ring-1 ring-copper-deep/30">
                     <Icon className="h-5 w-5" />
                   </div>
                 </div>
@@ -82,7 +82,7 @@ function About() {
                 <ul className="mt-5 space-y-1.5 border-t border-border/50 pt-4">
                   {s.bullets.map((b) => (
                     <li key={b} className="flex items-center gap-2 text-xs text-muted-foreground">
-                      <span className="h-1 w-1 rounded-full bg-rose-gold" />
+                      <span className="h-1 w-1 rounded-full bg-copper-deep" />
                       <span>{b}</span>
                     </li>
                   ))}
@@ -94,8 +94,8 @@ function About() {
       </section>
 
       <section className="mx-auto max-w-3xl px-4 pb-24 text-center md:px-8">
-        <h2 className="font-serif text-3xl md:text-4xl">"זו לא יצירה מדף. <span className="text-gradient-rose">זו יצירה בהתאמה אישית מלאה."</span></h2>
-        <Link to="/contact" className="mt-8 inline-block rounded-full btn-rose px-7 py-3.5 font-semibold">צרו קשר</Link>
+        <h2 className="font-serif text-3xl md:text-4xl">"זו לא יצירה מדף. <span className="text-gradient-copper">זו יצירה בהתאמה אישית מלאה."</span></h2>
+        <Link to="/contact" className="btn-copper-pill mt-8">צרו קשר</Link>
       </section>
     </div>
   );

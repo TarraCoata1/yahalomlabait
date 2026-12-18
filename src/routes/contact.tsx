@@ -58,7 +58,7 @@ function Contact() {
   return (
     <div className="mx-auto max-w-5xl px-4 py-16 md:px-8">
       <div className="text-center">
-        <span className="text-xs uppercase tracking-[0.3em] text-rose-gold">צור קשר</span>
+        <span className="text-xs uppercase tracking-[0.3em] text-copper-deep">צור קשר</span>
         <h1 className="mt-3 font-serif text-4xl md:text-5xl">נשמח לשמוע מכם</h1>
         <p className="mx-auto mt-3 max-w-xl text-muted-foreground">לכל שאלה, ייעוץ או הזמנה אישית — אנחנו כאן.</p>
       </div>
@@ -79,9 +79,9 @@ function Contact() {
               <Field label="אימייל" type="email" required />
               <label className="block">
                 <span className="mb-1 block text-xs text-muted-foreground">הודעה</span>
-                <textarea rows={5} className="w-full rounded-lg border border-border bg-input/50 px-3 py-2.5 outline-none focus:border-rose-gold" />
+                <textarea rows={5} className="w-full rounded-xl border border-border bg-input/50 px-3 py-2.5 outline-none focus:border-copper-deep" />
               </label>
-              <button type="submit" className="w-full rounded-full btn-rose py-3.5 font-semibold hover:btn-rose-hover">שליחה</button>
+              <button type="submit" className="btn-copper-pill w-full">שליחה</button>
             </>
           )}
         </form>
@@ -94,14 +94,14 @@ function Contact() {
             { i: Clock, t: "שעות פעילות", d: "א'–ה' · 10:00–18:00" },
           ].map((c) => {
             const content = <>
-              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-rose-gold/10"><c.i className="h-5 w-5 text-rose-gold" /></div>
+              <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-copper-deep/10"><c.i className="h-5 w-5 text-copper-deep" /></div>
               <div className="min-w-0">
                 <div className="text-xs text-muted-foreground">{c.t}</div>
                 <div className="break-words font-medium">{c.d}</div>
               </div>
             </>;
             return c.href ? (
-              <a key={c.t} href={c.href} className="flex items-start gap-3 rounded-xl glass p-4 hover:border-rose-gold/60">{content}</a>
+              <a key={c.t} href={c.href} className="flex items-start gap-3 rounded-xl glass p-4 hover:border-copper-deep/60">{content}</a>
             ) : (
               <div key={c.t} className="flex items-start gap-3 rounded-xl glass p-4">{content}</div>
             );
@@ -116,7 +116,7 @@ function Field({ label, ...rest }: { label: string } & React.InputHTMLAttributes
   return (
     <label className="block">
       <span className="mb-1 block text-xs text-muted-foreground">{label}</span>
-      <input {...rest} className="w-full rounded-lg border border-border bg-input/50 px-3 py-2.5 outline-none focus:border-rose-gold" />
+      <input {...rest} className="w-full rounded-xl border border-border bg-input/50 px-3 py-2.5 outline-none focus:border-copper-deep" />
     </label>
   );
 }

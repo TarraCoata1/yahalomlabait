@@ -165,7 +165,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
     errors[k] ? <span className="mt-1 block text-[11px] text-destructive">{errors[k]}</span> : null;
   const fieldCls = (k: string) =>
     `mt-1 h-10 w-full border bg-gallery-canvas px-3 text-sm outline-none ${
-      errors[k] ? "border-destructive" : "border-hairline focus:border-bronze"
+      errors[k] ? "border-destructive" : "border-hairline focus:border-copper-deep"
     }`;
 
   return (
@@ -184,7 +184,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
             type="button"
             onClick={requestClose}
             aria-label="סגור"
-            className="grid h-9 w-9 shrink-0 place-items-center border border-hairline text-foreground hover:border-bronze"
+            className="grid h-9 w-9 shrink-0 place-items-center border border-hairline text-foreground hover:border-copper-deep"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -208,7 +208,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
                 className={fieldCls("slug")}
               />
               {!isNew && product?.slug && slug !== product.slug && (
-                <span className="mt-1 flex items-center gap-1 text-[11px] text-bronze">
+                <span className="mt-1 flex items-center gap-1 text-[11px] text-copper-deep">
                   <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
                   שינוי slug ירשום הפניית 301 אוטומטית מהכתובת הישנה.
                 </span>
@@ -221,7 +221,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
               <select
                 value={style}
                 onChange={(e) => setStyle(e.target.value)}
-                className="mt-1 h-10 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none focus:border-bronze"
+                className="mt-1 h-10 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none focus:border-copper-deep"
               >
                 <option value="">— בחר סגנון —</option>
                 {CONTROLLED_STYLE_TAGS.map((tag) => (
@@ -237,7 +237,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
                 onChange={(e) => setSku(e.target.value)}
                 dir="ltr"
                 placeholder="YLB-MOD-001"
-                className="mt-1 h-10 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none focus:border-bronze"
+                className="mt-1 h-10 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none focus:border-copper-deep"
               />
             </label>
 
@@ -246,7 +246,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
               <select
                 value={categoryId}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="mt-1 h-10 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none focus:border-bronze"
+                className="mt-1 h-10 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none focus:border-copper-deep"
               >
                 <option value="">— ללא קטגוריה —</option>
                 {categories.map((c) => (
@@ -263,7 +263,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
                 rows={3}
-                className="mt-1 w-full resize-none border border-hairline bg-gallery-canvas p-3 text-sm outline-none focus:border-bronze"
+                className="mt-1 w-full resize-none border border-hairline bg-gallery-canvas p-3 text-sm outline-none focus:border-copper-deep"
               />
             </label>
 
@@ -303,7 +303,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
                   <label
                     key={o.id}
                     className={`flex min-h-11 cursor-pointer items-center gap-2 border px-3 text-sm transition-colors ${
-                      orientation === o.id ? "border-obsidian bg-gallery-surface font-medium dark:border-bronze" : "border-hairline hover:border-bronze"
+                      orientation === o.id ? "border-obsidian bg-gallery-surface font-medium dark:border-copper-deep" : "border-hairline hover:border-copper-deep"
                     }`}
                   >
                     <input
@@ -313,7 +313,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
                       checked={orientation === o.id}
                       onChange={() => pickOrientation(o.id)}
                       required
-                      className="h-4 w-4 accent-bronze"
+                      className="h-4 w-4 accent-copper-deep"
                     />
                     <span aria-hidden="true" className="block w-5 border border-current opacity-70" style={{ aspectRatio: o.ratio }} />
                     <span>{o.label}</span>
@@ -334,7 +334,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
                       onClick={() => setDisplayMode(m.id)}
                       aria-pressed={effectiveMode === m.id}
                       className={`border px-2 py-2 text-xs transition-colors ${
-                        effectiveMode === m.id ? "border-obsidian bg-gallery-surface font-medium dark:border-bronze" : "border-hairline hover:border-bronze"
+                        effectiveMode === m.id ? "border-obsidian bg-gallery-surface font-medium dark:border-copper-deep" : "border-hairline hover:border-copper-deep"
                       }`}
                     >
                       {m.label}
@@ -349,7 +349,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
                 type="checkbox"
                 checked={bestSeller}
                 onChange={(e) => setBestSeller(e.target.checked)}
-                className="h-4 w-4 accent-bronze"
+                className="h-4 w-4 accent-copper-deep"
               />
               <span>הצג כנבחר הגלריה / רב מכר</span>
             </label>
@@ -370,7 +370,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
               ביטול
             </button>
           </div>
-          {dirty && <p className="mt-2 text-[11px] text-bronze">יש שינויים שלא נשמרו.</p>}
+          {dirty && <p className="mt-2 text-[11px] text-copper-deep">יש שינויים שלא נשמרו.</p>}
         </div>
 
         {confirmClose && (

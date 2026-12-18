@@ -10,23 +10,23 @@ export function LegalConsentCheckbox({
   context?: "purchase" | "account";
 }) {
   return (
-    <label htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/60 p-3 text-sm hover:border-rose-gold/50">
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/60 p-3 text-sm hover:border-copper-deep/50">
       <input
         id={id}
         type="checkbox"
         required
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 accent-rose-gold"
+        className="mt-0.5 h-4 w-4 accent-copper-deep"
       />
       <span>
         {context === "purchase" ? "קראתי ואני מאשר/ת את " : "אני מאשר/ת את "}
-        <Link to="/terms" target="_blank" className="text-rose-gold hover:underline">תקנון האתר ותנאי השימוש</Link>
+        <Link to="/terms" target="_blank" className="text-copper-deep hover:underline">תקנון האתר ותנאי השימוש</Link>
         {", "}
-        <Link to="/privacy" target="_blank" className="text-rose-gold hover:underline">מדיניות הפרטיות</Link>
+        <Link to="/privacy" target="_blank" className="text-copper-deep hover:underline">מדיניות הפרטיות</Link>
         {" ו"}
-        <Link to="/cookies" target="_blank" className="text-rose-gold hover:underline">מדיניות העוגיות</Link>
-        <span className="text-rose-gold"> *</span>
+        <Link to="/cookies" target="_blank" className="text-copper-deep hover:underline">מדיניות העוגיות</Link>
+        <span className="text-copper-deep"> *</span>
         {context === "purchase" && (
           <span className="mt-1 block text-xs text-muted-foreground">
             כולל המדיניות לפיה ההזמנות מיוצרות בהתאמה אישית וסופיות.
@@ -46,13 +46,13 @@ export function MarketingConsentCheckbox({
   id?: string;
 }) {
   return (
-    <label htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/60 p-3 text-sm hover:border-rose-gold/50">
+    <label htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-border/60 p-3 text-sm hover:border-copper-deep/50">
       <input
         id={id}
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 accent-rose-gold"
+        className="mt-0.5 h-4 w-4 accent-copper-deep"
       />
       <span>
         אני מעוניין/ת לקבל עדכונים, השקות ומבצעים במייל או ב־SMS

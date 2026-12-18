@@ -23,7 +23,7 @@ export const Route = createFileRoute("/accessibility")({
 function AccessibilityPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-14 md:px-8 md:py-20">
-      <p className="text-xs font-medium tracking-[0.18em] text-bronze">ת״י 5568 · WCAG 2.2 AA</p>
+      <p className="text-xs font-medium tracking-[0.18em] text-copper-deep">ת״י 5568 · WCAG 2.2 AA</p>
       <h1 className="text-display-section mt-3 text-foreground">הצהרת נגישות</h1>
       <p className="mt-4 text-sm leading-relaxed text-ink-secondary md:text-base">
         ב<strong>{BRAND_INFO.name}</strong> אנו רואים חשיבות עליונה במתן חוויית גלישה נגישה ושוויונית לכל אדם. הנגישות באתר מוטמעת באופן ישיר (Native) בקוד, במבנה הסמנטי ובמערכת הצבעים — ללא תוספי צד־שלישי מסוג Overlay.
@@ -49,9 +49,9 @@ function AccessibilityPage() {
             נשמח לקבל כל פנייה ולתקן בהקדם האפשרי. ניתן לפנות ישירות לסטודיו:
           </p>
           <ul className="mt-3 space-y-1.5">
-            <li>טלפון: <a href={`tel:${BRAND_INFO.phoneE164}`} className="text-bronze underline underline-offset-4"><bdi>{BRAND_INFO.phoneDisplay}</bdi></a></li>
-            <li>אימייל: <a href={`mailto:${BRAND_INFO.email}`} className="text-bronze underline underline-offset-4"><bdi>{BRAND_INFO.email}</bdi></a></li>
-            <li>או דרך <Link to="/contact" className="text-bronze underline underline-offset-4">עמוד יצירת הקשר</Link>.</li>
+            <li>טלפון: <a href={`tel:${BRAND_INFO.phoneE164}`} className="text-copper-deep underline underline-offset-4"><bdi dir="ltr">{BRAND_INFO.phoneDisplay}</bdi></a></li>
+            <li>אימייל: <a href={`mailto:${BRAND_INFO.email}`} className="text-copper-deep underline underline-offset-4"><bdi dir="ltr">{BRAND_INFO.email}</bdi></a></li>
+            <li>או דרך <Link to="/contact" className="text-copper-deep underline underline-offset-4">עמוד יצירת הקשר</Link>.</li>
           </ul>
         </div>
 

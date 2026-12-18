@@ -25,6 +25,11 @@ export const ASSET_KEYS = Object.keys(ASSET_MAP);
 
 export function resolveImage(key: string | null | undefined): string {
   if (!key) return "";
+  // Lovable hosts these catalog assets at its production origin; mirror that
+  // origin in local development so product previews resolve the real artwork.
+  if (import.meta.env.DEV && key.startsWith("/__l5e/assets-v1/")) {
+    return "https://www.yahalom-la-bait.com" + key;
+  }
   if (key.startsWith("http") || key.startsWith("/") || key.startsWith("data:")) return key;
   return ASSET_MAP[key] ?? "";
 }
@@ -57,10 +62,19 @@ const STYLE_TAG_ALIASES: Record<string, string> = {
   "יודאיקה": "קודש",
   "ריאליסטי פנטזיה": "ריאליסטי-פנטזיה",
   "פנטזיה-ריאליסטי": "ריאליסטי-פנטזיה",
+  "ראליסטי": "ריאליסטי",
+  "ראליסטי-פנטזיה": "ריאליסטי-פנטזיה",
+  "אופנטי": "אופנתי",
+  "בעלי-חיים": "בעלי חיים",
+  "קלאסי יוקרתי": "קלאסי-יוקרתי",
+  "קלאסי-דרמטי": "דרמטי-קלאסי",
 };
 
 export function normalizeStyleTag(style: string | null | undefined): string {
-  const cleaned = (style ?? "").trim();
+  const cleaned = (style ?? "")
+    .replace(/[\s\u200e\u200f]+/g, " ")
+    .replace(/\s*[-\u2010-\u2015\u05be]\s*/g, "-")
+    .trim();
   if (!cleaned) return "";
   return STYLE_TAG_ALIASES[cleaned] ?? cleaned;
 }

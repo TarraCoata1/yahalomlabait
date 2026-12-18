@@ -28,9 +28,9 @@ export function ThemeToggle() {
     <button
       onClick={toggle}
       aria-label={dark ? "מצב יום" : "מצב לילה"}
-      className="relative grid h-11 w-11 place-items-center rounded-full glass hover:border-rose-gold/60 transition"
+      className="relative grid h-11 w-11 place-items-center rounded-full glass hover:border-copper-deep/60 transition"
     >
-      {dark ? <Sun className="h-5 w-5 text-rose-gold" /> : <Moon className="h-5 w-5 text-rose-gold" />}
+      {dark ? <Sun className="h-5 w-5 text-copper-deep" /> : <Moon className="h-5 w-5 text-copper-deep" />}
     </button>
   );
 }

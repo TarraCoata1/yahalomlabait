@@ -58,7 +58,7 @@ export function QuickViewDialog({ product, onClose }: { product: Product; onClos
         <button
           onClick={onClose}
           aria-label="סגור"
-          className="absolute left-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-background/80 backdrop-blur hover:bg-background"
+          className="absolute end-3 top-3 z-20 grid h-10 w-10 place-items-center rounded-full bg-background/80 backdrop-blur hover:bg-background"
         >
           <X className="h-5 w-5" />
         </button>
@@ -79,8 +79,8 @@ export function QuickViewDialog({ product, onClose }: { product: Product; onClos
           </div>
 
           <div className="flex flex-col p-6 md:p-8">
-            <span className="text-xs uppercase tracking-[0.3em] text-rose-gold">{product.style}</span>
-            <h2 className="mt-2 font-serif text-2xl md:text-3xl">{product.name}</h2>
+            <span className="text-xs tracking-[0.2em] text-copper-deep">{product.style}</span>
+            <h2 className="mt-2 font-artwork text-2xl font-normal leading-snug md:text-3xl">{product.name}</h2>
             <p className="mt-3 line-clamp-3 text-sm text-muted-foreground">{product.description}</p>
 
             <div className="mt-5">
@@ -88,13 +88,13 @@ export function QuickViewDialog({ product, onClose }: { product: Product; onClos
                 <h3 className="text-sm font-medium">מידה</h3>
                 <span className="text-xs text-muted-foreground">{size.label} · ₪{size.price} כולל מע״מ</span>
               </div>
-              <div className="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto pr-1">
+              <div className="grid grid-cols-3 gap-2 max-h-40 overflow-y-auto pe-1">
                 {sizeList.slice(0, 9).map((s, i) => (
                   <button
                     key={s.id}
                     onClick={() => setSizeIdx(i)}
-                    className={`rounded-lg border-2 px-2 py-2 text-xs transition ${
-                      sizeIdx === i ? "border-rose-gold bg-rose-gold/10 text-rose-gold" : "border-border hover:border-rose-gold/50"
+                    className={`min-h-11 rounded-full border-2 px-2 py-2 text-xs transition ${
+                      sizeIdx === i ? "border-copper-deep bg-copper-deep/10 text-copper-deep" : "border-border hover:border-copper-deep/50"
                     }`}
                   >
                     <div className="font-medium">{s.label}</div>
@@ -105,14 +105,14 @@ export function QuickViewDialog({ product, onClose }: { product: Product; onClos
             </div>
 
             <div className="mt-auto flex flex-col gap-2 pt-6">
-              <button onClick={handleAdd} className="flex items-center justify-center gap-2 rounded-full btn-rose py-3 font-semibold hover:btn-rose-hover">
+              <button onClick={handleAdd} className="btn-copper-pill w-full">
                 <Plus className="h-4 w-4" /> הוסף לעגלה · ₪{size.price}
               </button>
               <Link
                 to="/product/$id"
                 params={{ id: product.slug }}
                 onClick={onClose}
-                className="flex items-center justify-center gap-2 rounded-full border border-border py-3 text-sm hover:border-rose-gold hover:text-rose-gold"
+                className="btn-pill-secondary w-full text-sm"
               >
                 לעמוד המוצר המלא <ArrowLeft className="h-4 w-4" />
               </Link>
