@@ -15,7 +15,7 @@ export type BrandWordmarkProps = {
 };
 
 /**
- * Quiet Luxury rose-copper champagne wordmark with a diamond glint.
+ * Quiet Luxury luminous rose-gold wordmark with a diamond glint.
  * - Base `color` (`--wm-base`) guarantees WCAG AA contrast on both light gallery canvas and dark obsidian.
  * - `@supports (background-clip: text)` adds a brushed-metal gradient, a diagonal diamond-white sheen (~4.5s)
  *   and a delicate 4-point diamond glint (`✦`).

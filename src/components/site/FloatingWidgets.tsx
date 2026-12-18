@@ -17,8 +17,8 @@ export function FloatingWidgets() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="יצירת קשר ב־WhatsApp עם יהלום לבית"
-      className={`floating-control fixed end-4 z-30 hidden h-12 w-12 place-items-center rounded-full border border-hairline bg-obsidian text-gallery-canvas shadow-lg transition-[opacity,background-color,border-color,scale] duration-200 ease-out hover:bg-copper-deep hover:border-copper-deep active:scale-[0.97] sm:end-6 sm:grid dark:bg-copper-deep dark:text-obsidian ${
-        footerVisible ? "pointer-events-none translate-y-3 opacity-0" : "opacity-100"
+      className={`floating-control fixed end-4 z-30 hidden h-12 w-12 place-items-center rounded-full border border-hairline bg-obsidian text-gallery-canvas shadow-lg transition-[opacity,background-color,border-color,scale] duration-200 ease-out hover:bg-copper-deep hover:border-copper-deep active:scale-[0.97] min-[1360px]:grid dark:bg-copper-deep dark:text-obsidian ${
+        footerVisible ? "pointer-events-none invisible translate-y-3 opacity-0" : "opacity-100"
       }`}
     >
       <MessageCircle className="h-5 w-5" aria-hidden="true" />

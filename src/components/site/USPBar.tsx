@@ -7,7 +7,7 @@ const items = [
   {
     icon: Truck,
     title: "משלוח מבוטח עד הבית",
-    sub: `${LEAD_TIME_TEXT} · חינם מ־₪${FREE_SHIPPING_THRESHOLD_ILS.toLocaleString("he-IL")}`,
+    sub: <>{LEAD_TIME_TEXT} · חינם מ־<bdi dir="ltr">₪{FREE_SHIPPING_THRESHOLD_ILS.toLocaleString("he-IL")}</bdi></>,
   },
   { icon: MapPin, title: "ייצור כחול־לבן במודיעין", sub: "התקנה מקצועית אופציונלית בכל הארץ" },
 ];

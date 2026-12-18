@@ -3,6 +3,8 @@ import { openCookieSettings } from "@/components/site/CookieConsent";
 import { Instagram, Facebook, Mail, Phone, MapPin, MessageCircle } from "lucide-react";
 import { BRAND_INFO } from "@/data/pricing";
 import { BrandWordmark } from "@/components/site/BrandWordmark";
+import tarraLogo from "@/assets/tarracoata-logo.asset.json";
+import { resolveImage } from "@/lib/catalog";
 
 function TikTokIcon({ className }: { className?: string }) {
   return (
@@ -110,7 +112,13 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-hairline px-4 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} <BrandWordmark sparkle={false} /> · כל הזכויות שמורות · המחירים באתר כוללים מע״מ (18%)
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-5 gap-y-4 md:justify-between">
+          <span>© {new Date().getFullYear()} <BrandWordmark sparkle={false} /> · כל הזכויות שמורות · המחירים באתר כוללים מע״מ (18%)</span>
+          <a href="https://tarracoata.com" target="_blank" rel="noopener noreferrer" dir="ltr" className="tarracoata-credit inline-flex min-h-11 items-center gap-2 rounded-full px-4 py-1.5 font-medium text-foreground">
+            <img src={resolveImage(tarraLogo.url)} alt="" width={26} height={26} loading="lazy" className="size-7 rounded-full object-cover" />
+            <span>Crafted by <strong className="font-semibold text-copper-deep">TarraCoata</strong></span>
+          </a>
+        </div>
       </div>
     </footer>
   );

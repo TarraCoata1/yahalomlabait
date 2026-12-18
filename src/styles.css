@@ -21,6 +21,11 @@
   --color-ink-primary: var(--ink-primary);
   --color-ink-secondary: var(--ink-secondary);
   --color-ink-muted: var(--ink-muted);
+  --color-rose-deep: var(--rose-deep);
+  --color-rose: var(--rose);
+  --color-rose-light: var(--rose-light);
+  --color-rose-sheen: var(--rose-sheen);
+  --color-rose-tint: var(--rose-tint);
   --color-copper-deep: var(--copper-deep);
   --color-copper-hover: var(--copper-hover);
   --color-copper: var(--copper);
@@ -78,14 +83,17 @@
   --ink-secondary: oklch(0.40 0.018 38);
   --ink-muted: oklch(0.47 0.015 40);
 
-  /* Rose-copper / champagne-bronze (hue 36–50, never pink).
-     --copper-deep is the text-safe tone: >= 5.8:1 on canvas, surface and tint.
-     --copper is a decorative/large-text midtone only (3.3:1 on canvas). */
-  --copper-deep: oklch(0.48 0.09 38);
-  --copper-hover: oklch(0.42 0.088 36);
-  --copper: oklch(0.64 0.088 42);
-  --copper-sheen: oklch(0.91 0.038 48);
-  --copper-tint: oklch(0.952 0.02 44);
+  /* Metallic rose-gold. Text and interactive aliases use AA-safe tones. */
+  --rose-deep: oklch(0.53 0.115 24);
+  --rose: oklch(0.66 0.10 27);
+  --rose-light: oklch(0.82 0.068 30);
+  --rose-sheen: oklch(0.94 0.025 34);
+  --rose-tint: oklch(0.955 0.02 26);
+  --copper-deep: oklch(0.48 0.115 24);
+  --copper-hover: oklch(0.42 0.11 24);
+  --copper: var(--rose);
+  --copper-sheen: var(--rose-sheen);
+  --copper-tint: var(--rose-tint);
 
   --hairline: oklch(0.89 0.012 44);
   --success: oklch(0.45 0.12 150);
@@ -137,11 +145,16 @@
   --ink-secondary: oklch(0.91 0.012 45);
   --ink-muted: oklch(0.88 0.014 42);
 
-  --copper-deep: oklch(0.89 0.06 48);
-  --copper-hover: oklch(0.92 0.05 50);
-  --copper: oklch(0.76 0.085 44);
-  --copper-sheen: oklch(0.94 0.025 50);
-  --copper-tint: oklch(0.23 0.028 38);
+  --rose-deep: oklch(0.68 0.105 25);
+  --rose: oklch(0.77 0.092 28);
+  --rose-light: oklch(0.88 0.055 31);
+  --rose-sheen: oklch(0.96 0.018 35);
+  --rose-tint: oklch(0.23 0.028 26);
+  --copper-deep: var(--rose-light);
+  --copper-hover: var(--rose-sheen);
+  --copper: var(--rose);
+  --copper-sheen: var(--rose-sheen);
+  --copper-tint: var(--rose-tint);
 
   --hairline: oklch(0.28 0.016 38);
   --success: oklch(0.68 0.12 150);
@@ -250,32 +263,35 @@
   letter-spacing: -0.012em;
   font-weight: 700;
 }
-/* Flagship copper metallic headline. Every stop holds >= 4.6:1 on canvas (light)
-   and >= 7:1 on obsidian (dark); falls back to solid copper-deep. */
+/* A left-to-right rose-champagne sweep is reserved for the hero headline. */
 @utility text-metallic-copper {
-  color: var(--copper-deep);
+  color: var(--metal-a);
   @supports (background-clip: text) or (-webkit-background-clip: text) {
-    background-image: linear-gradient(
-      100deg,
-      var(--metal-a) 0%,
-      var(--metal-b) 46%,
-      var(--metal-c) 62%,
-      var(--metal-a) 100%
-    );
+    background-image: linear-gradient(90deg, var(--metal-c) 0%, var(--metal-b) 28%, var(--metal-a) 58%, var(--metal-a) 100%);
+    background-size: 220% 100%;
+    background-position: 100% 50%;
     -webkit-background-clip: text;
     background-clip: text;
     -webkit-text-fill-color: transparent;
+    transition: background-position 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    &:hover {
+      background-position: 0% 50%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      transition: none;
+      &:hover { background-position: 100% 50%; }
+    }
   }
 }
 :root {
-  --metal-a: oklch(0.42 0.085 36);
-  --metal-b: oklch(0.56 0.09 42);
-  --metal-c: oklch(0.48 0.09 40);
+  --metal-a: var(--rose-deep);
+  --metal-b: oklch(0.61 0.105 27);
+  --metal-c: oklch(0.65 0.085 30);
 }
 .dark {
-  --metal-a: oklch(0.72 0.085 42);
-  --metal-b: oklch(0.86 0.055 50);
-  --metal-c: oklch(0.78 0.075 46);
+  --metal-a: var(--rose-light);
+  --metal-b: var(--rose-sheen);
+  --metal-c: var(--rose-light);
 }
 @utility font-artwork {
   font-family: var(--font-artwork);
@@ -369,12 +385,10 @@
     border-color 200ms var(--ease-out-quart),
     color 200ms var(--ease-out-quart);
 }
-@media (min-width: 640px) {
-  .btn-copper-pill,
-  .signature-btn-primary {
-    min-height: 3.5rem;
-    padding-inline: 2.25rem;
-  }
+.btn-copper-pill,
+.signature-btn-primary {
+  min-height: 3.25rem;
+  padding-inline: 2rem;
 }
 .signature-btn:active,
 .btn-copper-pill:active,
@@ -390,15 +404,17 @@
   scale: none;
 }
 
-/* Primary: brushed rose-copper with copper edges and a champagne text field. */
+/* Rose-gold metal with a contrast-safe luminous center and warm-white text. */
 .btn-copper-pill,
 .signature-btn-primary {
-  color: oklch(0.18 0.02 35);
+  color: oklch(0.99 0.004 35);
   font-weight: 600;
-  background-color: #f0c4ac;
-  background-image: linear-gradient(90deg, #8b523e 0%, #f0c4ac 6%, #f4d4c2 50%, #edc3ad 94%, #a46c54 100%);
-  border: 1px solid oklch(0.48 0.09 38 / 0.55);
-  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.45), var(--shadow-copper);
+  background-color: oklch(0.54 0.115 24);
+  background-image:
+    linear-gradient(180deg, oklch(0.82 0.068 30 / 0.52), transparent 17%, transparent 83%, oklch(0.66 0.10 27 / 0.18)),
+    linear-gradient(125deg, oklch(0.52 0.115 24) 0%, oklch(0.55 0.10 27) 52%, oklch(0.52 0.11 25) 100%);
+  border: 0;
+  box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.42), 0 12px 28px -10px oklch(0.53 0.115 24 / 0.45);
 }
 .btn-copper-pill::after,
 .signature-btn-primary::after {
@@ -410,10 +426,11 @@
   background: linear-gradient(
     112deg,
     transparent 30%,
-    oklch(1 0 0 / 0.5) 48%,
-    oklch(1 0 0 / 0.12) 56%,
+    oklch(1 0 0 / 0.28) 48%,
+    oklch(1 0 0 / 0.10) 56%,
     transparent 70%
   );
+  mask-image: linear-gradient(to bottom, #000, transparent 28%, transparent 72%, #000);
   transform: translateX(-110%);
   opacity: 0;
   transition:
@@ -426,7 +443,7 @@
 .signature-btn-secondary {
   color: var(--ink-primary);
   background-color: color-mix(in oklab, var(--gallery-elevated) 78%, transparent);
-  border: 1px solid color-mix(in oklab, var(--copper) 45%, var(--hairline));
+  border: 1px solid color-mix(in oklab, var(--rose) 55%, var(--hairline));
 }
 
 .cta-arrow {
@@ -438,7 +455,7 @@
   .btn-copper-pill:hover:not(:disabled),
   .signature-btn-primary:hover:not(:disabled) {
     translate: 0 -1px;
-    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.55), var(--shadow-copper), 0 14px 30px -14px oklch(0.48 0.09 38 / 0.45);
+    box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.42), 0 14px 30px -10px oklch(0.53 0.115 24 / 0.45);
   }
   .btn-copper-pill:hover:not(:disabled)::after,
   .signature-btn-primary:hover:not(:disabled)::after {
@@ -522,24 +539,24 @@
    Dark: base L0.72 ≈ 7.8:1, light L0.82 ≈ 11:1 on obsidian canvas. */
 .brand-wordmark,
 .brand-wordmark-light {
-  --wm-base: oklch(0.46 0.09 38);
-  --wm-light: oklch(0.54 0.09 42);
-  --wm-mid: oklch(0.64 0.088 42);
-  --wm-glint: oklch(0.95 0.02 55);
+  --wm-base: oklch(0.47 0.115 24);
+  --wm-light: oklch(0.54 0.105 27);
+  --wm-mid: oklch(0.66 0.10 27);
+  --wm-glint: oklch(0.60 0.09 30);
 }
 .dark .brand-wordmark,
 .brand-wordmark-dark,
 .dark .brand-wordmark-dark {
-  --wm-base: oklch(0.72 0.085 42);
-  --wm-light: oklch(0.82 0.07 46);
-  --wm-mid: oklch(0.82 0.07 46);
-  --wm-glint: oklch(0.97 0.012 60);
+  --wm-base: oklch(0.77 0.092 28);
+  --wm-light: oklch(0.88 0.055 31);
+  --wm-mid: oklch(0.88 0.055 31);
+  --wm-glint: oklch(0.96 0.018 35);
 }
 .dark .brand-wordmark-light {
-  --wm-base: oklch(0.46 0.09 38);
-  --wm-light: oklch(0.54 0.09 42);
-  --wm-mid: oklch(0.64 0.088 42);
-  --wm-glint: oklch(0.95 0.02 55);
+  --wm-base: oklch(0.47 0.115 24);
+  --wm-light: oklch(0.54 0.105 27);
+  --wm-mid: oklch(0.66 0.10 27);
+  --wm-glint: oklch(0.60 0.09 30);
 }
 
 .brand-wordmark {
@@ -681,6 +698,39 @@
 @media (min-width: 640px) {
   .floating-control { inset-block-end: max(1.5rem, env(safe-area-inset-bottom)); }
   .back-to-top-control { inset-block-end: max(5.5rem, calc(1.5rem + env(safe-area-inset-bottom))); }
+}
+
+/* Wide gallery gutter keeps the contact dock entirely outside the content grid. */
+@media (min-width: 1360px) {
+  .floating-control {
+    inset-inline-end: max(0.625rem, calc((100vw - 80rem) / 2 - 3.625rem));
+  }
+}
+.tarracoata-credit {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background-color: var(--gallery-elevated);
+  border: 1px solid color-mix(in oklab, var(--rose) 48%, var(--hairline));
+  transition: border-color 220ms var(--ease-out-quart), background-color 220ms var(--ease-out-quart);
+}
+.tarracoata-credit:hover {
+  border-color: var(--rose);
+  background-color: var(--rose-tint);
+}
+.tarracoata-credit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+  background: linear-gradient(115deg, transparent 36%, color-mix(in oklab, var(--rose-sheen) 30%, transparent) 50%, transparent 64%);
+  transform: translateX(-110%);
+  transition: transform 240ms var(--ease-out-quart);
+}
+.tarracoata-credit:hover::after { transform: translateX(110%); }
+@media (prefers-reduced-motion: reduce) {
+  .tarracoata-credit::after { display: none; }
 }
 
 /* PDP sticky mobile add-to-cart bar (hidden from sm up). Slides on transform only. */

@@ -43,8 +43,8 @@ export function SignatureButton(props: ButtonProps | RouterLinkProps) {
 
     const ctx = gsap.context(() => {
       quickRef.current = {
-        x: gsap.quickTo(el, "x", { duration: 0.35, ease: "power3.out" }),
-        y: gsap.quickTo(el, "y", { duration: 0.35, ease: "power3.out" }),
+        x: gsap.quickTo(el, "x", { duration: 0.24, ease: "power3.out" }),
+        y: gsap.quickTo(el, "y", { duration: 0.24, ease: "power3.out" }),
       };
     }, ref);
 
