@@ -88,7 +88,7 @@ export function ProductCard({ product }: { product: Product }) {
 
   return (
     <>
-      <article className="group flex flex-col">
+      <article className="group flex flex-col" data-gallery-card>
         <div
           className={`relative overflow-hidden border border-hairline bg-gallery-surface p-4 sm:p-5 ${product.isHidden ? "opacity-60" : ""}`}
         >
@@ -98,7 +98,10 @@ export function ProductCard({ product }: { product: Product }) {
             viewTransition
             className="block focus-visible:outline-2 focus-visible:outline-ring"
           >
-            <div className={`relative ${aspectClass(product.displayMode)} grid place-items-center overflow-hidden bg-gallery-canvas`}>
+            <div
+              data-gallery-media
+              className={`relative ${aspectClass(product.displayMode)} grid place-items-center overflow-hidden bg-gallery-canvas`}
+            >
               <img
                 src={product.image}
                 alt={`${product.name} — תמונת זכוכית מחוסמת 6 מ״מ${product.style ? ` בסגנון ${product.style}` : ""}`}
@@ -114,6 +117,7 @@ export function ProductCard({ product }: { product: Product }) {
                   userSelect: "none",
                   WebkitTouchCallout: "none",
                 } as React.CSSProperties}
+                data-gallery-img
                 className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
               />
             </div>

@@ -51,11 +51,11 @@
   --color-rose-gold-soft: var(--bronze-tint);
   --color-champagne: var(--champagne);
 
-  /* Typography — Hebrew-first */
-  --font-display: "Frank Ruhl Libre", "David Libre", Georgia, serif;
+  /* Typography — Apple SF Hebrew / Pro UI + Bona Nova display */
+  --font-display: "Bona Nova", "Noto Serif Hebrew", serif;
   --font-serif: var(--font-display);
   --font-serif-he: var(--font-display);
-  --font-sans: "Heebo", "Assistant", system-ui, -apple-system, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Hebrew", "Heebo", system-ui, sans-serif;
 
   /* Motion Curves (Emil Kowalski / V1.2) */
   --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
@@ -114,10 +114,10 @@
   --shadow-artwork: 0 24px 60px -22px oklch(0.18 0.02 60 / 0.28),
                     0 4px 12px -4px oklch(0.18 0.02 60 / 0.12);
 
-  --font-display: "Frank Ruhl Libre", "David Libre", Georgia, serif;
+  --font-display: "Bona Nova", "Noto Serif Hebrew", serif;
   --font-serif: var(--font-display);
   --font-serif-he: var(--font-display);
-  --font-sans: "Heebo", "Assistant", system-ui, -apple-system, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Hebrew", "Heebo", system-ui, sans-serif;
 }
 
 /* DARK MODE — Calibrated Obsidian (never pure #000000 to prevent halation) */
@@ -178,6 +178,16 @@
     background-color: var(--background);
     color: var(--foreground);
   }
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+  .lenis.lenis-stopped {
+    overflow: clip;
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
@@ -190,15 +200,15 @@
   h1, h2, h3, h4, .font-serif, .font-display {
     font-family: var(--font-display);
     font-style: normal;
-    letter-spacing: -0.015em;
+    letter-spacing: -0.02em;
   }
   h1 {
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.08;
     font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
   }
   h2 {
-    font-weight: 500;
+    font-weight: 400;
     line-height: 1.15;
   }
   /* Native SI 5568 high-contrast keyboard focus ring */
@@ -218,14 +228,14 @@
   font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4.25rem);
   line-height: 1.08;
   letter-spacing: -0.02em;
-  font-weight: 500;
+  font-weight: 400;
 }
 @utility text-display-section {
   font-family: var(--font-display);
   font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
   line-height: 1.15;
-  letter-spacing: -0.015em;
-  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-weight: 400;
 }
 @utility tabular-nums-bidi {
   font-variant-numeric: tabular-nums;
@@ -333,7 +343,7 @@
   color: var(--bronze);
 }
 
-/* Dynamic glass specular sheen for PDP Studio View */
+/* Dynamic glass specular sheen for PDP Studio View (driven smoothly by GSAP quickTo) */
 .glass-specular-stage {
   position: relative;
   overflow: hidden;
@@ -341,7 +351,7 @@
 .glass-specular-overlay {
   pointer-events: none;
   position: absolute;
-  inset: 0;
+  inset: -10%;
   opacity: 0.22;
   background: linear-gradient(
     118deg,
@@ -350,8 +360,14 @@
     oklch(0.99 0.005 80 / 0.08) 54%,
     transparent 74%
   );
-  transform: translate3d(var(--sheen-x, 0%), var(--sheen-y, 0%), 0);
-  transition: transform 280ms var(--ease-out-quart), opacity 240ms var(--ease-out-quart);
+  will-change: transform, opacity;
+}
+
+/* RTL hairline divider animated with GSAP ScrollTrigger */
+.hairline-draw {
+  height: 1px;
+  background-color: var(--hairline);
+  transform-origin: right center;
 }
 
 /* RTL right-to-left shimmer skeleton */
@@ -464,6 +480,7 @@
   .scroll-reveal-css { animation: none !important; }
   .skeleton-rtl::after { animation: none !important; }
   .glass-specular-overlay { transition: none !important; transform: none !important; }
+  .hairline-draw { transform: none !important; }
   .signature-btn, .btn-rose, .link-underline::after { transition: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0ms !important; }
 }

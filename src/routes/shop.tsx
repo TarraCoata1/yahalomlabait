@@ -1,10 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Search, X } from "lucide-react";
 import { FROM_PRICE, fromPriceFor } from "@/data/pricing";
+import { ensureScrollTrigger, gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 import {
   categoriesQuery,
   isPublicCategory,
@@ -92,6 +93,8 @@ export function ShopCatalogView({
   const [styles, setStyles] = useState<string[]>([]);
   const [colors, setColors] = useState<string[]>([]);
   const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const catalogRef = useRef<HTMLDivElement>(null);
+  const revealedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     setQuery(initialQuery);
@@ -175,18 +178,112 @@ export function ShopCatalogView({
   const visibleSlice = filtered.slice(0, visibleCount);
   const remaining = Math.max(0, filtered.length - visibleSlice.length);
 
+  // RTL hairline divider draw-in on mount
+  useEffect(() => {
+    const root = catalogRef.current;
+    if (!root || prefersReducedMotion() || !ensureScrollTrigger()) return;
+
+    const ctx = gsap.context(() => {
+      root.querySelectorAll<HTMLElement>("[data-hairline-draw]").forEach((line) => {
+        gsap.fromTo(
+          line,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            transformOrigin: "right center",
+            duration: 0.8,
+            ease: "power3.out",
+            clearProps: "transform",
+          },
+        );
+      });
+    }, catalogRef);
+
+    return () => ctx.revert();
+  }, []);
+
+  // ScrollTrigger staggered curtain reveal for below-the-fold catalog cards
+  useEffect(() => {
+    const root = catalogRef.current;
+    if (!root || prefersReducedMotion() || !ensureScrollTrigger()) return;
+
+    const ctx = gsap.context(() => {
+      const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-gallery-card]"));
+      const foldY = window.innerHeight * 0.94;
+      const toAnimate = cards.filter((card) => {
+        const key = card.closest("[data-card-key]")?.getAttribute("data-card-key") ?? "";
+        if (key && revealedIdsRef.current.has(key)) return false;
+        if (card.getBoundingClientRect().top <= foldY) {
+          if (key) revealedIdsRef.current.add(key);
+          return false;
+        }
+        return true;
+      });
+
+      toAnimate.forEach((card) => {
+        const media = card.querySelector<HTMLElement>("[data-gallery-media]");
+        const img = card.querySelector<HTMLElement>("[data-gallery-img]");
+        if (media) gsap.set(media, { clipPath: "inset(0% 0% 100% 0%)" });
+        if (img) gsap.set(img, { scale: 1.06 });
+      });
+
+      if (toAnimate.length > 0) {
+        ScrollTrigger.batch(toAnimate, {
+          start: "top 92%",
+          once: true,
+          onEnter: (batch) => {
+            batch.forEach((el) => {
+              const key = (el as HTMLElement).closest("[data-card-key]")?.getAttribute("data-card-key") ?? "";
+              if (key) revealedIdsRef.current.add(key);
+            });
+            const medias = batch
+              .map((el) => (el as HTMLElement).querySelector<HTMLElement>("[data-gallery-media]"))
+              .filter(Boolean);
+            const imgs = batch
+              .map((el) => (el as HTMLElement).querySelector<HTMLElement>("[data-gallery-img]"))
+              .filter(Boolean);
+            if (medias.length) {
+              gsap.to(medias, {
+                clipPath: "inset(0% 0% 0% 0%)",
+                duration: 0.65,
+                stagger: 0.05,
+                ease: "power3.out",
+                clearProps: "clipPath",
+              });
+            }
+            if (imgs.length) {
+              gsap.to(imgs, {
+                scale: 1,
+                duration: 0.85,
+                stagger: 0.05,
+                ease: "power3.out",
+                clearProps: "transform",
+              });
+            }
+          },
+        });
+      }
+      ScrollTrigger.refresh();
+    }, catalogRef);
+
+    return () => ctx.revert();
+  }, [visibleSlice.length, cat, orient, sort, query, styles, colors]);
+
   return (
-    <div className="mx-auto max-w-7xl px-4 py-12 md:px-8 md:py-16">
-      <header className="mb-10 border-b border-hairline pb-8">
-        <nav aria-label="פירורי לחם" className="text-xs text-muted-foreground">
-          <Link to="/" className="hover:text-foreground">בית</Link> /{" "}
-          <Link to="/shop" className="hover:text-foreground">קטלוג</Link>
-          {activeCat && <> / <span className="text-foreground">{activeCat.name}</span></>}
-        </nav>
-        <h1 className="text-display-section mt-3 text-foreground">{activeCat?.name ?? "קטלוג היצירות"}</h1>
-        <p className="mt-2 max-w-2xl text-sm text-ink-secondary md:text-base">
-          {activeCat?.tagline || "קולקציית תמונות זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסה דיגיטלית UV ישירה."}
-        </p>
+    <div ref={catalogRef} className="mx-auto max-w-7xl px-4 py-12 md:px-8 md:py-16">
+      <header className="mb-10">
+        <div className="pb-8">
+          <nav aria-label="פירורי לחם" className="text-xs text-muted-foreground">
+            <Link to="/" className="hover:text-foreground">בית</Link> /{" "}
+            <Link to="/shop" className="hover:text-foreground">קטלוג</Link>
+            {activeCat && <> / <span className="text-foreground">{activeCat.name}</span></>}
+          </nav>
+          <h1 className="text-display-section mt-3 text-foreground">{activeCat?.name ?? "קטלוג היצירות"}</h1>
+          <p className="mt-2 max-w-2xl text-sm text-ink-secondary md:text-base">
+            {activeCat?.tagline || "קולקציית תמונות זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסה דיגיטלית UV ישירה."}
+          </p>
+        </div>
+        <div data-hairline-draw aria-hidden="true" className="hairline-draw" />
       </header>
 
       {/* Clean category navigation links (SEO-friendly routes) */}
@@ -322,7 +419,8 @@ export function ShopCatalogView({
         {/* Main Grid */}
         <section>
           {/* Search + Sort toolbar */}
-          <div className="mb-6 flex flex-col gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="mb-6">
+            <div className="flex flex-col gap-3 pb-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="relative flex-1 sm:max-w-sm">
               <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
               <input
@@ -366,6 +464,8 @@ export function ShopCatalogView({
                 <option value="title-asc">א׳–ת׳</option>
               </select>
             </div>
+            </div>
+            <div data-hairline-draw aria-hidden="true" className="hairline-draw" />
           </div>
 
           {hasFilters && (
@@ -399,7 +499,9 @@ export function ShopCatalogView({
             <>
               <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
                 {visibleSlice.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+                  <div key={p.id} data-card-key={p.id}>
+                    <ProductCard product={p} />
+                  </div>
                 ))}
               </div>
 

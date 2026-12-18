@@ -20,6 +20,7 @@ import { FloatingWidgets } from "@/components/site/FloatingWidgets";
 import { BackToTop } from "@/components/site/BackToTop";
 import { Toaster } from "@/components/ui/sonner";
 import { CookieConsent } from "@/components/site/CookieConsent";
+import { SmoothScrollProvider } from "@/components/site/SmoothScrollProvider";
 import { SITE_SUSPENDED } from "@/lib/suspension";
 import { SuspensionScreen } from "@/components/site/SuspensionScreen";
 import { BRAND_INFO } from "@/data/pricing";
@@ -196,7 +197,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
         {
           rel: "stylesheet",
-          href: "https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600;700&display=swap",
+          href: "https://fonts.googleapis.com/css2?family=Bona+Nova:wght@400;700&family=Heebo:wght@300;400;500;600;700&family=Noto+Serif+Hebrew:wght@400;700&display=swap",
         },
       ],
       scripts,
@@ -288,6 +289,7 @@ function RootComponent() {
   const isAdminRoute = pathname.startsWith("/admin-portal");
   return (
     <QueryClientProvider client={queryClient}>
+      <SmoothScrollProvider enabled={!isAdminRoute} />
       <ConsentGatedTrackers />
       <div className="flex min-h-dvh flex-col bg-background text-foreground">
         {!isAdminRoute && <Header />}

@@ -1,3 +1,4 @@
+import { useEffect, useRef } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -8,6 +9,7 @@ import { categoriesQuery, isPublicCategory, productsQuery } from "@/lib/catalog"
 import { ProductCard } from "@/components/site/ProductCard";
 import { USPBar } from "@/components/site/USPBar";
 import { SignatureButton } from "@/components/site/SignatureButton";
+import { ensureScrollTrigger, gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 import { jsonLd } from "@/lib/seo";
 import { pageSeoQuery, buildSeoHead } from "@/lib/page-seo";
 import { siteSettingsQuery } from "@/lib/site-settings";
@@ -86,25 +88,177 @@ function Home() {
   const { data: categories } = useSuspenseQuery(categoriesQuery);
   const { data: products } = useSuspenseQuery(productsQuery);
   const { data: settings } = useSuspenseQuery(siteSettingsQuery);
+  const rootRef = useRef<HTMLDivElement>(null);
   const heroCfg = settings?.hero_config ?? {};
   const visibleCategories = categories.filter(isPublicCategory);
   const bestSellers = products.filter((p) => p.bestSeller && !p.isHidden).slice(0, 4);
 
+  useEffect(() => {
+    const root = rootRef.current;
+    if (!root || prefersReducedMotion() || !ensureScrollTrigger()) return;
+
+    const ctx = gsap.context(() => {
+      // Hero staggered masked entrance (keeps initial SSR HTML readable)
+      const heroItems = root.querySelectorAll<HTMLElement>("[data-hero-reveal]");
+      if (heroItems.length > 0) {
+        gsap.fromTo(
+          heroItems,
+          { y: 20, clipPath: "inset(0% 0% 100% 0%)" },
+          {
+            y: 0,
+            clipPath: "inset(0% 0% 0% 0%)",
+            duration: 0.7,
+            stagger: 0.08,
+            ease: "power3.out",
+            clearProps: "clipPath,transform",
+          },
+        );
+      }
+
+      // Hero architectural scrubbed parallax
+      const heroSection = root.querySelector<HTMLElement>("[data-hero-section]");
+      const heroImg = root.querySelector<HTMLElement>("[data-hero-parallax]");
+      if (heroSection && heroImg) {
+        gsap.to(heroImg, {
+          yPercent: 10,
+          ease: "none",
+          scrollTrigger: {
+            trigger: heroSection,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      }
+
+      // RTL hairline divider draw-in
+      root.querySelectorAll<HTMLElement>("[data-hairline-draw]").forEach((line) => {
+        gsap.fromTo(
+          line,
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            transformOrigin: "right center",
+            duration: 0.85,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: line,
+              start: "top 90%",
+              once: true,
+            },
+          },
+        );
+      });
+
+      // Collection cards staggered curtain reveal (only pre-hide items below the fold)
+      const collectionCards = Array.from(root.querySelectorAll<HTMLElement>("[data-collection-card]"));
+      const foldY = window.innerHeight * 0.92;
+      const belowCollections = collectionCards.filter((el) => el.getBoundingClientRect().top > foldY);
+      belowCollections.forEach((card) => {
+        const media = card.querySelector<HTMLElement>("[data-collection-media]");
+        const img = card.querySelector<HTMLElement>("[data-collection-img]");
+        if (media) gsap.set(media, { clipPath: "inset(0% 0% 100% 0%)" });
+        if (img) gsap.set(img, { scale: 1.06 });
+      });
+      if (belowCollections.length > 0) {
+        ScrollTrigger.batch(belowCollections, {
+          start: "top 88%",
+          once: true,
+          onEnter: (batch) => {
+            const medias = batch
+              .map((el) => (el as HTMLElement).querySelector<HTMLElement>("[data-collection-media]"))
+              .filter(Boolean);
+            const imgs = batch
+              .map((el) => (el as HTMLElement).querySelector<HTMLElement>("[data-collection-img]"))
+              .filter(Boolean);
+            if (medias.length) {
+              gsap.to(medias, {
+                clipPath: "inset(0% 0% 0% 0%)",
+                duration: 0.75,
+                stagger: 0.08,
+                ease: "power3.out",
+                clearProps: "clipPath",
+              });
+            }
+            if (imgs.length) {
+              gsap.to(imgs, {
+                scale: 1,
+                duration: 0.95,
+                stagger: 0.08,
+                ease: "power3.out",
+                clearProps: "transform",
+              });
+            }
+          },
+        });
+      }
+
+      // Best-seller product cards staggered curtain reveal
+      const bestCards = Array.from(root.querySelectorAll<HTMLElement>("[data-gallery-card]"));
+      const belowBest = bestCards.filter((el) => el.getBoundingClientRect().top > foldY);
+      belowBest.forEach((card) => {
+        const media = card.querySelector<HTMLElement>("[data-gallery-media]");
+        const img = card.querySelector<HTMLElement>("[data-gallery-img]");
+        if (media) gsap.set(media, { clipPath: "inset(0% 0% 100% 0%)" });
+        if (img) gsap.set(img, { scale: 1.06 });
+      });
+      if (belowBest.length > 0) {
+        ScrollTrigger.batch(belowBest, {
+          start: "top 90%",
+          once: true,
+          onEnter: (batch) => {
+            const medias = batch
+              .map((el) => (el as HTMLElement).querySelector<HTMLElement>("[data-gallery-media]"))
+              .filter(Boolean);
+            const imgs = batch
+              .map((el) => (el as HTMLElement).querySelector<HTMLElement>("[data-gallery-img]"))
+              .filter(Boolean);
+            if (medias.length) {
+              gsap.to(medias, {
+                clipPath: "inset(0% 0% 0% 0%)",
+                duration: 0.7,
+                stagger: 0.06,
+                ease: "power3.out",
+                clearProps: "clipPath",
+              });
+            }
+            if (imgs.length) {
+              gsap.to(imgs, {
+                scale: 1,
+                duration: 0.9,
+                stagger: 0.06,
+                ease: "power3.out",
+                clearProps: "transform",
+              });
+            }
+          },
+        });
+      }
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, [visibleCategories.length, bestSellers.length]);
+
   return (
-    <>
+    <div ref={rootRef}>
       {/* 50ms Architectural Gallery Hero — single focal image, concise H1, Signature CTA */}
-      <section className="relative isolate min-h-[78dvh] flex items-end border-b border-hairline overflow-hidden md:min-h-[82dvh] md:items-center">
+      <section
+        data-hero-section
+        className="relative isolate min-h-[78dvh] flex items-end border-b border-hairline overflow-hidden md:min-h-[82dvh] md:items-center"
+      >
         <picture>
           <source srcSet={heroAvif} type="image/avif" />
           <source srcSet={heroWebp} type="image/webp" />
           <img
+            data-hero-parallax
             src={hero}
             alt="תמונת זכוכית מחוסמת של יהלום לבית תלויה בסלון מעוצב"
             fetchPriority="high"
             width={1920}
             height={1080}
             decoding="async"
-            className="absolute inset-0 -z-10 h-full w-full object-cover"
+            className="absolute inset-0 -z-10 h-full w-full scale-105 object-cover will-change-transform"
           />
         </picture>
         <div
@@ -114,17 +268,17 @@ function Home() {
 
         <div className="mx-auto w-full max-w-7xl px-4 py-14 md:px-8 md:py-24">
           <div className="max-w-xl">
-            <p className="text-xs font-medium tracking-[0.22em] text-bronze" dir="ltr">
-              <bdi>{heroCfg.eyebrow || "YAHALOM LA BAIT · MODI'IN"}</bdi>
+            <p data-hero-reveal className="text-xs font-medium tracking-[0.22em] text-bronze">
+              <bdi dir="ltr">{heroCfg.eyebrow || "YAHALOM LA BAIT · MODI'IN"}</bdi>
             </p>
-            <h1 className="text-display-hero mt-4 text-foreground">
+            <h1 data-hero-reveal className="text-display-hero mt-4 text-foreground">
               {heroCfg.headline || "הקשבה לחלל."}
               <span className="mt-1 block text-bronze">{heroCfg.headlineAccent || "אמנות קיר על זכוכית"}</span>
             </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-ink-secondary md:text-lg">
+            <p data-hero-reveal className="mt-5 max-w-md text-base leading-relaxed text-ink-secondary md:text-lg">
               {heroCfg.subtitle || `${PRODUCT_SPECS.materialShort} בהדפסת UV ישירה ברמת גלריה, בהתאמה מדויקת לפרופורציית הקיר שלך.`}
             </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3">
+            <div data-hero-reveal className="mt-8 flex flex-wrap items-center gap-3">
               <SignatureButton to="/shop" variant="primary">
                 {heroCfg.primaryCtaLabel || "לצפייה בקולקציה"}
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -143,14 +297,17 @@ function Home() {
       {/* Asymmetric Editorial Collections Grid */}
       {visibleCategories.length > 0 && (
         <section className="mx-auto max-w-7xl px-4 py-20 md:px-8 md:py-28">
-          <div className="mb-12 flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
-            <div>
-              <p className="text-xs font-medium tracking-[0.18em] text-bronze">קולקציות</p>
-              <h2 className="text-display-section mt-2 text-foreground">בחרו את האופי של החלל</h2>
+          <div className="mb-12">
+            <div className="flex flex-wrap items-end justify-between gap-4 pb-5">
+              <div>
+                <p className="text-xs font-medium tracking-[0.18em] text-bronze">קולקציות</p>
+                <h2 className="text-display-section mt-2 text-foreground">בחרו את האופי של החלל</h2>
+              </div>
+              <Link to="/shop" className="link-underline text-sm text-ink-secondary hover:text-foreground">
+                לכל היצירות בקטלוג ←
+              </Link>
             </div>
-            <Link to="/shop" className="link-underline text-sm text-ink-secondary hover:text-foreground">
-              לכל היצירות בקטלוג ←
-            </Link>
+            <div data-hairline-draw aria-hidden="true" className="hairline-draw" />
           </div>
 
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -159,12 +316,17 @@ function Home() {
                 key={c.id}
                 to="/shop/$category"
                 params={{ category: c.slug }}
-                className={`scroll-reveal-css group relative block overflow-hidden border border-hairline bg-gallery-surface ${
+                data-collection-card
+                className={`group relative block overflow-hidden border border-hairline bg-gallery-surface ${
                   i === 0 ? "lg:col-span-2 lg:row-span-2" : ""
                 }`}
               >
-                <div className={`overflow-hidden ${i === 0 ? "aspect-[16/11] lg:aspect-auto lg:h-full lg:min-h-[420px]" : "aspect-[4/3]"}`}>
+                <div
+                  data-collection-media
+                  className={`overflow-hidden ${i === 0 ? "aspect-[16/11] lg:aspect-auto lg:h-full lg:min-h-[420px]" : "aspect-[4/3]"}`}
+                >
                   <img
+                    data-collection-img
                     src={c.image}
                     alt={`${c.name} — קולקציית תמונות זכוכית יהלום לבית`}
                     loading="lazy"
@@ -192,15 +354,18 @@ function Home() {
       {bestSellers.length > 0 && (
         <section className="border-t border-hairline bg-gallery-surface/40 py-20 md:py-28">
           <div className="mx-auto max-w-7xl px-4 md:px-8">
-            <div className="mb-12 flex flex-wrap items-end justify-between gap-4 border-b border-hairline pb-5">
-              <div>
-                <p className="text-xs font-medium tracking-[0.18em] text-bronze">בחירות הגלריה</p>
-                <h2 className="text-display-section mt-2 text-foreground">היצירות המבוקשות ביותר</h2>
+            <div className="mb-12">
+              <div className="flex flex-wrap items-end justify-between gap-4 pb-5">
+                <div>
+                  <p className="text-xs font-medium tracking-[0.18em] text-bronze">בחירות הגלריה</p>
+                  <h2 className="text-display-section mt-2 text-foreground">היצירות המבוקשות ביותר</h2>
+                </div>
+                <div className="flex gap-5 text-sm">
+                  <Link to="/shop/square" className="link-underline text-ink-secondary hover:text-foreground">מרובעות</Link>
+                  <Link to="/shop/rectangle" className="link-underline text-ink-secondary hover:text-foreground">מלבניות</Link>
+                </div>
               </div>
-              <div className="flex gap-5 text-sm">
-                <Link to="/shop/square" className="link-underline text-ink-secondary hover:text-foreground">מרובעות</Link>
-                <Link to="/shop/rectangle" className="link-underline text-ink-secondary hover:text-foreground">מלבניות</Link>
-              </div>
+              <div data-hairline-draw aria-hidden="true" className="hairline-draw" />
             </div>
             <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
               {bestSellers.map((p) => (
@@ -248,6 +413,6 @@ function Home() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

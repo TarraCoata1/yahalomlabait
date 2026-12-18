@@ -1,8 +1,9 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Eye, Frame } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { artworkTransitionName, type DisplayMode } from "@/lib/catalog";
 import type { Size } from "@/data/pricing";
+import { gsap, isFineDesktopPointer, prefersReducedMotion } from "@/lib/gsap";
 
 type WallToneId = "plaster" | "concrete" | "charcoal";
 
@@ -61,6 +62,13 @@ export function WallScalePreview({
   const [view, setView] = useState<"studio" | "wall">(defaultMode);
   const [wallTone, setWallTone] = useState<WallToneId>("plaster");
   const stageRef = useRef<HTMLDivElement>(null);
+  const sheenRef = useRef<HTMLDivElement>(null);
+  const wallArtRef = useRef<HTMLDivElement>(null);
+  const sheenQuickRef = useRef<{
+    x: gsap.QuickToFunc;
+    y: gsap.QuickToFunc;
+    opacity: gsap.QuickToFunc;
+  } | null>(null);
 
   const tone = WALL_TONES.find((t) => t.id === wallTone) ?? WALL_TONES[0];
 
@@ -83,22 +91,62 @@ export function WallScalePreview({
         ? "#1f1e1c"
         : "#d0d0d2";
 
+  // GSAP quickTo physics for Studio glass specular sheen (fine desktop pointers only)
+  useEffect(() => {
+    const sheenEl = sheenRef.current;
+    if (view !== "studio" || !sheenEl || prefersReducedMotion() || !isFineDesktopPointer()) {
+      sheenQuickRef.current = null;
+      return;
+    }
+
+    const ctx = gsap.context(() => {
+      sheenQuickRef.current = {
+        x: gsap.quickTo(sheenEl, "xPercent", { duration: 0.45, ease: "power3.out" }),
+        y: gsap.quickTo(sheenEl, "yPercent", { duration: 0.45, ease: "power3.out" }),
+        opacity: gsap.quickTo(sheenEl, "opacity", { duration: 0.35, ease: "power2.out" }),
+      };
+    }, stageRef);
+
+    return () => {
+      sheenQuickRef.current = null;
+      ctx.revert();
+    };
+  }, [view]);
+
+  // Smooth GSAP scale settle when switching artwork dimensions in wall preview
+  useEffect(() => {
+    const el = wallArtRef.current;
+    if (view !== "wall" || !el || prefersReducedMotion()) return;
+
+    const ctx = gsap.context(() => {
+      gsap.fromTo(
+        el,
+        { scale: 0.94 },
+        { scale: 1, duration: 0.38, ease: "power3.out", clearProps: "transform" },
+      );
+    }, el);
+
+    return () => ctx.revert();
+  }, [view, effectiveW, effectiveH]);
+
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (view !== "studio" || e.pointerType !== "mouse") return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (view !== "studio" || e.pointerType !== "mouse" || !sheenQuickRef.current) return;
+    if (prefersReducedMotion() || !isFineDesktopPointer()) return;
     const el = stageRef.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
     const xPct = ((e.clientX - rect.left) / rect.width - 0.5) * 18;
     const yPct = ((e.clientY - rect.top) / rect.height - 0.5) * 10;
-    el.style.setProperty("--sheen-x", `${xPct.toFixed(2)}%`);
-    el.style.setProperty("--sheen-y", `${yPct.toFixed(2)}%`);
+    sheenQuickRef.current.x(xPct);
+    sheenQuickRef.current.y(yPct);
+    sheenQuickRef.current.opacity(0.36);
   };
 
   const resetSheen = () => {
-    if (!stageRef.current) return;
-    stageRef.current.style.setProperty("--sheen-x", "0%");
-    stageRef.current.style.setProperty("--sheen-y", "0%");
+    if (!sheenQuickRef.current) return;
+    sheenQuickRef.current.x(0);
+    sheenQuickRef.current.y(0);
+    sheenQuickRef.current.opacity(0.22);
   };
 
   return (
@@ -198,7 +246,7 @@ export function WallScalePreview({
                 style={{ backgroundColor: pinColor }}
               />
             ))}
-            <div aria-hidden="true" className="glass-specular-overlay" />
+            <div ref={sheenRef} aria-hidden="true" className="glass-specular-overlay" />
           </div>
           <span className="absolute bottom-3 start-3 border border-hairline bg-gallery-elevated/95 px-2.5 py-1 text-[11px] text-muted-foreground tabular-nums-bidi">
             זכוכית 6 מ״מ · <bdi dir="ltr">{effectiveW}×{effectiveH}</bdi> ס״מ
@@ -226,7 +274,8 @@ export function WallScalePreview({
           {/* Artwork hung at true ratio above 240cm sofa */}
           <div className="absolute inset-x-0 bottom-[38%] flex justify-center px-4 sm:bottom-[33%]">
             <div
-              className="relative transition-all duration-200 ease-out"
+              ref={wallArtRef}
+              className="relative transition-[width,aspect-ratio] duration-200 ease-out"
               style={{
                 width: `${widthPct}%`,
                 minWidth: "28px",
