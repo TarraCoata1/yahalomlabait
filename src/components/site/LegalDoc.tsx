@@ -226,7 +226,7 @@ export function LegalPage({
       <div className="mt-12 rounded-2xl glass-strong p-8 text-center">
         <h2 className="font-serif text-2xl">יש שאלה על המסמך?</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          צוות יהלום לבית זמין בטלפון 053-320-6500 ובדוא״ל moshemalkaa@gmail.com.
+          צוות יהלום לבית זמין בטלפון 053-320-6500 ובדוא״ל info@yahalom-la-bait.com.
         </p>
         <Link to="/contact" className="mt-5 inline-block rounded-full btn-rose px-6 py-3 text-sm font-semibold hover:btn-rose-hover">
           צור קשר

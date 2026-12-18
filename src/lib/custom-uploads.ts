@@ -15,10 +15,11 @@ export type UploadItem = {
   id: string;
   file: File;
   previewUrl: string | null;
-  progress: number;      // 0..100
+  progress: number;
   status: "pending" | "uploading" | "done" | "error";
   error?: string;
-  path?: string;         // storage path when done
+  path?: string;
+  dimensions?: { width: number; height: number } | null;
 };
 
 export function validateFile(file: File): string | null {
@@ -34,11 +35,48 @@ export function isImage(file: File): boolean {
     /\.(jpe?g|png|webp|heic|heif|svg)$/i.test(file.name);
 }
 
-function safeName(name: string): string {
-  return name.replace(/[^\w.\-]+/g, "_").slice(0, 120);
+/** Client-side pixel resolution reader for print quality feedback. */
+export function readImageDimensions(url: string): Promise<{ width: number; height: number } | null> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve({ width: img.naturalWidth, height: img.naturalHeight });
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
 }
 
-/** Uploads a single file to the custom-uploads bucket under a session folder. */
+/** Estimate maximum crisp print size (~100 DPI wall-viewing threshold). */
+export function evaluatePrintQuality(
+  dims: { width: number; height: number } | null | undefined,
+  sizeCm: { w: number; h: number },
+): { level: "excellent" | "good" | "warning"; message: string } | null {
+  if (!dims) return null;
+  const maxPx = Math.max(dims.width, dims.height);
+  const maxCm = Math.max(sizeCm.w, sizeCm.h);
+  const ppi = maxPx / (maxCm / 2.54);
+  if (ppi >= 110) {
+    return {
+      level: "excellent",
+      message: `רזולוציה מצוינת (${dims.width}×${dims.height}px) — חדות גלריה במידה ${sizeCm.w}×${sizeCm.h} ס״מ.`,
+    };
+  }
+  if (ppi >= 65) {
+    return {
+      level: "good",
+      message: `רזולוציה טובה (${dims.width}×${dims.height}px) — הצוות ישלח הוכחה דיגיטלית לאישור לפני הדפסה.`,
+    };
+  }
+  return {
+    level: "warning",
+    message: `רזולוציה נמוכה יחסית למידה ${sizeCm.w}×${sizeCm.h} ס״מ (${dims.width}×${dims.height}px) — מומלץ לבחור מידה קטנה יותר או קובץ חד יותר.`,
+  };
+}
+
+function safeName(name: string): string {
+  return name.replace(/[^\w.-]+/g, "_").slice(0, 120);
+}
+
+/** Authenticated direct upload into user's own RLS-protected folder. */
 export async function uploadCustomFile(
   sessionId: string,
   file: File,
@@ -48,8 +86,7 @@ export async function uploadCustomFile(
   const rand = Math.random().toString(36).slice(2, 8);
   const path = `${sessionId}/${ts}-${rand}-${safeName(file.name)}`;
 
-  // supabase-js v2 doesn't expose upload progress; simulate two steps.
-  onProgress?.(10);
+  onProgress?.(20);
   const { error } = await supabase.storage
     .from("custom-uploads")
     .upload(path, file, {
@@ -58,6 +95,49 @@ export async function uploadCustomFile(
       contentType: file.type || undefined,
     });
   if (error) throw error;
+  onProgress?.(100);
+  return path;
+}
+
+/**
+ * Guest upload flow via validated server endpoint `/api/guest-upload`.
+ * Obtains a one-time signed upload URL so `custom-uploads` stays closed to direct `anon` writes.
+ */
+export async function uploadGuestCustomFile(
+  sessionId: string,
+  file: File,
+  onProgress?: (pct: number) => void,
+): Promise<string> {
+  onProgress?.(15);
+  const res = await fetch("/api/guest-upload", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      sessionId,
+      fileName: file.name,
+      fileSize: file.size,
+      contentType: file.type || undefined,
+    }),
+  });
+
+  if (!res.ok) {
+    const errBody = (await res.json().catch(() => ({}))) as { error?: string };
+    throw new Error(errBody.error || "העלאת הקובץ נכשלה.");
+  }
+
+  const { path, signedUrl } = (await res.json()) as { path: string; signedUrl: string };
+  onProgress?.(50);
+
+  const putRes = await fetch(signedUrl, {
+    method: "PUT",
+    headers: { "Content-Type": file.type || "application/octet-stream" },
+    body: file,
+  });
+
+  if (!putRes.ok) {
+    throw new Error("העלאת הקובץ לשרת נכשלה. נסו שוב.");
+  }
+
   onProgress?.(100);
   return path;
 }

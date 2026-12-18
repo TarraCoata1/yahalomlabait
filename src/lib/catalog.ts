@@ -29,6 +29,42 @@ export function resolveImage(key: string | null | undefined): string {
   return ASSET_MAP[key] ?? "";
 }
 
+/** Fallback cover image per category slug when DB image_key is missing/empty. */
+export function resolveCategoryCover(slug: string, image: string): string {
+  if (image) return image;
+  const s = slug.toLowerCase();
+  if (s.includes("modern")) return catModern;
+  if (s.includes("landscape") || s.includes("nature")) return catLandscape;
+  if (s.includes("abstract")) return catAbstract;
+  if (s.includes("kodesh") || s.includes("judaica")) return catKodesh;
+  if (s.includes("custom")) return catCustom;
+  return p1;
+}
+
+/** Patterns indicating unsorted/internal import categories that must never be shown publicly. */
+const HIDDEN_CATEGORY_NAME_PATTERNS = [/לא ממוין/i, /ייבוא חדש/i, /unsorted/i, /draft/i];
+
+export function isPublicCategory(c: Pick<Category, "is_active" | "name" | "slug">): boolean {
+  if (!c.is_active) return false;
+  if (HIDDEN_CATEGORY_NAME_PATTERNS.some((re) => re.test(c.name) || re.test(c.slug))) return false;
+  return true;
+}
+
+/** Deduplicate and canonicalize known duplicate style tag variants. */
+const STYLE_TAG_ALIASES: Record<string, string> = {
+  "טבעי": "טבע",
+  "יהודי": "קודש",
+  "יודאיקה": "קודש",
+  "ריאליסטי פנטזיה": "ריאליסטי-פנטזיה",
+  "פנטזיה-ריאליסטי": "ריאליסטי-פנטזיה",
+};
+
+export function normalizeStyleTag(style: string | null | undefined): string {
+  const cleaned = (style ?? "").trim();
+  if (!cleaned) return "";
+  return STYLE_TAG_ALIASES[cleaned] ?? cleaned;
+}
+
 /**
  * Canonical artwork orientation — a core, immutable product attribute.
  * An artwork is composed either square or rectangular; it can never be both.
@@ -57,10 +93,6 @@ export function orientationPath(v: Orientation): "/shop/square" | "/shop/rectang
   return v === "square" ? "/shop/square" : "/shop/rectangle";
 }
 
-/**
- * Presentation-only aspect mode for a rectangular artwork's image.
- * NEVER a classification: orientation decides what is allowed here.
- */
 export type DisplayMode = "square" | "landscape" | "portrait";
 
 export const DISPLAY_MODES: { id: DisplayMode; label: string; ratio: string }[] = [
@@ -75,21 +107,16 @@ export function normalizeDisplayMode(v: string | null | undefined): DisplayMode 
   return v === "square" || v === "landscape" || v === "portrait" ? v : DEFAULT_DISPLAY_MODE;
 }
 
-/** Display modes valid for a given orientation — square art is always shown 1:1. */
 export function displayModesFor(orientation: Orientation): DisplayMode[] {
   return orientation === "square" ? ["square"] : ["portrait", "landscape"];
 }
 
-/** Orientation always wins: coerce a stored display mode into a legal value. */
 export function enforceDisplayMode(orientation: Orientation, v: string | null | undefined): DisplayMode {
   const allowed = displayModesFor(orientation);
   const mode = normalizeDisplayMode(v);
   return allowed.includes(mode) ? mode : allowed[0];
 }
 
-
-
-/** Tailwind aspect utility for a display mode (used by every product image frame). */
 export function aspectClass(mode: DisplayMode | string | null | undefined): string {
   switch (normalizeDisplayMode(mode as string)) {
     case "square":
@@ -101,7 +128,6 @@ export function aspectClass(mode: DisplayMode | string | null | undefined): stri
   }
 }
 
-/** Intrinsic width/height hints matching the mode — prevents CLS. */
 export function aspectDims(mode: DisplayMode | string | null | undefined): { width: number; height: number } {
   switch (normalizeDisplayMode(mode as string)) {
     case "square":
@@ -111,6 +137,11 @@ export function aspectDims(mode: DisplayMode | string | null | undefined): { wid
     default:
       return { width: 480, height: 600 };
   }
+}
+
+/** Deterministic view-transition-name safe across slugs. */
+export function artworkTransitionName(slug: string): string {
+  return `artwork-${slug.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
 }
 
 export type Category = {
@@ -143,9 +174,8 @@ export type Product = {
   orientation: Orientation;
   stockQuantity: number;
   lowStockThreshold: number;
+  createdAt?: string | null;
 };
-
-
 
 type CategoryRow = {
   id: string;
@@ -174,19 +204,19 @@ type ProductRow = {
   orientation?: string | null;
   stock_quantity?: number | null;
   low_stock_threshold?: number | null;
+  created_at?: string | null;
   category?: { slug: string } | null;
-
 };
 
-
 function toCategory(r: CategoryRow): Category {
+  const resolved = resolveImage(r.image_key);
   return {
     id: r.id,
     slug: r.slug,
     name: r.name,
     tagline: r.tagline ?? "",
     image_key: r.image_key ?? "",
-    image: resolveImage(r.image_key),
+    image: resolveCategoryCover(r.slug, resolved),
     is_active: r.is_active,
     sort_order: r.sort_order,
   };
@@ -201,7 +231,7 @@ function toProduct(r: ProductRow): Product {
     description: r.description ?? "",
     categoryId: r.category_id,
     categorySlug: r.category?.slug ?? null,
-    style: r.style ?? "",
+    style: normalizeStyleTag(r.style),
     colors: r.colors ?? [],
     image_key: r.image_key ?? "",
     image: resolveImage(r.image_key),
@@ -212,11 +242,10 @@ function toProduct(r: ProductRow): Product {
     orientation,
     stockQuantity: r.stock_quantity ?? 0,
     lowStockThreshold: r.low_stock_threshold ?? 0,
-    // Presentation only — orientation is the authority.
+    createdAt: r.created_at ?? null,
     displayMode: enforceDisplayMode(orientation, r.display_mode),
   };
 }
-
 
 export const categoriesQuery = queryOptions({
   queryKey: ["categories"],
@@ -268,7 +297,6 @@ export const productQuery = (slug: string) =>
     },
   });
 
-/** Minimal stock status used by the admin products table and product page. */
 export type StockStatus = "out" | "low" | "in";
 
 export function stockStatus(p: Pick<Product, "stockQuantity" | "lowStockThreshold">): StockStatus {

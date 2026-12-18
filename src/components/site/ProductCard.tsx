@@ -1,10 +1,16 @@
 import { Link } from "@tanstack/react-router";
 import { Plus, Pencil, EyeOff, Eye, Trash2, Heart } from "lucide-react";
 import { useState } from "react";
-import { aspectClass, aspectDims, type Product } from "@/lib/catalog";
+import {
+  aspectClass,
+  aspectDims,
+  artworkTransitionName,
+  orientationLabel,
+  type Product,
+} from "@/lib/catalog";
 import { trackAddToCart } from "@/lib/analytics";
 import { useCart } from "@/lib/cart";
-import { sizesFor, fromPriceFor } from "@/lib/products";
+import { sizesFor, fromPriceFor } from "@/data/pricing";
 import { useSession, useIsAdmin } from "@/hooks/use-auth";
 import { useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
@@ -25,6 +31,7 @@ export function ProductCard({ product }: { product: Product }) {
 
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
+    e.stopPropagation();
     const s = sizesFor(product.orientation)[0];
     add({
       productId: product.id,
@@ -41,9 +48,15 @@ export function ProductCard({ product }: { product: Product }) {
       installationFee: 0,
       unitPrice: s.price,
     });
-    trackAddToCart({ sku: product.sku, name: product.name, orientation: product.orientation, sizeId: s.id, unitPrice: s.price });
+    trackAddToCart({
+      sku: product.sku,
+      name: product.name,
+      orientation: product.orientation,
+      sizeId: s.id,
+      unitPrice: s.price,
+    });
+    toast.success(`${product.name} נוספה לעגלה`);
   };
-
 
   const stop = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -52,7 +65,10 @@ export function ProductCard({ product }: { product: Product }) {
 
   const toggleHidden = async (e: React.MouseEvent) => {
     stop(e);
-    const { error } = await supabase.from("products").update({ is_hidden: !product.isHidden }).eq("id", product.id);
+    const { error } = await supabase
+      .from("products")
+      .update({ is_hidden: !product.isHidden })
+      .eq("id", product.id);
     if (error) return toast.error("שגיאה בעדכון: " + error.message);
     toast.success(product.isHidden ? "המוצר הוצג" : "המוצר הוסתר");
     qc.invalidateQueries({ queryKey: ["products"] });
@@ -68,97 +84,143 @@ export function ProductCard({ product }: { product: Product }) {
     qc.invalidateQueries({ queryKey: ["products"] });
   };
 
+  const dims = aspectDims(product.displayMode);
+
   return (
     <>
-      <Link to="/product/$id" params={{ id: product.slug }} className="group relative block">
-        <div className={`relative overflow-hidden rounded-2xl glass ${product.isHidden ? "opacity-60" : ""}`}>
-          <div className={`relative ${aspectClass(product.displayMode)} overflow-hidden`}>
-            {/* Blurred backdrop lets us show the whole artwork without cropping it */}
-            <div
-              aria-hidden
-              className="absolute inset-0 scale-110 opacity-30 blur-xl"
-              style={{ backgroundImage: `url(${product.image})`, backgroundSize: "cover", backgroundPosition: "center" }}
-            />
-            <img
-              src={product.image}
-              alt={`${product.name} - תמונת זכוכית לבית ${product.style ?? ""} מיהלום לבית`}
-              loading="lazy"
-              width={aspectDims(product.displayMode).width}
-              height={aspectDims(product.displayMode).height}
-              draggable={false}
-              onContextMenu={(e) => e.preventDefault()}
-              onDragStart={(e) => e.preventDefault()}
-              style={{ WebkitUserSelect: "none", userSelect: "none", WebkitTouchCallout: "none" } as React.CSSProperties}
-              className="relative z-10 h-full w-full object-contain transition-transform duration-700 group-hover:scale-105"
-            />
-          </div>
+      <article className="group flex flex-col">
+        <div
+          className={`relative overflow-hidden border border-hairline bg-gallery-surface p-4 sm:p-5 ${product.isHidden ? "opacity-60" : ""}`}
+        >
+          <Link
+            to="/product/$id"
+            params={{ id: product.slug }}
+            viewTransition
+            className="block focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <div className={`relative ${aspectClass(product.displayMode)} grid place-items-center overflow-hidden bg-gallery-canvas`}>
+              <img
+                src={product.image}
+                alt={`${product.name} — תמונת זכוכית מחוסמת 6 מ״מ${product.style ? ` בסגנון ${product.style}` : ""}`}
+                loading="lazy"
+                width={dims.width}
+                height={dims.height}
+                draggable={false}
+                onContextMenu={(e) => e.preventDefault()}
+                onDragStart={(e) => e.preventDefault()}
+                style={{
+                  viewTransitionName: artworkTransitionName(product.slug),
+                  WebkitUserSelect: "none",
+                  userSelect: "none",
+                  WebkitTouchCallout: "none",
+                } as React.CSSProperties}
+                className="h-full w-full object-contain transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+              />
+            </div>
+          </Link>
 
-          <div className="absolute inset-0 bg-gradient-to-t from-background/95 via-background/10 to-transparent opacity-0 transition-opacity group-hover:opacity-100" />
-          <div className="absolute bottom-4 right-4 flex flex-col gap-2 opacity-0 translate-y-2 transition-all duration-300 group-hover:opacity-100 group-hover:translate-y-0">
-            <button onClick={handleQuickAdd} aria-label="הוסף לעגלה"
-              className="grid h-11 w-11 place-items-center rounded-full btn-rose shadow-lg">
-              <Plus className="h-5 w-5" />
-            </button>
-            <button onClick={(e) => { stop(e); setQuickView(true); }} aria-label="תצוגה מהירה"
-              className="grid h-11 w-11 place-items-center rounded-full bg-background/90 text-foreground backdrop-blur ring-1 ring-rose-gold/40 shadow-lg hover:bg-background">
-              <Eye className="h-5 w-5" />
-            </button>
-          </div>
+          {/* Wishlist button — always reachable for touch/keyboard */}
           <button
-            onClick={(e) => { stop(e); toggleWish(product.id); toast.success(wishlisted ? "הוסר מהמועדפים" : "נוסף למועדפים"); }}
-            aria-label={wishlisted ? "הסר ממועדפים" : "הוסף למועדפים"}
+            type="button"
+            onClick={(e) => {
+              stop(e);
+              toggleWish(product.id);
+              toast.success(wishlisted ? "הוסר מהמועדפים" : "נוסף למועדפים");
+            }}
+            aria-label={wishlisted ? `הסר ${product.name} ממועדפים` : `הוסף ${product.name} למועדפים`}
             aria-pressed={wishlisted}
-            className={`absolute top-3 left-3 z-10 grid h-10 w-10 place-items-center rounded-full backdrop-blur transition ${
-              wishlisted ? "bg-rose-gold/90 text-white" : "bg-background/80 text-foreground hover:bg-background"
-            }`}>
-            <Heart className={`h-5 w-5 ${wishlisted ? "fill-current" : ""}`} />
+            className={`absolute top-3 end-3 z-10 grid h-10 w-10 place-items-center rounded-full border transition-colors ${
+              wishlisted
+                ? "border-bronze bg-bronze text-gallery-canvas"
+                : "border-hairline bg-gallery-elevated/95 text-foreground hover:border-bronze hover:text-bronze"
+            }`}
+          >
+            <Heart className={`h-4 w-4 ${wishlisted ? "fill-current" : ""}`} aria-hidden="true" />
           </button>
+
           {product.bestSeller && (
-            <span className="absolute top-3 right-3 rounded-full bg-background/70 px-3 py-1 text-[11px] tracking-wider text-rose-gold backdrop-blur">
-              רב מכר
+            <span className="absolute top-3 start-3 border border-hairline bg-gallery-elevated/95 px-2.5 py-1 text-[11px] font-medium text-foreground">
+              נבחר הגלריה
             </span>
           )}
+
           {product.isHidden && (
-            <span className="absolute top-14 left-3 rounded-full bg-background/80 px-3 py-1 text-[11px] tracking-wider text-amber-400 backdrop-blur">
+            <span className="absolute top-14 end-3 border border-hairline bg-gallery-elevated px-2.5 py-1 text-[11px] text-amber-700 dark:text-amber-300">
               מוסתר
             </span>
           )}
 
           {isAdmin && (
-            <div className="absolute bottom-3 left-3 flex gap-1.5">
-              <button onClick={(e) => { stop(e); setEditing(true); }} aria-label="ערוך"
-                className="grid h-9 w-9 place-items-center rounded-full bg-background/85 text-foreground backdrop-blur ring-1 ring-rose-gold/40 hover:bg-background">
-                <Pencil className="h-4 w-4" />
+            <div className="absolute bottom-3 end-3 z-10 flex gap-1.5">
+              <button
+                type="button"
+                onClick={(e) => { stop(e); setEditing(true); }}
+                aria-label="ערוך מוצר"
+                className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-gallery-elevated text-foreground hover:border-bronze"
+              >
+                <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
-              <button onClick={toggleHidden} aria-label={product.isHidden ? "הצג" : "הסתר"}
-                className="grid h-9 w-9 place-items-center rounded-full bg-background/85 text-foreground backdrop-blur ring-1 ring-rose-gold/40 hover:bg-background">
-                {product.isHidden ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
+              <button
+                type="button"
+                onClick={toggleHidden}
+                aria-label={product.isHidden ? "הצג מוצר" : "הסתר מוצר"}
+                className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-gallery-elevated text-foreground hover:border-bronze"
+              >
+                {product.isHidden ? <Eye className="h-3.5 w-3.5" aria-hidden="true" /> : <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />}
               </button>
-              <button onClick={deleteProduct} aria-label="מחק"
-                className="grid h-9 w-9 place-items-center rounded-full bg-background/85 text-destructive backdrop-blur ring-1 ring-destructive/40 hover:bg-destructive/10">
-                <Trash2 className="h-4 w-4" />
+              <button
+                type="button"
+                onClick={deleteProduct}
+                aria-label="מחק מוצר"
+                className="grid h-9 w-9 place-items-center rounded-full border border-hairline bg-gallery-elevated text-destructive hover:border-destructive"
+              >
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           )}
         </div>
-        <div className="mt-4 flex items-start justify-between gap-3 px-1">
-          <div className="min-w-0">
-            <h3 className="truncate font-serif text-lg text-foreground">{product.name}</h3>
-            <p className="text-xs text-muted-foreground">
-              {product.style}
-              {product.style ? " · " : ""}
-              {product.orientation === "square" ? "מרובע" : "מלבני"}
+
+        {/* Metadata & touch-safe actions below the artwork — never obscure the art */}
+        <div className="mt-3.5 flex items-start justify-between gap-3">
+          <div className="min-w-0 flex-1">
+            <Link to="/product/$id" params={{ id: product.slug }} viewTransition className="hover:text-bronze transition-colors">
+              <h3 className="truncate font-display text-lg font-medium leading-snug text-foreground">
+                {product.name}
+              </h3>
+            </Link>
+            <p className="mt-0.5 text-xs text-muted-foreground">
+              {product.style ? `${product.style} · ` : ""}
+              {orientationLabel(product.orientation)}
             </p>
           </div>
-          <div className="shrink-0 text-left">
-            <div className="text-sm text-muted-foreground">החל מ־</div>
-            <div className="font-semibold text-rose-gold">
-              ₪{fromPriceFor(product.orientation)}
+          <div className="shrink-0 text-end">
+            <div className="text-[11px] text-muted-foreground">החל מ־</div>
+            <div className="tabular-nums-bidi text-sm font-semibold text-foreground">
+              <bdi>₪{fromPriceFor(product.orientation).toLocaleString("he-IL")}</bdi>
             </div>
           </div>
-
         </div>
-      </Link>
+
+        <div className="mt-3 flex items-center gap-2 border-t border-hairline pt-2.5">
+          <button
+            type="button"
+            onClick={handleQuickAdd}
+            className="inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 border border-hairline bg-transparent px-3 text-xs font-medium text-foreground transition-colors hover:border-obsidian hover:bg-obsidian hover:text-gallery-canvas active:scale-[0.97] dark:hover:border-bronze dark:hover:bg-bronze dark:hover:text-obsidian"
+          >
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+            הוספה מהירה
+          </button>
+          <button
+            type="button"
+            onClick={(e) => { stop(e); setQuickView(true); }}
+            aria-label={`מבט מהיר — ${product.name}`}
+            className="inline-flex min-h-9 items-center justify-center gap-1 border border-hairline px-3 text-xs text-muted-foreground transition-colors hover:border-bronze hover:text-foreground active:scale-[0.97]"
+          >
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+            מבט מהיר
+          </button>
+        </div>
+      </article>
 
       {editing && <EditProductDialog product={product} onClose={() => setEditing(false)} />}
       {quickView && <QuickViewDialog product={product} onClose={() => setQuickView(false)} />}

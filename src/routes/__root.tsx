@@ -5,6 +5,7 @@ import {
   Link,
   createRootRouteWithContext,
   useRouter,
+  useRouterState,
   HeadContent,
   Scripts,
 } from "@tanstack/react-router";
@@ -21,15 +22,17 @@ import { Toaster } from "@/components/ui/sonner";
 import { CookieConsent } from "@/components/site/CookieConsent";
 import { SITE_SUSPENDED } from "@/lib/suspension";
 import { SuspensionScreen } from "@/components/site/SuspensionScreen";
+import { BRAND_INFO } from "@/data/pricing";
+import { COOKIE_CONSENT_EVENT, readCookiePrefs, type CookiePrefs } from "@/lib/consent";
 
 function NotFoundComponent() {
   return (
-    <div className="flex min-h-[50dvh] items-center justify-center px-4 py-16">
+    <div className="flex min-h-[55dvh] items-center justify-center px-4 py-20">
       <div className="max-w-md text-center">
-        <h1 className="font-serif text-7xl text-gradient-rose">404</h1>
-        <h2 className="mt-4 font-serif text-2xl">העמוד לא נמצא</h2>
-        <p className="mt-2 text-sm text-muted-foreground">העמוד שחיפשת לא קיים או הוסר.</p>
-        <Link to="/" className="mt-6 inline-block rounded-full btn-rose px-6 py-3 text-sm font-semibold">חזרה לבית</Link>
+        <h1 className="text-display-hero tabular-nums-bidi text-primary">404</h1>
+        <h2 className="mt-4 font-display text-2xl">העמוד לא נמצא</h2>
+        <p className="mt-3 text-sm text-muted-foreground">העמוד שחיפשת לא קיים או הוסר.</p>
+        <Link to="/" className="signature-btn signature-btn-primary mt-8">חזרה לגלריה</Link>
       </div>
     </div>
   );
@@ -38,15 +41,19 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
-  useEffect(() => { reportLovableError(error, { boundary: "tanstack_root_error_component" }); }, [error]);
+  useEffect(() => {
+    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+  }, [error]);
   return (
-    <div className="flex min-h-[50dvh] items-center justify-center px-4 py-16">
+    <div className="flex min-h-[55dvh] items-center justify-center px-4 py-20">
       <div className="max-w-md text-center">
-        <h1 className="font-serif text-2xl">משהו השתבש</h1>
-        <p className="mt-2 text-sm text-muted-foreground">נסה לרענן את הדף.</p>
-        <div className="mt-6 flex justify-center gap-2">
-          <button onClick={() => { router.invalidate(); reset(); }} className="rounded-full btn-rose px-5 py-2 text-sm font-semibold">נסה שוב</button>
-          <a href="/" className="rounded-full border border-border px-5 py-2 text-sm">לבית</a>
+        <h1 className="font-display text-3xl">משהו השתבש</h1>
+        <p className="mt-3 text-sm text-muted-foreground">ניתן לנסות לרענן את הדף או לחזור לגלריה.</p>
+        <div className="mt-8 flex justify-center gap-3">
+          <button onClick={() => { router.invalidate(); reset(); }} className="signature-btn signature-btn-primary">
+            נסה שוב
+          </button>
+          <a href="/" className="signature-btn signature-btn-secondary">לדף הבית</a>
         </div>
       </div>
     </div>
@@ -65,34 +72,30 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   },
   head: ({ loaderData }) => {
     const s = (loaderData as { settings?: import("@/lib/site-settings").SiteSettings } | undefined)?.settings ?? {
-      site_title: "יהלום לבית | תמונות זכוכית יוקרתית ואמנות פרימיום לבית",
+      site_title: "יהלום לבית | תמונות זכוכית מחוסמת ואמנות קיר פרימיום",
       site_description:
-        "שדרגו את החלל עם קולקציית תמונות זכוכית מחוסמת אקסטרה קליר בהדפסה דיגיטלית ברמת גלריה. אמנות מודרנית, נופים, יודאיקה ועיצוב אישי תוצרת ישראל.",
+        "תמונות זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסה דיגיטלית UV ברמת גלריה. ייצור ישראלי במודיעין, משלוח מבוטח לכל הארץ ועיצוב אישי.",
       social_image_url: "",
-      company_name: "יהלום לבית",
-      contact_email: "moshemalkaa@gmail.com",
-      contact_phone: "+972-53-320-6500",
-      address: "מודיעין, ישראל",
-      facebook_url: "",
-      instagram_url: "",
-      tiktok_url: "",
+      company_name: BRAND_INFO.name,
+      contact_email: BRAND_INFO.email,
+      contact_phone: BRAND_INFO.phoneE164,
+      address: BRAND_INFO.address,
+      facebook_url: BRAND_INFO.socials.facebook,
+      instagram_url: BRAND_INFO.socials.instagram,
+      tiktok_url: BRAND_INFO.socials.tiktok,
       youtube_url: "",
       ga4_measurement_id: "",
       gtm_container_id: "",
       facebook_pixel_id: "",
       gsc_verification: "",
-    } as {
-      site_title: string; site_description: string; social_image_url: string;
-      company_name: string; contact_email: string; contact_phone: string; address: string;
-      facebook_url: string; instagram_url: string; tiktok_url: string; youtube_url: string;
-      ga4_measurement_id: string; gtm_container_id: string; facebook_pixel_id: string; gsc_verification: string;
     };
+
     const meta: Array<Record<string, string>> = [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       ...(SITE_SUSPENDED ? [{ name: "robots", content: "noindex, nofollow" }] : []),
       { name: "author", content: s.company_name },
-      { name: "theme-color", content: "#b98a5e" },
+      { name: "theme-color", content: "#f9f8f6" },
       { title: s.site_title },
       { name: "description", content: s.site_description },
       { property: "og:site_name", content: s.company_name },
@@ -104,39 +107,43 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:title", content: s.site_title },
       { name: "twitter:description", content: s.site_description },
     ];
-    // google-site-verification: DB-driven only (avoid duplicate tags).
-    if (s.gsc_verification) {
-      meta.push({ name: "google-site-verification", content: s.gsc_verification });
-    } else {
-      meta.push({ name: "google-site-verification", content: "VP38nlGWNpno0uco5fv6vx_Odme8z00P2eWOQJ1IoVc" });
-    }
+
+    meta.push({
+      name: "google-site-verification",
+      content: s.gsc_verification || "VP38nlGWNpno0uco5fv6vx_Odme8z00P2eWOQJ1IoVc",
+    });
+
     if (s.facebook_pixel_id) {
       meta.push({ name: "facebook-domain-verification", content: s.facebook_pixel_id });
     }
-    // NOTE: og:image is intentionally NOT set at the root — it would override
-    // every leaf route's share image. Leaf routes set their own og:image.
 
-    const sameAs = [s.facebook_url, s.instagram_url, s.tiktok_url, s.youtube_url].filter(Boolean);
+    const sameAs = [
+      s.facebook_url || BRAND_INFO.socials.facebook,
+      s.instagram_url || BRAND_INFO.socials.instagram,
+      s.tiktok_url || BRAND_INFO.socials.tiktok,
+      s.youtube_url,
+    ].filter(Boolean);
+
     const jsonLd = {
       "@context": "https://schema.org",
       "@graph": [
         {
           "@type": "LocalBusiness",
-          "@id": "https://www.yahalom-la-bait.com/#organization",
+          "@id": `${BRAND_INFO.siteUrl}/#organization`,
           name: s.company_name,
-          alternateName: "יהלום לבית",
-          url: "https://www.yahalom-la-bait.com",
-          image: s.social_image_url || "https://www.yahalom-la-bait.com/og-cover.jpg",
-          logo: "https://www.yahalom-la-bait.com/logo.png",
+          alternateName: BRAND_INFO.nameEn,
+          url: BRAND_INFO.siteUrl,
+          image: s.social_image_url || `${BRAND_INFO.siteUrl}/og-cover.jpg`,
+          logo: `${BRAND_INFO.siteUrl}/favicon-192.png`,
           description:
-            "יהלום לבית — מותג פרימיום ישראלי לתמונות לבית ואמנות קיר יוקרתית: הדפסה דיגיטלית מתקדמת על זכוכית מחוסמת, בעיצוב אישי.",
+            "יהלום לבית — גלריית בוטיק ישראלית לאמנות קיר על זכוכית מחוסמת אקסטרה קליר 6 מ״מ, בהדפסה דיגיטלית UV ישירה במודיעין.",
           telephone: s.contact_phone,
-          email: s.contact_email,
-          priceRange: "₪₪₪",
+          email: BRAND_INFO.email,
+          priceRange: "₪₪",
           address: {
             "@type": "PostalAddress",
-            addressLocality: s.address,
-            addressCountry: "IL",
+            addressLocality: BRAND_INFO.city,
+            addressCountry: BRAND_INFO.countryCode,
           },
           areaServed: { "@type": "Country", name: "Israel" },
           ...(sameAs.length ? { sameAs } : {}),
@@ -151,51 +158,30 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         },
         {
           "@type": "WebSite",
-          "@id": "https://www.yahalom-la-bait.com/#website",
-          url: "https://www.yahalom-la-bait.com",
+          "@id": `${BRAND_INFO.siteUrl}/#website`,
+          url: BRAND_INFO.siteUrl,
           name: s.company_name,
           inLanguage: "he-IL",
-          publisher: { "@id": "https://www.yahalom-la-bait.com/#organization" },
+          publisher: { "@id": `${BRAND_INFO.siteUrl}/#organization` },
           potentialAction: {
             "@type": "SearchAction",
-            target: "https://www.yahalom-la-bait.com/shop?cat={search_term_string}",
+            target: `${BRAND_INFO.siteUrl}/shop?q={search_term_string}`,
             "query-input": "required name=search_term_string",
           },
         },
       ],
     };
 
+    // Consent Mode v2 Basic default denied BEFORE any optional tag loads.
     const scripts: Array<Record<string, string>> = [
+      {
+        children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied',wait_for_update:500});`,
+      },
       {
         type: "application/ld+json",
         children: JSON.stringify(jsonLd),
       },
     ];
-
-    // GTM (fires as early as possible)
-    if (s.gtm_container_id) {
-      scripts.unshift({
-        children: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);})(window,document,'script','dataLayer','${s.gtm_container_id}');`,
-      });
-    }
-
-    // GA4
-    if (s.ga4_measurement_id) {
-      scripts.push({
-        src: `https://www.googletagmanager.com/gtag/js?id=${s.ga4_measurement_id}`,
-        async: "true",
-      } as Record<string, string>);
-      scripts.push({
-        children: `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${s.ga4_measurement_id}');`,
-      });
-    }
-
-    // Facebook Pixel
-    if (s.facebook_pixel_id) {
-      scripts.push({
-        children: `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','${s.facebook_pixel_id}');fbq('track','PageView');`,
-      });
-    }
 
     return {
       meta,
@@ -205,9 +191,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         { rel: "icon", type: "image/png", sizes: "192x192", href: "/favicon-192.png" },
         { rel: "icon", type: "image/png", sizes: "512x512", href: "/favicon.png" },
         { rel: "apple-touch-icon", sizes: "192x192", href: "/favicon-192.png" },
+        { rel: "alternate", hrefLang: "he-IL", href: BRAND_INFO.siteUrl },
         { rel: "preconnect", href: "https://fonts.googleapis.com" },
         { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
-        { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800;900&family=Frank+Ruhl+Libre:wght@500;700;800;900&family=Heebo:wght@300;400;500;600;700;800&family=Cormorant+Garamond:wght@500;600;700&display=swap" },
+        {
+          rel: "stylesheet",
+          href: "https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@300;400;500;700&family=Heebo:wght@300;400;500;600;700&display=swap",
+        },
       ],
       scripts,
     };
@@ -217,6 +207,71 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   notFoundComponent: NotFoundComponent,
   errorComponent: ErrorComponent,
 });
+
+function ConsentGatedTrackers() {
+  const loaderData = Route.useLoaderData() as
+    | { settings?: import("@/lib/site-settings").SiteSettings }
+    | undefined;
+  const s = loaderData?.settings;
+
+  useEffect(() => {
+    if (!s || SITE_SUSPENDED) return;
+
+    const loadApproved = (prefs: CookiePrefs | null) => {
+      if (!prefs) return;
+      const w = window as unknown as {
+        gtag?: (...args: unknown[]) => void;
+        dataLayer?: unknown[];
+        __ylbGaLoaded?: boolean;
+        __ylbGtmLoaded?: boolean;
+        __ylbPixelLoaded?: boolean;
+      };
+
+      w.gtag?.("consent", "update", {
+        analytics_storage: prefs.analytics ? "granted" : "denied",
+        ad_storage: prefs.marketing ? "granted" : "denied",
+        ad_user_data: prefs.marketing ? "granted" : "denied",
+        ad_personalization: prefs.marketing ? "granted" : "denied",
+      });
+
+      if (prefs.analytics && s.ga4_measurement_id && !w.__ylbGaLoaded) {
+        w.__ylbGaLoaded = true;
+        const sc = document.createElement("script");
+        sc.async = true;
+        sc.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(s.ga4_measurement_id)}`;
+        document.head.appendChild(sc);
+        w.gtag?.("js", new Date());
+        w.gtag?.("config", s.ga4_measurement_id);
+      }
+
+      if ((prefs.analytics || prefs.marketing) && s.gtm_container_id && !w.__ylbGtmLoaded) {
+        w.__ylbGtmLoaded = true;
+        w.dataLayer = w.dataLayer || [];
+        w.dataLayer.push({ "gtm.start": Date.now(), event: "gtm.js" });
+        const sc = document.createElement("script");
+        sc.async = true;
+        sc.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(s.gtm_container_id)}`;
+        document.head.appendChild(sc);
+      }
+
+      if (prefs.marketing && s.facebook_pixel_id && !w.__ylbPixelLoaded) {
+        w.__ylbPixelLoaded = true;
+        const inline = document.createElement("script");
+        inline.textContent = `!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init',${JSON.stringify(s.facebook_pixel_id)});fbq('track','PageView');`;
+        document.head.appendChild(inline);
+      }
+    };
+
+    loadApproved(readCookiePrefs());
+    const onChange = (ev: Event) => {
+      loadApproved((ev as CustomEvent<CookiePrefs>).detail ?? readCookiePrefs());
+    };
+    window.addEventListener(COOKIE_CONSENT_EVENT, onChange);
+    return () => window.removeEventListener(COOKIE_CONSENT_EVENT, onChange);
+  }, [s]);
+
+  return null;
+}
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
@@ -229,18 +284,22 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const isAdminRoute = pathname.startsWith("/admin-portal");
   return (
     <QueryClientProvider client={queryClient}>
-      <div className="flex min-h-dvh flex-col">
-        <Header />
+      <ConsentGatedTrackers />
+      <div className="flex min-h-dvh flex-col bg-background text-foreground">
+        {!isAdminRoute && <Header />}
         <main id="main" className="min-w-0 flex-1"><Outlet /></main>
-        <Footer />
+        {!isAdminRoute && <Footer />}
       </div>
-      <MiniCart />
-      <FloatingWidgets />
-      <BackToTop />
-      <CookieConsent />
+      {!isAdminRoute && <MiniCart />}
+      {!isAdminRoute && <FloatingWidgets />}
+      {!isAdminRoute && <BackToTop />}
+      {!isAdminRoute && <CookieConsent />}
       <Toaster />
+      <div id="live-announcer" aria-live="polite" aria-atomic="true" className="sr-only" />
     </QueryClientProvider>
   );
 }

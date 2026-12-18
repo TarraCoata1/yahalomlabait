@@ -1,15 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Cookie, SlidersHorizontal, X } from "lucide-react";
-import {
-  COOKIE_CONSENT_EVENT,
-  readCookiePrefs,
-  writeCookiePrefs,
-} from "@/lib/consent";
+import { readCookiePrefs, writeCookiePrefs } from "@/lib/consent";
 
 /**
- * Cookie consent banner — Accept all / Reject non-essential / Customize.
- * Essential cookies are always on (session, cart, security).
+ * Symmetric Cookie Consent banner (Israeli Privacy Amendment 13 + Consent Mode v2 Basic).
+ * Accept and Reject buttons intentionally share equal visual weight and prominence.
  */
 export function CookieConsent() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -46,7 +42,6 @@ export function CookieConsent() {
     setCustomize(false);
   };
 
-  // The admin panel is a private tool with its own modals — no consent banner there.
   if (!open || pathname.startsWith("/admin-portal")) return null;
 
   return (
@@ -57,59 +52,59 @@ export function CookieConsent() {
       dir="rtl"
       className="fixed inset-x-0 bottom-0 z-[70] p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:p-4"
     >
-      <div className="visible-scrollbar mx-auto max-h-[calc(100dvh-1.5rem-env(safe-area-inset-bottom))] max-w-4xl overflow-y-auto rounded-2xl glass-strong border border-border/60 p-4 shadow-2xl sm:p-5">
+      <div className="mx-auto max-w-4xl border border-hairline bg-gallery-elevated p-4 shadow-2xl sm:p-5">
         <div className="flex min-w-0 items-start gap-3">
-          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-rose-gold/15 text-rose-gold">
-            <Cookie className="h-5 w-5" aria-hidden />
+          <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center border border-hairline text-bronze">
+            <Cookie className="h-4 w-4" aria-hidden="true" />
           </span>
           <div className="min-w-0 flex-1">
-            <h2 id="cookie-consent-title" className="font-serif text-lg">
-              אנחנו משתמשים בעוגיות
+            <h2 id="cookie-consent-title" className="font-display text-lg font-medium text-foreground">
+              העדפות פרטיות ועוגיות
             </h2>
-            <p className="mt-1 text-sm text-muted-foreground">
-              עוגיות חיוניות נדרשות לתפקוד האתר (עגלה, התחברות ואבטחה). עוגיות אנליטיקה ושיווק
-              נטענות רק בהסכמתכם. פרטים מלאים ב
-              <Link to="/cookies" className="text-rose-gold hover:underline"> מדיניות העוגיות</Link>{" "}
+            <p className="mt-1 text-xs leading-relaxed text-ink-secondary sm:text-sm">
+              עוגיות חיוניות נדרשות לתפקוד העגלה והאבטחה. כלי אנליטיקה ושיווק נטענים אך ורק בהסכמתכם המפורשת. פרטים ב
+              <Link to="/cookies" className="text-bronze underline underline-offset-4">מדיניות העוגיות</Link>{" "}
               וב
-              <Link to="/privacy" className="text-rose-gold hover:underline">מדיניות הפרטיות</Link>.
+              <Link to="/privacy" className="text-bronze underline underline-offset-4">מדיניות הפרטיות</Link>.
             </p>
 
             {customize && (
               <div className="mt-4 space-y-2">
                 <ToggleRow
                   title="עוגיות חיוניות"
-                  desc="נדרשות לתפעול האתר — לא ניתן לכבות."
+                  desc="נדרשות לתפעול האתר — פעילות תמיד."
                   checked
                   disabled
                   onChange={() => {}}
                 />
                 <ToggleRow
                   title="אנליטיקה ומדידה"
-                  desc="עוזרות לנו להבין כיצד משתמשים באתר ולשפר אותו."
+                  desc="עוזרות לנו לשפר את חוויית הגלריה (GA4 / GTM)."
                   checked={analytics}
                   onChange={setAnalytics}
                 />
                 <ToggleRow
                   title="שיווק ורימרקטינג"
-                  desc="התאמת פרסום ומודעות ברשתות החברתיות."
+                  desc="התאמת מודעות ומדידת המרות."
                   checked={marketing}
                   onChange={setMarketing}
                 />
               </div>
             )}
 
+            {/* Symmetric Accept / Reject visual weight per Amendment 13 */}
             <div className="mt-4 flex flex-wrap gap-2">
               <button
                 type="button"
                 onClick={() => decide({ analytics: true, marketing: true })}
-                className="rounded-full btn-rose px-5 py-2.5 text-sm font-semibold hover:btn-rose-hover"
+                className="min-h-10 border border-obsidian bg-obsidian px-5 text-sm font-medium text-gallery-canvas transition-colors hover:bg-bronze hover:border-bronze dark:border-bronze dark:bg-bronze dark:text-obsidian"
               >
                 אישור הכל
               </button>
               <button
                 type="button"
                 onClick={() => decide({ analytics: false, marketing: false })}
-                className="rounded-full border border-border px-5 py-2.5 text-sm hover:bg-secondary"
+                className="min-h-10 border border-obsidian bg-obsidian px-5 text-sm font-medium text-gallery-canvas transition-colors hover:bg-bronze hover:border-bronze dark:border-bronze dark:bg-bronze dark:text-obsidian"
               >
                 דחיית לא־חיוניות
               </button>
@@ -117,17 +112,18 @@ export function CookieConsent() {
                 <button
                   type="button"
                   onClick={() => decide({ analytics, marketing })}
-                  className="rounded-full border border-rose-gold/60 px-5 py-2.5 text-sm text-rose-gold hover:bg-rose-gold/10"
+                  className="min-h-10 border border-hairline px-5 text-sm font-medium text-foreground transition-colors hover:border-bronze"
                 >
-                  שמירת ההעדפות שלי
+                  שמירת בחירה
                 </button>
               ) : (
                 <button
                   type="button"
                   onClick={() => setCustomize(true)}
-                  className="flex items-center gap-1.5 rounded-full border border-border px-5 py-2.5 text-sm hover:bg-secondary"
+                  className="inline-flex min-h-10 items-center gap-1.5 border border-hairline px-5 text-sm text-foreground transition-colors hover:border-bronze"
                 >
-                  <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden /> התאמה אישית
+                  <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                  התאמה אישית
                 </button>
               )}
             </div>
@@ -136,9 +132,9 @@ export function CookieConsent() {
             type="button"
             onClick={() => decide({ analytics: false, marketing: false })}
             aria-label="סגירה ודחיית עוגיות לא־חיוניות"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-full hover:bg-secondary"
+            className="grid h-9 w-9 shrink-0 place-items-center text-muted-foreground hover:text-foreground"
           >
-            <X className="h-4 w-4" aria-hidden />
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -149,26 +145,29 @@ export function CookieConsent() {
 function ToggleRow({
   title, desc, checked, disabled, onChange,
 }: {
-  title: string; desc: string; checked: boolean; disabled?: boolean; onChange: (v: boolean) => void;
+  title: string;
+  desc: string;
+  checked: boolean;
+  disabled?: boolean;
+  onChange: (v: boolean) => void;
 }) {
   return (
-    <label className={`flex items-start gap-3 rounded-xl border border-border/60 p-3 ${disabled ? "opacity-70" : "cursor-pointer hover:border-rose-gold/50"}`}>
+    <label className={`flex items-start gap-3 border border-hairline p-3 ${disabled ? "opacity-75" : "cursor-pointer hover:border-bronze"}`}>
       <input
         type="checkbox"
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
-        className="mt-0.5 h-4 w-4 accent-rose-gold"
+        className="mt-0.5 h-4 w-4 accent-bronze"
       />
       <span>
-        <span className="block text-sm font-medium">{title}</span>
+        <span className="block text-sm font-medium text-foreground">{title}</span>
         <span className="block text-xs text-muted-foreground">{desc}</span>
       </span>
     </label>
   );
 }
 
-/** Footer/anywhere trigger to reopen the cookie preferences. */
 export function openCookieSettings() {
   window.dispatchEvent(new Event("ylb:open-cookie-settings"));
 }

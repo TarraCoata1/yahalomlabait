@@ -1,9 +1,11 @@
-// Site-wide SEO constants and JSON-LD helpers.
-export const SITE_URL = "https://www.yahalom-la-bait.com";
-export const SITE_NAME = "יהלום לבית";
-export const SITE_NAME_EN = "יהלום לבית";
+import { BRAND_INFO } from "@/data/pricing";
 
-export const canonical = (path: string) => `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+export const SITE_URL = BRAND_INFO.siteUrl;
+export const SITE_NAME = BRAND_INFO.name;
+export const SITE_NAME_EN = BRAND_INFO.nameEn;
+
+export const canonical = (path: string) =>
+  `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 
 export const localizedMeta = (opts: {
   title: string;
@@ -34,7 +36,10 @@ export const localizedMeta = (opts: {
   return base;
 };
 
-export const canonicalLink = (path: string) => [{ rel: "canonical", href: canonical(path) }];
+export const canonicalLink = (path: string) => [
+  { rel: "canonical", href: canonical(path) },
+  { rel: "alternate", hrefLang: "he-IL", href: canonical(path) },
+];
 
 export const jsonLd = (data: unknown) => ({
   type: "application/ld+json" as const,
@@ -61,22 +66,25 @@ export const organizationSchema = jsonLd({
   alternateName: SITE_NAME_EN,
   url: SITE_URL,
   description:
-    "יהלום לבית — מותג פרימיום ישראלי לתמונות זכוכית ואמנות קיר יוקרתית לבית, בעיצוב אישי והדפסה דיגיטלית ברמת גלריה.",
-  telephone: "+972-53-320-6500",
-  email: "moshemalkaa@gmail.com",
-  priceRange: "₪₪₪",
+    "יהלום לבית — גלריית בוטיק ישראלית לאמנות קיר על זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסת UV ישירה במודיעין.",
+  telephone: BRAND_INFO.phoneE164,
+  email: BRAND_INFO.email,
+  priceRange: "₪₪",
   address: {
     "@type": "PostalAddress",
-    addressLocality: "מודיעין",
-    addressCountry: "IL",
+    addressLocality: BRAND_INFO.city,
+    addressCountry: BRAND_INFO.countryCode,
   },
   areaServed: { "@type": "Country", name: "Israel" },
-  openingHoursSpecification: [{
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
-    opens: "10:00",
-    closes: "18:00",
-  }],
+  sameAs: Object.values(BRAND_INFO.socials),
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+      opens: "10:00",
+      closes: "18:00",
+    },
+  ],
 });
 
 export const websiteSchema = jsonLd({
@@ -88,7 +96,7 @@ export const websiteSchema = jsonLd({
   inLanguage: "he-IL",
   potentialAction: {
     "@type": "SearchAction",
-    target: `${SITE_URL}/shop?cat={search_term_string}`,
+    target: `${SITE_URL}/shop?q={search_term_string}`,
     "query-input": "required name=search_term_string",
   },
 });

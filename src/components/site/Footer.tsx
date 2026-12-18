@@ -1,7 +1,8 @@
 import { Link } from "@tanstack/react-router";
 import { openCookieSettings } from "@/components/site/CookieConsent";
-import { Instagram, Facebook, Mail, Phone, MapPin } from "lucide-react";
+import { Instagram, Facebook, Mail, Phone, MapPin, MessageCircle } from "lucide-react";
 import logo from "@/assets/logo.png.asset.json";
+import { BRAND_INFO } from "@/data/pricing";
 
 function TikTokIcon({ className }: { className?: string }) {
   return (
@@ -13,68 +14,101 @@ function TikTokIcon({ className }: { className?: string }) {
 
 export function Footer() {
   return (
-    <footer data-site-footer className="mt-12 border-t border-border/50 bg-card/40 md:mt-20">
+    <footer data-site-footer className="mt-16 border-t border-hairline bg-gallery-surface/70 md:mt-24">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 md:grid-cols-5 md:px-8">
         <div className="space-y-3 md:col-span-2">
-          <img src={logo.url} alt="לוגו יהלום לבית" width={56} height={56} className="rounded-full ring-1 ring-rose-gold/40" />
-          <div className="font-serif text-xl text-gradient-rose">יהלום לבית</div>
-          <p className="text-sm text-muted-foreground max-w-sm">
-            מותג פרימיום ישראלי לתמונות לבית ואמנות זכוכית יוקרתית בעיצוב אישי. הדפסה דיגיטלית ברמת גלריה — מודיעין, ישראל.
+          <div className="flex items-center gap-3">
+            <img src={logo.url} alt="לוגו יהלום לבית" width={48} height={48} className="h-12 w-12 rounded-full border border-hairline" />
+            <div className="font-display text-2xl font-medium text-foreground">{BRAND_INFO.name}</div>
+          </div>
+          <p className="max-w-sm text-sm leading-relaxed text-ink-secondary">
+            גלריית בוטיק ישראלית לאמנות קיר על זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסת UV ישירה — מודיעין, ישראל.
           </p>
-          <ul className="space-y-1.5 pt-2 text-sm text-muted-foreground">
-            <li className="flex items-center gap-2"><Phone className="h-3.5 w-3.5 text-rose-gold" /><a href="tel:0533206500" className="hover:text-primary link-underline">053-320-6500</a></li>
-            <li className="flex items-center gap-2"><Mail className="h-3.5 w-3.5 text-rose-gold" /><a href="mailto:moshemalkaa@gmail.com" className="hover:text-primary link-underline">moshemalkaa@gmail.com</a></li>
-            <li className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5 text-rose-gold" /><span>מודיעין, ישראל</span></li>
+          <ul className="space-y-1.5 pt-2 text-sm text-ink-secondary">
+            <li className="flex items-center gap-2">
+              <Phone className="h-4 w-4 text-bronze" aria-hidden="true" />
+              <a href={`tel:${BRAND_INFO.phoneE164}`} className="link-underline tabular-nums-bidi hover:text-foreground">
+                <bdi>{BRAND_INFO.phoneDisplay}</bdi>
+              </a>
+            </li>
+            <li className="flex items-center gap-2">
+              <Mail className="h-4 w-4 text-bronze" aria-hidden="true" />
+              <a href={`mailto:${BRAND_INFO.email}`} className="link-underline hover:text-foreground">
+                <bdi>{BRAND_INFO.email}</bdi>
+              </a>
+            </li>
+            <li className="flex items-center gap-2">
+              <MessageCircle className="h-4 w-4 text-bronze" aria-hidden="true" />
+              <a href={BRAND_INFO.whatsappUrl} target="_blank" rel="noopener noreferrer" className="link-underline hover:text-foreground">
+                ייעוץ בוואטסאפ
+              </a>
+            </li>
+            <li className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-bronze" aria-hidden="true" />
+              <span>{BRAND_INFO.address}</span>
+            </li>
           </ul>
           <div className="flex gap-2 pt-2">
             {[
-              { i: Instagram, href: "https://www.instagram.com/yahalomlabait", label: "אינסטגרם" },
-              { i: Facebook, href: "https://www.facebook.com/share/18re8TBvB9/?mibextid=wwXIfr", label: "פייסבוק" },
-              { i: TikTokIcon, href: "https://www.tiktok.com/@yahalom_la_bait?_r=1&_t=ZS-97yzFuVFgB8", label: "טיקטוק" },
+              { i: Instagram, href: BRAND_INFO.socials.instagram, label: "יהלום לבית באינסטגרם" },
+              { i: Facebook, href: BRAND_INFO.socials.facebook, label: "יהלום לבית בפייסבוק" },
+              { i: TikTokIcon, href: BRAND_INFO.socials.tiktok, label: "יהלום לבית בטיקטוק" },
             ].map((s) => (
-              <a key={s.label} href={s.href} target="_blank" rel="noopener noreferrer" aria-label={s.label}
-                className="grid h-10 w-10 place-items-center rounded-full glass border border-border/60 text-rose-gold transition hover:scale-105 hover:border-rose-gold hover:bg-rose-gold/10">
-                <s.i className="h-4 w-4" />
+              <a
+                key={s.label}
+                href={s.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={s.label}
+                className="grid h-10 w-10 place-items-center rounded-full border border-hairline text-foreground transition-colors hover:border-bronze hover:text-bronze"
+              >
+                <s.i className="h-4 w-4" aria-hidden="true" />
               </a>
             ))}
           </div>
         </div>
 
         <div>
-          <h4 className="mb-3 font-serif text-lg">קולקציות</h4>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/shop" className="hover:text-primary link-underline">כל התמונות לבית</Link></li>
-            <li><Link to="/shop" search={{ cat: "modern" }} className="hover:text-primary link-underline">אמנות מודרנית</Link></li>
-            <li><Link to="/shop" search={{ cat: "kodesh" }} className="hover:text-primary link-underline">אמנות יהודית</Link></li>
-            <li><Link to="/custom" className="hover:text-primary link-underline">עיצוב אישי</Link></li>
+          <h3 className="mb-3 font-sans text-xs font-semibold tracking-wider text-foreground">קולקציות</h3>
+          <ul className="space-y-2 text-sm text-ink-secondary">
+            <li><Link to="/shop" className="link-underline hover:text-foreground">כל היצירות</Link></li>
+            <li><Link to="/shop/square" className="link-underline hover:text-foreground">יצירות מרובעות</Link></li>
+            <li><Link to="/shop/rectangle" className="link-underline hover:text-foreground">יצירות מלבניות</Link></li>
+            <li><Link to="/custom" className="link-underline hover:text-foreground">הקשבה לחלל / עיצוב אישי</Link></li>
           </ul>
         </div>
 
         <div>
-          <h4 className="mb-3 font-serif text-lg">שירות לקוחות</h4>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/shipping" className="hover:text-primary link-underline">משלוחים</Link></li>
-            <li><Link to="/returns" className="hover:text-primary link-underline">החזרות</Link></li>
-            <li><Link to="/faq" className="hover:text-primary link-underline">שאלות נפוצות</Link></li>
-            <li><Link to="/contact" className="hover:text-primary link-underline">צור קשר</Link></li>
+          <h3 className="mb-3 font-sans text-xs font-semibold tracking-wider text-foreground">מדריכים ושירות</h3>
+          <ul className="space-y-2 text-sm text-ink-secondary">
+            <li><Link to="/guides/glass-art-size-guide" className="link-underline hover:text-foreground">מדריך בחירת מידה</Link></li>
+            <li><Link to="/guides/extra-clear-glass-vs-canvas" className="link-underline hover:text-foreground">זכוכית מול קנבס</Link></li>
+            <li><Link to="/hanging-guide" className="link-underline hover:text-foreground">מדריך תלייה</Link></li>
+            <li><Link to="/shipping" className="link-underline hover:text-foreground">משלוחים והתקנה</Link></li>
+            <li><Link to="/faq" className="link-underline hover:text-foreground">שאלות נפוצות</Link></li>
+            <li><Link to="/contact" className="link-underline hover:text-foreground">צור קשר</Link></li>
           </ul>
         </div>
 
         <div>
-          <h4 className="mb-3 font-serif text-lg">אודות ומידע</h4>
-          <ul className="space-y-2 text-sm text-muted-foreground">
-            <li><Link to="/about" className="hover:text-primary link-underline">אודות</Link></li>
-            <li><Link to="/terms" className="hover:text-primary link-underline">תקנון ותנאי שימוש</Link></li>
-            <li><Link to="/privacy" className="hover:text-primary link-underline">מדיניות פרטיות</Link></li>
-            <li><Link to="/cookies" className="hover:text-primary link-underline">מדיניות עוגיות</Link></li>
-            <li><Link to="/contact" className="hover:text-primary link-underline">שיתופי פעולה</Link></li>
-            <li><button type="button" onClick={openCookieSettings} className="hover:text-primary link-underline">הגדרות עוגיות</button></li>
-
+          <h3 className="mb-3 font-sans text-xs font-semibold tracking-wider text-foreground">מידע ומשפטי</h3>
+          <ul className="space-y-2 text-sm text-ink-secondary">
+            <li><Link to="/cancel-order" className="link-underline font-medium text-foreground hover:text-bronze">ביטול עסקה</Link></li>
+            <li><Link to="/accessibility" className="link-underline font-medium text-foreground hover:text-bronze">הצהרת נגישות</Link></li>
+            <li><Link to="/returns" className="link-underline hover:text-foreground">החזרות וביטולים</Link></li>
+            <li><Link to="/terms" className="link-underline hover:text-foreground">תקנון ותנאי שימוש</Link></li>
+            <li><Link to="/privacy" className="link-underline hover:text-foreground">מדיניות פרטיות</Link></li>
+            <li><Link to="/cookies" className="link-underline hover:text-foreground">מדיניות עוגיות</Link></li>
+            <li>
+              <button type="button" onClick={openCookieSettings} className="link-underline hover:text-foreground">
+                הגדרות עוגיות
+              </button>
+            </li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-border/40 px-4 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} יהלום לבית · כל הזכויות שמורות
+      <div className="border-t border-hairline px-4 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center text-xs text-muted-foreground">
+        © {new Date().getFullYear()} {BRAND_INFO.name} · כל הזכויות שמורות · המחירים באתר כוללים מע״מ (18%)
       </div>
     </footer>
   );

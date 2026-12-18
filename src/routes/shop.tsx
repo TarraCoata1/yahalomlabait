@@ -1,18 +1,32 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { zodValidator, fallback } from "@tanstack/zod-adapter";
 import { z } from "zod";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { FROM_PRICE } from "@/lib/products";
-import { categoriesQuery, productsQuery, ORIENTATIONS, orientationPath, type Orientation } from "@/lib/catalog";
+import { Search, X } from "lucide-react";
+import { FROM_PRICE, fromPriceFor } from "@/data/pricing";
+import {
+  categoriesQuery,
+  isPublicCategory,
+  productsQuery,
+  ORIENTATIONS,
+  orientationPath,
+  type Orientation,
+} from "@/lib/catalog";
 import { ProductCard } from "@/components/site/ProductCard";
 import { breadcrumbSchema } from "@/lib/seo";
 import { pageSeoQuery, buildSeoHead } from "@/lib/page-seo";
 
+const PAGE_SIZE = 24;
+
 const schema = z.object({
-  cat: fallback(z.string(), "").default(""),
-  orient: fallback(z.enum(["all", "square", "rectangle"]), "all").default("all"),
-  sort: fallback(z.enum(["featured", "low", "high"]), "featured").default("featured"),
+  cat: fallback(z.string(), "").optional(),
+  orient: fallback(z.enum(["all", "square", "rectangle"]), "all").optional(),
+  sort: fallback(
+    z.enum(["featured", "price-asc", "price-desc", "newest", "title-asc"]),
+    "featured",
+  ).optional(),
+  q: fallback(z.string(), "").optional(),
 });
 
 export const Route = createFileRoute("/shop")({
@@ -20,7 +34,12 @@ export const Route = createFileRoute("/shop")({
     buildSeoHead({
       routePath: "/shop",
       seo: loaderData?.[0] ?? null,
-      extraScripts: [breadcrumbSchema([{ name: "בית", path: "/" }, { name: "חנות", path: "/shop" }])],
+      extraScripts: [
+        breadcrumbSchema([
+          { name: "בית", path: "/" },
+          { name: "קטלוג", path: "/shop" },
+        ]),
+      ],
     }),
   validateSearch: zodValidator(schema),
   loader: ({ context }) =>
@@ -29,133 +48,381 @@ export const Route = createFileRoute("/shop")({
       context.queryClient.ensureQueryData(categoriesQuery),
       context.queryClient.ensureQueryData(productsQuery),
     ]),
-  component: Shop,
+  component: ShopPage,
 });
 
-function Shop() {
-  const { cat, sort, orient } = Route.useSearch();
+function ShopPage() {
+  const { cat, sort, orient, q } = Route.useSearch();
   const navigate = Route.useNavigate();
   const { data: categories } = useSuspenseQuery(categoriesQuery);
   const { data: products } = useSuspenseQuery(productsQuery);
+  return (
+    <ShopCatalogView
+      categories={categories}
+      products={products}
+      cat={cat ?? ""}
+      orient={orient ?? "all"}
+      sort={sort ?? "featured"}
+      initialQuery={q ?? ""}
+      onSearchChange={(patch) =>
+        navigate({ to: ".", search: (p: z.infer<typeof schema>) => ({ ...p, ...patch }) })
+      }
+    />
+  );
+}
+
+export function ShopCatalogView({
+  categories,
+  products,
+  cat,
+  orient,
+  sort,
+  initialQuery = "",
+  onSearchChange,
+}: {
+  categories: import("@/lib/catalog").Category[];
+  products: import("@/lib/catalog").Product[];
+  cat: string;
+  orient: "all" | Orientation;
+  sort: "featured" | "price-asc" | "price-desc" | "newest" | "title-asc";
+  initialQuery?: string;
+  onSearchChange: (patch: Partial<z.infer<typeof schema>>) => void;
+}) {
+  const [query, setQuery] = useState(initialQuery);
   const [styles, setStyles] = useState<string[]>([]);
   const [colors, setColors] = useState<string[]>([]);
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-  const allStyles = useMemo(() => Array.from(new Set(products.map((p) => p.style).filter(Boolean))), [products]);
-  const allColors = useMemo(() => Array.from(new Set(products.flatMap((p) => p.colors))), [products]);
+  useEffect(() => {
+    setQuery(initialQuery);
+  }, [initialQuery]);
+
+  // Reset pagination whenever filters change.
+  useEffect(() => {
+    setVisibleCount(PAGE_SIZE);
+  }, [cat, orient, sort, query, styles, colors]);
+
+  const publicCategories = useMemo(() => categories.filter(isPublicCategory), [categories]);
+  const publicCategorySlugs = useMemo(
+    () => new Set(publicCategories.map((c) => c.slug)),
+    [publicCategories],
+  );
+
+  const publicProducts = useMemo(
+    () =>
+      products.filter((p) => {
+        if (p.isHidden) return false;
+        if (p.categorySlug && !publicCategorySlugs.has(p.categorySlug)) return false;
+        return true;
+      }),
+    [products, publicCategorySlugs],
+  );
+
+  const allStyles = useMemo(
+    () => Array.from(new Set(publicProducts.map((p) => p.style).filter(Boolean))).sort((a, b) => a.localeCompare(b, "he")),
+    [publicProducts],
+  );
+  const allColors = useMemo(
+    () => Array.from(new Set(publicProducts.flatMap((p) => p.colors).filter(Boolean))).sort((a, b) => a.localeCompare(b, "he")),
+    [publicProducts],
+  );
 
   const filtered = useMemo(() => {
-    let list = products.filter((p) => !p.isHidden);
+    let list = [...publicProducts];
+    const term = query.trim().toLowerCase();
+    if (term) {
+      list = list.filter(
+        (p) =>
+          p.name.toLowerCase().includes(term) ||
+          p.style.toLowerCase().includes(term) ||
+          p.description.toLowerCase().includes(term) ||
+          p.colors.some((c) => c.toLowerCase().includes(term)),
+      );
+    }
     if (orient !== "all") list = list.filter((p) => p.orientation === orient);
     if (cat) list = list.filter((p) => p.categorySlug === cat);
     if (styles.length) list = list.filter((p) => styles.includes(p.style));
     if (colors.length) list = list.filter((p) => p.colors.some((c) => colors.includes(c)));
-    if (sort === "low") list.sort((a, b) => a.name.localeCompare(b.name));
-    if (sort === "high") list.sort((a, b) => b.name.localeCompare(a.name));
+
+    if (sort === "price-asc") {
+      list.sort((a, b) => fromPriceFor(a.orientation) - fromPriceFor(b.orientation) || a.sort_order - b.sort_order);
+    } else if (sort === "price-desc") {
+      list.sort((a, b) => fromPriceFor(b.orientation) - fromPriceFor(a.orientation) || a.sort_order - b.sort_order);
+    } else if (sort === "newest") {
+      list.sort((a, b) => {
+        const ta = a.createdAt ? Date.parse(a.createdAt) : 0;
+        const tb = b.createdAt ? Date.parse(b.createdAt) : 0;
+        return tb - ta || b.sort_order - a.sort_order;
+      });
+    } else if (sort === "title-asc") {
+      list.sort((a, b) => a.name.localeCompare(b.name, "he"));
+    }
     return list;
-  }, [cat, orient, sort, styles, colors, products]);
+  }, [publicProducts, query, orient, cat, styles, colors, sort]);
 
   const toggle = (arr: string[], v: string, set: (a: string[]) => void) =>
     set(arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
 
-  const setOrient = (o: "all" | Orientation) =>
-    navigate({ to: ".", search: (p: z.infer<typeof schema>) => ({ ...p, orient: o }) });
-  const setCat = (c?: string) => navigate({ search: (p: z.infer<typeof schema>) => ({ ...p, cat: c ?? "" }) });
-  const activeCat = categories.find((c) => c.slug === cat);
+  const hasFilters = Boolean(query.trim() || cat || orient !== "all" || styles.length || colors.length);
+  const resetAll = () => {
+    setQuery("");
+    setStyles([]);
+    setColors([]);
+    onSearchChange({ cat: "", orient: "all", sort: "featured", q: "" });
+  };
+
+  const activeCat = publicCategories.find((c) => c.slug === cat);
+  const visibleSlice = filtered.slice(0, visibleCount);
+  const remaining = Math.max(0, filtered.length - visibleSlice.length);
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-12 md:px-8 md:py-16">
-      <header className="mb-10">
-        <nav className="text-xs text-muted-foreground">
-          <Link to="/" className="hover:text-primary">בית</Link> / <span className="text-foreground">חנות</span>
+      <header className="mb-10 border-b border-hairline pb-8">
+        <nav aria-label="פירורי לחם" className="text-xs text-muted-foreground">
+          <Link to="/" className="hover:text-foreground">בית</Link> /{" "}
+          <Link to="/shop" className="hover:text-foreground">קטלוג</Link>
           {activeCat && <> / <span className="text-foreground">{activeCat.name}</span></>}
         </nav>
-        <h1 className="mt-3 font-serif text-4xl md:text-5xl">{activeCat?.name ?? "כל היצירות"}</h1>
-        <p className="mt-2 text-muted-foreground">{activeCat?.tagline ?? "קולקציית תמונות זכוכית פרימיום בהדפסה דיגיטלית מתקדמת"}</p>
+        <h1 className="text-display-section mt-3 text-foreground">{activeCat?.name ?? "קטלוג היצירות"}</h1>
+        <p className="mt-2 max-w-2xl text-sm text-ink-secondary md:text-base">
+          {activeCat?.tagline || "קולקציית תמונות זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסה דיגיטלית UV ישירה."}
+        </p>
       </header>
 
-      {/* category pills */}
-      <div className="mb-8 flex flex-wrap gap-2">
-        <Link to="/shop/square" className="rounded-full glass px-4 py-2 text-sm transition hover:border-rose-gold/40">מרובעות</Link>
-        <Link to="/shop/rectangle" className="rounded-full glass px-4 py-2 text-sm transition hover:border-rose-gold/40">מלבניות</Link>
-        <button onClick={() => setCat(undefined)} className={`rounded-full px-4 py-2 text-sm transition ${!cat ? "btn-rose" : "glass hover:border-rose-gold/40"}`}>הכל</button>
-        {categories.filter((c) => c.is_active).map((c) => (
-          <button key={c.id} onClick={() => setCat(c.slug)} className={`rounded-full px-4 py-2 text-sm transition ${cat === c.slug ? "btn-rose" : "glass hover:border-rose-gold/40"}`}>{c.name}</button>
+      {/* Clean category navigation links (SEO-friendly routes) */}
+      <nav aria-label="קולקציות" className="mb-8 flex flex-wrap gap-2">
+        <Link
+          to="/shop"
+          className={`min-h-10 inline-flex items-center border px-4 text-sm transition-colors ${
+            !cat ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian" : "border-hairline text-foreground hover:border-bronze"
+          }`}
+        >
+          הכל
+        </Link>
+        <Link
+          to="/shop/square"
+          className="min-h-10 inline-flex items-center border border-hairline px-4 text-sm text-foreground transition-colors hover:border-bronze"
+        >
+          מרובעות
+        </Link>
+        <Link
+          to="/shop/rectangle"
+          className="min-h-10 inline-flex items-center border border-hairline px-4 text-sm text-foreground transition-colors hover:border-bronze"
+        >
+          מלבניות
+        </Link>
+        {publicCategories.map((c) => (
+          <Link
+            key={c.id}
+            to="/shop/$category"
+            params={{ category: c.slug }}
+            className={`min-h-10 inline-flex items-center border px-4 text-sm transition-colors ${
+              cat === c.slug
+                ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian"
+                : "border-hairline text-foreground hover:border-bronze"
+            }`}
+          >
+            {c.name}
+          </Link>
         ))}
-      </div>
+      </nav>
 
-      <div className="grid gap-10 lg:grid-cols-[260px_minmax(0,1fr)]">
-        {/* Filters */}
+      <div className="grid gap-10 lg:grid-cols-[248px_minmax(0,1fr)]">
+        {/* Sidebar Filters */}
         <aside className="space-y-6">
-          <div className="rounded-2xl glass p-5">
-            <h3 className="mb-3 font-serif text-lg">פורמט היצירה</h3>
+          <div className="border-t border-hairline pt-5">
+            <h2 className="mb-3 font-sans text-xs font-semibold tracking-wider text-foreground">פורמט היצירה</h2>
             <div className="flex flex-wrap gap-2">
-              <button onClick={() => setOrient("all")} aria-pressed={orient === "all"}
-                className={`rounded-full px-3 py-1.5 text-xs transition ${orient === "all" ? "btn-rose" : "border border-border hover:border-rose-gold"}`}>הכל</button>
+              <button
+                type="button"
+                onClick={() => onSearchChange({ orient: "all" })}
+                aria-pressed={orient === "all"}
+                className={`min-h-9 border px-3 text-xs transition-colors ${
+                  orient === "all"
+                    ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian"
+                    : "border-hairline hover:border-bronze"
+                }`}
+              >
+                הכל
+              </button>
               {ORIENTATIONS.map((o) => (
-                <button key={o.id} onClick={() => setOrient(o.id)} aria-pressed={orient === o.id}
-                  className={`flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs transition ${orient === o.id ? "btn-rose" : "border border-border hover:border-rose-gold"}`}>
-                  <span aria-hidden className="block w-3 rounded border border-current opacity-70" style={{ aspectRatio: o.ratio }} />
+                <button
+                  key={o.id}
+                  type="button"
+                  onClick={() => onSearchChange({ orient: o.id })}
+                  aria-pressed={orient === o.id}
+                  className={`inline-flex min-h-9 items-center gap-1.5 border px-3 text-xs transition-colors ${
+                    orient === o.id
+                      ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian"
+                      : "border-hairline hover:border-bronze"
+                  }`}
+                >
+                  <span aria-hidden="true" className="block w-3 border border-current opacity-70" style={{ aspectRatio: o.ratio }} />
                   {o.label}
                 </button>
               ))}
             </div>
             {orient !== "all" && (
-              <Link to={orientationPath(orient)} className="mt-3 inline-block text-xs text-rose-gold hover:underline">
+              <Link to={orientationPath(orient)} className="mt-3 inline-block text-xs text-bronze underline underline-offset-4">
                 לעמוד הקולקציה המלא
               </Link>
             )}
           </div>
 
           {allStyles.length > 0 && (
-            <div className="rounded-2xl glass p-5">
-              <h3 className="mb-3 font-serif text-lg">סגנון</h3>
+            <div className="border-t border-hairline pt-5">
+              <h2 className="mb-3 font-sans text-xs font-semibold tracking-wider text-foreground">סגנון</h2>
               <div className="space-y-2">
                 {allStyles.map((s) => (
-                  <label key={s} className="flex cursor-pointer items-center gap-2 text-sm">
-                    <input type="checkbox" checked={styles.includes(s)} onChange={() => toggle(styles, s, setStyles)}
-                      className="h-4 w-4 accent-rose-gold" />
+                  <label key={s} className="flex min-h-7 cursor-pointer items-center gap-2.5 text-sm text-ink-secondary hover:text-foreground">
+                    <input
+                      type="checkbox"
+                      checked={styles.includes(s)}
+                      onChange={() => toggle(styles, s, setStyles)}
+                      className="h-4 w-4 accent-bronze"
+                    />
                     <span>{s}</span>
                   </label>
                 ))}
               </div>
             </div>
           )}
+
           {allColors.length > 0 && (
-            <div className="rounded-2xl glass p-5">
-              <h3 className="mb-3 font-serif text-lg">צבעים</h3>
-              <div className="flex flex-wrap gap-2">
+            <div className="border-t border-hairline pt-5">
+              <h2 className="mb-3 font-sans text-xs font-semibold tracking-wider text-foreground">צבעים</h2>
+              <div className="flex flex-wrap gap-1.5">
                 {allColors.map((c) => (
-                  <button key={c} onClick={() => toggle(colors, c, setColors)}
-                    className={`rounded-full px-3 py-1 text-xs transition ${colors.includes(c) ? "btn-rose" : "border border-border hover:border-rose-gold"}`}>{c}</button>
+                  <button
+                    key={c}
+                    type="button"
+                    onClick={() => toggle(colors, c, setColors)}
+                    aria-pressed={colors.includes(c)}
+                    className={`min-h-8 border px-2.5 text-xs transition-colors ${
+                      colors.includes(c)
+                        ? "border-bronze bg-bronze-tint text-foreground font-medium"
+                        : "border-hairline text-ink-secondary hover:border-bronze"
+                    }`}
+                  >
+                    {c}
+                  </button>
                 ))}
               </div>
             </div>
           )}
-          <div className="rounded-2xl glass p-5 text-sm text-muted-foreground">
-            <h3 className="mb-2 font-serif text-lg text-foreground">מחיר</h3>
-            <p>המחירים מתחילים מ־₪{FROM_PRICE} ומשתנים לפי המידה שנבחרה. לכל יצירה פורמט קבוע (מרובע או מלבני) עם טבלת המידות המתאימה, וניתן להוסיף התקנה מקצועית בעמוד המוצר.</p>
+
+          <div className="border-t border-hairline pt-5 text-xs leading-relaxed text-muted-foreground">
+            <h2 className="mb-1.5 font-sans text-xs font-semibold tracking-wider text-foreground">מחיר</h2>
+            <p className="tabular-nums-bidi">
+              החל מ־<bdi>₪{FROM_PRICE}</bdi> כולל מע״מ. המידות נקבעות לפי פורמט היצירה (מרובע או מלבני) עם אפשרות להתקנה מקצועית.
+            </p>
           </div>
         </aside>
 
-        {/* Grid */}
+        {/* Main Grid */}
         <section>
-          <div className="mb-6 flex items-center justify-between">
-            <p className="text-sm text-muted-foreground">{filtered.length} יצירות</p>
-            <select value={sort} onChange={(e) => navigate({ search: (p: z.infer<typeof schema>) => ({ ...p, sort: e.target.value as "featured" | "low" | "high" }) })}
-              className="rounded-full bg-card border border-border px-4 py-2 text-sm">
-              <option value="featured">מומלצים</option>
-              <option value="low">א׳-ת׳</option>
-              <option value="high">ת׳-א׳</option>
-            </select>
+          {/* Search + Sort toolbar */}
+          <div className="mb-6 flex flex-col gap-3 border-b border-hairline pb-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="relative flex-1 sm:max-w-sm">
+              <Search className="pointer-events-none absolute top-1/2 start-3 h-4 w-4 -translate-y-1/2 text-muted-foreground" aria-hidden="true" />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="חיפוש לפי שם, סגנון או צבע…"
+                aria-label="חיפוש בקטלוג"
+                className="h-11 w-full border border-hairline bg-gallery-elevated ps-9 pe-9 text-sm outline-none transition-colors focus:border-bronze"
+              />
+              {query && (
+                <button
+                  type="button"
+                  onClick={() => setQuery("")}
+                  aria-label="נקה חיפוש"
+                  className="absolute top-1/2 end-2 grid h-7 w-7 -translate-y-1/2 place-items-center text-muted-foreground hover:text-foreground"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-3 sm:justify-end">
+              <p aria-live="polite" className="tabular-nums-bidi text-xs text-muted-foreground">
+                {filtered.length} יצירות
+              </p>
+              <select
+                value={sort}
+                aria-label="מיון יצירות"
+                onChange={(e) =>
+                  onSearchChange({
+                    sort: e.target.value as "featured" | "price-asc" | "price-desc" | "newest" | "title-asc",
+                  })
+                }
+                className="h-11 border border-hairline bg-gallery-elevated px-3 text-sm outline-none focus:border-bronze"
+              >
+                <option value="featured">מומלצים</option>
+                <option value="price-asc">מחיר: מהנמוך לגבוה</option>
+                <option value="price-desc">מחיר: מהגבוה לנמוך</option>
+                <option value="newest">חדשים בגלריה</option>
+                <option value="title-asc">א׳–ת׳</option>
+              </select>
+            </div>
           </div>
-          {filtered.length === 0 ? (
-            <div className="rounded-2xl glass p-16 text-center text-muted-foreground">לא נמצאו יצירות. נסו לשנות את הסינון.</div>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
-              {filtered.map((p) => <ProductCard key={p.id} product={p} />)}
+
+          {hasFilters && (
+            <div className="mb-6 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={resetAll}
+                className="inline-flex min-h-8 items-center gap-1 border border-hairline px-3 text-xs text-foreground hover:border-bronze"
+              >
+                <X className="h-3 w-3" aria-hidden="true" />
+                אפס את כל הסינונים
+              </button>
             </div>
           )}
-          <p className="mt-8 text-xs text-muted-foreground">* המחירים החל מ־₪{FROM_PRICE} (מידה 15×20). המידות הזמינות נגזרות מפורמט היצירה, והתקנה מקצועית ניתנת להוספה בעמוד המוצר.</p>
+
+          {filtered.length === 0 ? (
+            <div className="border border-hairline bg-gallery-surface px-6 py-16 text-center">
+              <h2 className="font-display text-2xl text-foreground">לא נמצאו יצירות תואמות</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                {query ? `אין תוצאות עבור "${query}".` : "נסו לשנות או לאפס את הסינונים שנבחרו."}
+              </p>
+              <button
+                type="button"
+                onClick={resetAll}
+                className="signature-btn signature-btn-secondary mt-6"
+              >
+                איפוס סינון והצגת כל הקטלוג
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2 xl:grid-cols-3">
+                {visibleSlice.map((p) => (
+                  <ProductCard key={p.id} product={p} />
+                ))}
+              </div>
+
+              {remaining > 0 && (
+                <div className="mt-12 flex flex-col items-center gap-3 border-t border-hairline pt-8">
+                  <p className="tabular-nums-bidi text-xs text-muted-foreground">
+                    מוצגות {visibleSlice.length} מתוך {filtered.length} יצירות
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setVisibleCount((n) => n + PAGE_SIZE)}
+                    className="signature-btn signature-btn-secondary"
+                  >
+                    הצג עוד {Math.min(PAGE_SIZE, remaining)} יצירות
+                  </button>
+                </div>
+              )}
+            </>
+          )}
+
+          <p className="mt-10 border-t border-hairline pt-5 text-xs text-muted-foreground tabular-nums-bidi">
+            * המחירים החל מ־<bdi>₪{FROM_PRICE}</bdi> כולל מע״מ (מידה <bdi>15×20 ס״מ</bdi>). המידות הזמינות נגזרות מפורמט היצירה, והתקנה מקצועית אופציונלית זמינה בעמוד המוצר.
+          </p>
         </section>
       </div>
     </div>

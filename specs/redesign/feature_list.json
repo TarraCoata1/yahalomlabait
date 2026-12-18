@@ -1,0 +1,32 @@
+{
+  "version": "1.2",
+  "project": "yahalomlabait",
+  "executionMode": "sequential",
+  "features": [
+    { "id": "A-01", "track": "A", "title": "Single source of truth pricing module", "gate": "pricing.test.ts matches DB and client constants", "status": "done" },
+    { "id": "A-02", "track": "A", "title": "Quiet Luxury OKLCH @theme tokens & logical CSS", "gate": "No physical layout classes in core shell; .suspension-screen isolated", "status": "done" },
+    { "id": "A-03", "track": "A", "title": "Hebrew fonts & Consent Mode v2 Basic root shell", "gate": "No Playfair/Cormorant Hebrew headings; GA4/GTM/Pixel gated by consent", "status": "done" },
+    { "id": "A-04", "track": "A", "title": "Catalog hygiene & tag normalization", "gate": "Unsorted/inactive categories excluded; tags deduplicated", "status": "done" },
+    { "id": "A-05", "track": "A", "title": "Legacy /product/item-* 301 redirect middleware", "gate": "HTTP 301 returned in src/server.ts for mapped slugs", "status": "done" },
+    { "id": "A-06", "track": "A", "title": "Supabase SQL migrations for pricing & cancellations", "gate": "Migrations align >= 1800, +900 custom surcharge, cancellation_requests RLS", "status": "done" },
+    { "id": "B-01", "track": "B", "title": "SignatureButton tactile component", "gate": "scale(0.97) press, pointer-only magnet, reduced-motion safe", "status": "done" },
+    { "id": "B-02", "track": "B", "title": "Quiet Luxury Header & below-fold USPBar", "gate": "Logical CSS, 44x44px targets, keyboard mobile drawer", "status": "done" },
+    { "id": "B-03", "track": "B", "title": "50ms Gallery Homepage", "gate": "Clean Hero, trust strip below fold, asymmetric collections", "status": "done" },
+    { "id": "B-04", "track": "B", "title": "ProductCard uniform mat & View Transition name", "gate": "No blur letterbox, touch-safe actions, tabular-nums", "status": "done" },
+    { "id": "B-05", "track": "B", "title": "Shop search, real sort, 24-item pagination, /shop/$category", "gate": "price-asc/price-desc/newest/title-asc work; HTTP 200 canonical /shop", "status": "done" },
+    { "id": "B-06", "track": "B", "title": "Dynamic WallScalePreview component", "gate": "Studio sheen + 240cm sofa true cm scaling + 3 wall swatches", "status": "done" },
+    { "id": "B-07", "track": "B", "title": "PDP overhaul with standoff truth & synced JSON-LD", "gate": "No generic hero thumbnail; accurate shippingRate/returnPolicy JSON-LD", "status": "done" },
+    { "id": "C-01", "track": "C", "title": "Meshulam/Grow payment adapter scaffold", "gate": "Clean typed interface alongside Bit & Bank Transfer", "status": "done" },
+    { "id": "C-02", "track": "C", "title": "Validated Guest API routes (upload/checkout/cancel)", "gate": "Zod validation, rate limit, signed URLs; anon stays closed", "status": "done" },
+    { "id": "C-03", "track": "C", "title": "RTL Cart Drawer with Goal-Gradient bar & Undo Toast", "gate": "1800 bar, upfront 59 shipping, 5s undo toast, Esc focus trap", "status": "done" },
+    { "id": "C-04", "track": "C", "title": "/custom Guest Upload & 25% Endowed Space Quiz", "gate": "No forced Google wall, sticky preview, itemized +900 breakdown", "status": "done" },
+    { "id": "C-05", "track": "C", "title": "Guest Checkout (6-8 fields) & Peak-End receipt", "gate": "No auto-redirect timeout; pickup/cash reconciled", "status": "done" },
+    { "id": "D-01", "track": "D", "title": "Remove Accessibility Overlay widget & fix WhatsApp dock", "gate": "Zero overlay code; zero overlap with PDP prices/CTAs", "status": "done" },
+    { "id": "D-02", "track": "D", "title": "Footer branded email, legal links, symmetric cookie banner", "gate": "info@yahalom-la-bait.com, /accessibility & /cancel-order linked", "status": "done" },
+    { "id": "D-03", "track": "D", "title": "/accessibility and /cancel-order pages", "gate": "SI 5568 statement & cancellation form backed by server route", "status": "done" },
+    { "id": "D-04", "track": "D", "title": "Reconcile /faq, /shipping, /hanging-guide, /returns", "gate": "Zero stale 250/350/49/1500 copy; consistent standoff & law copy", "status": "done" },
+    { "id": "D-05", "track": "D", "title": "3 Hebrew AEO buying guides", "gate": "40-60 word Answer-First blocks + tables + BreadcrumbList", "status": "done" },
+    { "id": "D-06", "track": "D", "title": "Sitemap with categories/images, robots.txt, llms*.txt", "gate": "No void cats; AI bots allowed; no unshown 5-year warranty claim", "status": "done" },
+    { "id": "D-07", "track": "D", "title": "Unit tests, build & Playwright/axe-core E2E suite", "gate": "Unit/tsc/eslint/build/SSR pass; Playwright spec ready to run once installed", "status": "partial" }
+  ]
+}

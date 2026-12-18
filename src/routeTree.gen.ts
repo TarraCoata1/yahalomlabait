@@ -11,7 +11,9 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
+import { Route as AccessibilityRouteImport } from './routes/accessibility'
 import { Route as AdminPortalRouteImport } from './routes/admin-portal'
+import { Route as CancelOrderRouteImport } from './routes/cancel-order'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CookiesRouteImport } from './routes/cookies'
@@ -24,7 +26,14 @@ import { Route as ShippingRouteImport } from './routes/shipping'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
+import { Route as ApiCancelOrderRouteImport } from './routes/api.cancel-order'
+import { Route as ApiGuestCheckoutRouteImport } from './routes/api.guest-checkout'
+import { Route as ApiGuestUploadRouteImport } from './routes/api.guest-upload'
+import { Route as GuidesExtraClearGlassVsCanvasRouteImport } from './routes/guides.extra-clear-glass-vs-canvas'
+import { Route as GuidesGlassArtSizeGuideRouteImport } from './routes/guides.glass-art-size-guide'
+import { Route as GuidesHangingTemperedGlassArtRouteImport } from './routes/guides.hanging-tempered-glass-art'
 import { Route as ProductIdRouteImport } from './routes/product.$id'
+import { Route as ShopCategoryRouteImport } from './routes/shop_.$category'
 import { Route as ShopRectangleRouteImport } from './routes/shop_.rectangle'
 import { Route as ShopSquareRouteImport } from './routes/shop_.square'
 
@@ -38,9 +47,19 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccessibilityRoute = AccessibilityRouteImport.update({
+  id: '/accessibility',
+  path: '/accessibility',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminPortalRoute = AdminPortalRouteImport.update({
   id: '/admin-portal',
   path: '/admin-portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CancelOrderRoute = CancelOrderRouteImport.update({
+  id: '/cancel-order',
+  path: '/cancel-order',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CheckoutRoute = CheckoutRouteImport.update({
@@ -103,9 +122,46 @@ const TermsRoute = TermsRouteImport.update({
   path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCancelOrderRoute = ApiCancelOrderRouteImport.update({
+  id: '/api/cancel-order',
+  path: '/api/cancel-order',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGuestCheckoutRoute = ApiGuestCheckoutRouteImport.update({
+  id: '/api/guest-checkout',
+  path: '/api/guest-checkout',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiGuestUploadRoute = ApiGuestUploadRouteImport.update({
+  id: '/api/guest-upload',
+  path: '/api/guest-upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesExtraClearGlassVsCanvasRoute =
+  GuidesExtraClearGlassVsCanvasRouteImport.update({
+    id: '/guides/extra-clear-glass-vs-canvas',
+    path: '/guides/extra-clear-glass-vs-canvas',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const GuidesGlassArtSizeGuideRoute = GuidesGlassArtSizeGuideRouteImport.update({
+  id: '/guides/glass-art-size-guide',
+  path: '/guides/glass-art-size-guide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesHangingTemperedGlassArtRoute =
+  GuidesHangingTemperedGlassArtRouteImport.update({
+    id: '/guides/hanging-tempered-glass-art',
+    path: '/guides/hanging-tempered-glass-art',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ProductIdRoute = ProductIdRouteImport.update({
   id: '/product/$id',
   path: '/product/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopCategoryRoute = ShopCategoryRouteImport.update({
+  id: '/shop_/$category',
+  path: '/shop/$category',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ShopRectangleRoute = ShopRectangleRouteImport.update({
@@ -122,7 +178,9 @@ const ShopSquareRoute = ShopSquareRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/accessibility': typeof AccessibilityRoute
   '/admin-portal': typeof AdminPortalRoute
+  '/cancel-order': typeof CancelOrderRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
@@ -135,14 +193,23 @@ export interface FileRoutesByFullPath {
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/api/cancel-order': typeof ApiCancelOrderRoute
+  '/api/guest-checkout': typeof ApiGuestCheckoutRoute
+  '/api/guest-upload': typeof ApiGuestUploadRoute
+  '/guides/extra-clear-glass-vs-canvas': typeof GuidesExtraClearGlassVsCanvasRoute
+  '/guides/glass-art-size-guide': typeof GuidesGlassArtSizeGuideRoute
+  '/guides/hanging-tempered-glass-art': typeof GuidesHangingTemperedGlassArtRoute
   '/product/$id': typeof ProductIdRoute
+  '/shop/$category': typeof ShopCategoryRoute
   '/shop/rectangle': typeof ShopRectangleRoute
   '/shop/square': typeof ShopSquareRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/accessibility': typeof AccessibilityRoute
   '/admin-portal': typeof AdminPortalRoute
+  '/cancel-order': typeof CancelOrderRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
@@ -155,7 +222,14 @@ export interface FileRoutesByTo {
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/api/cancel-order': typeof ApiCancelOrderRoute
+  '/api/guest-checkout': typeof ApiGuestCheckoutRoute
+  '/api/guest-upload': typeof ApiGuestUploadRoute
+  '/guides/extra-clear-glass-vs-canvas': typeof GuidesExtraClearGlassVsCanvasRoute
+  '/guides/glass-art-size-guide': typeof GuidesGlassArtSizeGuideRoute
+  '/guides/hanging-tempered-glass-art': typeof GuidesHangingTemperedGlassArtRoute
   '/product/$id': typeof ProductIdRoute
+  '/shop/$category': typeof ShopCategoryRoute
   '/shop/rectangle': typeof ShopRectangleRoute
   '/shop/square': typeof ShopSquareRoute
 }
@@ -163,7 +237,9 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/accessibility': typeof AccessibilityRoute
   '/admin-portal': typeof AdminPortalRoute
+  '/cancel-order': typeof CancelOrderRoute
   '/checkout': typeof CheckoutRoute
   '/contact': typeof ContactRoute
   '/cookies': typeof CookiesRoute
@@ -176,7 +252,14 @@ export interface FileRoutesById {
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
   '/terms': typeof TermsRoute
+  '/api/cancel-order': typeof ApiCancelOrderRoute
+  '/api/guest-checkout': typeof ApiGuestCheckoutRoute
+  '/api/guest-upload': typeof ApiGuestUploadRoute
+  '/guides/extra-clear-glass-vs-canvas': typeof GuidesExtraClearGlassVsCanvasRoute
+  '/guides/glass-art-size-guide': typeof GuidesGlassArtSizeGuideRoute
+  '/guides/hanging-tempered-glass-art': typeof GuidesHangingTemperedGlassArtRoute
   '/product/$id': typeof ProductIdRoute
+  '/shop_/$category': typeof ShopCategoryRoute
   '/shop_/rectangle': typeof ShopRectangleRoute
   '/shop_/square': typeof ShopSquareRoute
 }
@@ -185,7 +268,9 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/about'
+    | '/accessibility'
     | '/admin-portal'
+    | '/cancel-order'
     | '/checkout'
     | '/contact'
     | '/cookies'
@@ -198,14 +283,23 @@ export interface FileRouteTypes {
     | '/shop'
     | '/sitemap.xml'
     | '/terms'
+    | '/api/cancel-order'
+    | '/api/guest-checkout'
+    | '/api/guest-upload'
+    | '/guides/extra-clear-glass-vs-canvas'
+    | '/guides/glass-art-size-guide'
+    | '/guides/hanging-tempered-glass-art'
     | '/product/$id'
+    | '/shop/$category'
     | '/shop/rectangle'
     | '/shop/square'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/accessibility'
     | '/admin-portal'
+    | '/cancel-order'
     | '/checkout'
     | '/contact'
     | '/cookies'
@@ -218,14 +312,23 @@ export interface FileRouteTypes {
     | '/shop'
     | '/sitemap.xml'
     | '/terms'
+    | '/api/cancel-order'
+    | '/api/guest-checkout'
+    | '/api/guest-upload'
+    | '/guides/extra-clear-glass-vs-canvas'
+    | '/guides/glass-art-size-guide'
+    | '/guides/hanging-tempered-glass-art'
     | '/product/$id'
+    | '/shop/$category'
     | '/shop/rectangle'
     | '/shop/square'
   id:
     | '__root__'
     | '/'
     | '/about'
+    | '/accessibility'
     | '/admin-portal'
+    | '/cancel-order'
     | '/checkout'
     | '/contact'
     | '/cookies'
@@ -238,7 +341,14 @@ export interface FileRouteTypes {
     | '/shop'
     | '/sitemap.xml'
     | '/terms'
+    | '/api/cancel-order'
+    | '/api/guest-checkout'
+    | '/api/guest-upload'
+    | '/guides/extra-clear-glass-vs-canvas'
+    | '/guides/glass-art-size-guide'
+    | '/guides/hanging-tempered-glass-art'
     | '/product/$id'
+    | '/shop_/$category'
     | '/shop_/rectangle'
     | '/shop_/square'
   fileRoutesById: FileRoutesById
@@ -246,7 +356,9 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
+  AccessibilityRoute: typeof AccessibilityRoute
   AdminPortalRoute: typeof AdminPortalRoute
+  CancelOrderRoute: typeof CancelOrderRoute
   CheckoutRoute: typeof CheckoutRoute
   ContactRoute: typeof ContactRoute
   CookiesRoute: typeof CookiesRoute
@@ -259,7 +371,14 @@ export interface RootRouteChildren {
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
   TermsRoute: typeof TermsRoute
+  ApiCancelOrderRoute: typeof ApiCancelOrderRoute
+  ApiGuestCheckoutRoute: typeof ApiGuestCheckoutRoute
+  ApiGuestUploadRoute: typeof ApiGuestUploadRoute
+  GuidesExtraClearGlassVsCanvasRoute: typeof GuidesExtraClearGlassVsCanvasRoute
+  GuidesGlassArtSizeGuideRoute: typeof GuidesGlassArtSizeGuideRoute
+  GuidesHangingTemperedGlassArtRoute: typeof GuidesHangingTemperedGlassArtRoute
   ProductIdRoute: typeof ProductIdRoute
+  ShopCategoryRoute: typeof ShopCategoryRoute
   ShopRectangleRoute: typeof ShopRectangleRoute
   ShopSquareRoute: typeof ShopSquareRoute
 }
@@ -280,11 +399,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/accessibility': {
+      id: '/accessibility'
+      path: '/accessibility'
+      fullPath: '/accessibility'
+      preLoaderRoute: typeof AccessibilityRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin-portal': {
       id: '/admin-portal'
       path: '/admin-portal'
       fullPath: '/admin-portal'
       preLoaderRoute: typeof AdminPortalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cancel-order': {
+      id: '/cancel-order'
+      path: '/cancel-order'
+      fullPath: '/cancel-order'
+      preLoaderRoute: typeof CancelOrderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/checkout': {
@@ -371,11 +504,60 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/cancel-order': {
+      id: '/api/cancel-order'
+      path: '/api/cancel-order'
+      fullPath: '/api/cancel-order'
+      preLoaderRoute: typeof ApiCancelOrderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/guest-checkout': {
+      id: '/api/guest-checkout'
+      path: '/api/guest-checkout'
+      fullPath: '/api/guest-checkout'
+      preLoaderRoute: typeof ApiGuestCheckoutRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/guest-upload': {
+      id: '/api/guest-upload'
+      path: '/api/guest-upload'
+      fullPath: '/api/guest-upload'
+      preLoaderRoute: typeof ApiGuestUploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/extra-clear-glass-vs-canvas': {
+      id: '/guides/extra-clear-glass-vs-canvas'
+      path: '/guides/extra-clear-glass-vs-canvas'
+      fullPath: '/guides/extra-clear-glass-vs-canvas'
+      preLoaderRoute: typeof GuidesExtraClearGlassVsCanvasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/glass-art-size-guide': {
+      id: '/guides/glass-art-size-guide'
+      path: '/guides/glass-art-size-guide'
+      fullPath: '/guides/glass-art-size-guide'
+      preLoaderRoute: typeof GuidesGlassArtSizeGuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/hanging-tempered-glass-art': {
+      id: '/guides/hanging-tempered-glass-art'
+      path: '/guides/hanging-tempered-glass-art'
+      fullPath: '/guides/hanging-tempered-glass-art'
+      preLoaderRoute: typeof GuidesHangingTemperedGlassArtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/product/$id': {
       id: '/product/$id'
       path: '/product/$id'
       fullPath: '/product/$id'
       preLoaderRoute: typeof ProductIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop_/$category': {
+      id: '/shop_/$category'
+      path: '/shop/$category'
+      fullPath: '/shop/$category'
+      preLoaderRoute: typeof ShopCategoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/shop_/rectangle': {
@@ -398,7 +580,9 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
+  AccessibilityRoute: AccessibilityRoute,
   AdminPortalRoute: AdminPortalRoute,
+  CancelOrderRoute: CancelOrderRoute,
   CheckoutRoute: CheckoutRoute,
   ContactRoute: ContactRoute,
   CookiesRoute: CookiesRoute,
@@ -411,7 +595,14 @@ const rootRouteChildren: RootRouteChildren = {
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
   TermsRoute: TermsRoute,
+  ApiCancelOrderRoute: ApiCancelOrderRoute,
+  ApiGuestCheckoutRoute: ApiGuestCheckoutRoute,
+  ApiGuestUploadRoute: ApiGuestUploadRoute,
+  GuidesExtraClearGlassVsCanvasRoute: GuidesExtraClearGlassVsCanvasRoute,
+  GuidesGlassArtSizeGuideRoute: GuidesGlassArtSizeGuideRoute,
+  GuidesHangingTemperedGlassArtRoute: GuidesHangingTemperedGlassArtRoute,
   ProductIdRoute: ProductIdRoute,
+  ShopCategoryRoute: ShopCategoryRoute,
   ShopRectangleRoute: ShopRectangleRoute,
   ShopSquareRoute: ShopSquareRoute,
 }

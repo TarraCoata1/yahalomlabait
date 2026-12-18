@@ -1,23 +1,26 @@
-# יהלום לבית
+# יהלום לבית (Yahalom LaBait)
 
-> מותג בוטיק ישראלי לאמנות זכוכית מחוסמת יוקרתית ותמונות פרימיום לבית. הדפסה דיגיטלית UV ברמת גלריה על זכוכית מחוסמת אקסטרה קליר, ייצור במודיעין, ישראל, משלוח מבוטח לכל הארץ ואחריות ל־5 שנים.
+> גלריית בוטיק ישראלית לאמנות קיר על זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסה דיגיטלית UV ישירה. ייצור ישראלי במודיעין, משלוח מבוטח לכל הארץ והתקנה מקצועית אופציונלית.
 
-יהלום לבית מעצבת ומייצרת הדפסי אמנות על זכוכית (תמונות זכוכית מחוסמת) לבתים פרטיים ברחבי ישראל. הקטלוג כולל קולקציות מודרני, מופשט, טבע, פופ־ארט, אופנה ויודאיקה / קודש, לצד שירות הדפסה בעיצוב אישי לחלוטין. כל יצירה מודפסת על זכוכית מחוסמת אקסטרה קליר בעובי 6 מ״מ עם מערכת תלייה סמויה, קצוות מלוטשים והתקנה מקצועית אופציונלית בבית.
+- **Website:** https://www.yahalom-la-bait.com
+- **Full AI Reference:** https://www.yahalom-la-bait.com/llms-full.txt
+- **Contact:** info@yahalom-la-bait.com | +972-53-320-6500 | מודיעין, ישראל
+- **Material & Printing:** זכוכית מחוסמת אקסטרה קלירית בעובי 6 מ״מ, הדפסת UV דיגיטלית ישירה, ליטוש קצוות מקצועי.
+- **Mounting Hardware:** ברגי סטנד־אוף מנירוסטה (כסוף, זהב או שחור) — כלולים במחיר (מרחק 18 מ״מ מהקיר).
+- **Pricing (VAT-inclusive, 18% Israeli VAT):** החל מ־₪300 (מידה 15×20 ס״מ) עד ₪2,400 (100×200 ס״מ). הדפסה בעיצוב אישי כוללת תוספת הכנה והוכחה דיגיטלית (Proof) של ₪900.
+- **Installation (optional, VAT-inclusive):** ₪300 למידות עד 70×100 ס״מ | ₪420 למידות מעל 70×100 ס״מ.
+- **Shipping & Lead Time:** משלוח מבוטח ₪59, חינם בהזמנות מוצרים מעל ₪1,800 (עד 14 ימי עסקים).
 
-## Pages
+## Core Pages
 
-- [Home](/): Brand overview, featured categories and best-selling glass art pieces.
-- [Shop](/shop): Full catalog of glass wall art with format, style, color and size filters.
-- [Square artworks](/shop/square): Collection of square-format tempered-glass artworks (1:1 sizes).
-- [Rectangular artworks](/shop/rectangle): Collection of rectangular-format tempered-glass artworks (portrait and landscape sizes).
-- [Custom design](/custom): Upload your own image and order a personalized tempered-glass print.
-- [About](/about): Studio story, materials, production process and craftsmanship.
-- [Contact](/contact): Phone, WhatsApp, email and studio location in Modi'in, Israel.
-- [FAQ](/faq): Answers about glass quality, custom orders, production time, installation and warranty.
-- [Shipping](/shipping): Delivery times, cost, self-pickup and professional installation options.
-- [Returns](/returns): 14-day return policy for stock items and rules for custom prints.
-
-## Optional
-
-- [Privacy policy](/privacy): How customer data is collected and stored.
-- [Terms](/terms): Website terms of use and purchase conditions.
+- [Home](https://www.yahalom-la-bait.com/): Gallery overview, collections, and featured artworks.
+- [Catalog](https://www.yahalom-la-bait.com/shop): Searchable, sortable catalog of tempered-glass artworks.
+- [Square artworks](https://www.yahalom-la-bait.com/shop/square): 1:1 square format artworks (30×30 to 100×100 cm).
+- [Rectangular artworks](https://www.yahalom-la-bait.com/shop/rectangle): Portrait and landscape artworks (15×20 to 100×200 cm).
+- [Custom & Space Quiz](https://www.yahalom-la-bait.com/custom): Guest file upload and 4-step space-matching quiz.
+- [FAQ](https://www.yahalom-la-bait.com/faq): Pricing, hardware, shipping, installation, and cancellations.
+- [Size Guide](https://www.yahalom-la-bait.com/guides/glass-art-size-guide): 60–75% sofa-width formula table.
+- [Glass vs. Canvas](https://www.yahalom-la-bait.com/guides/extra-clear-glass-vs-canvas): Spec comparison table.
+- [Hanging Guide](https://www.yahalom-la-bait.com/hanging-guide): Step-by-step stainless-steel standoff mounting.
+- [Cancel Order](https://www.yahalom-la-bait.com/cancel-order): Israeli Consumer Protection Law cancellation form.
+- [Accessibility](https://www.yahalom-la-bait.com/accessibility): Native SI 5568 / WCAG 2.2 AA statement.

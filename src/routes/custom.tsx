@@ -1,9 +1,36 @@
-import { SignUpCard } from "@/components/site/SignUpCard";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState, useRef, useEffect } from "react";
-import { Upload, Sparkles, Check, Wrench, X, FileText, Loader2, AlertCircle } from "lucide-react";
-import { sizesFor, installationFee } from "@/lib/products";
-import { ORIENTATIONS, orientationLabel, type Orientation } from "@/lib/catalog";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import {
+  Upload,
+  Sparkles,
+  Check,
+  Wrench,
+  X,
+  FileText,
+  Loader2,
+  AlertCircle,
+  Compass,
+  ArrowLeft,
+} from "lucide-react";
+import {
+  CUSTOM_SURCHARGE_ILS,
+  INSTALLATION_LARGE_ILS,
+  INSTALLATION_STANDARD_ILS,
+  LEAD_TIME_TEXT,
+  PRODUCT_SPECS,
+  STANDOFF_OPTIONS,
+  customUnitPrice,
+  installationFee,
+  sizesFor,
+  type StandoffColor,
+} from "@/data/pricing";
+import {
+  ORIENTATIONS,
+  orientationLabel,
+  productsQuery,
+  type Orientation,
+} from "@/lib/catalog";
 import { trackAddToCart } from "@/lib/analytics";
 import { useCart } from "@/lib/cart";
 import { pageSeoQuery, buildSeoHead } from "@/lib/page-seo";
@@ -12,71 +39,126 @@ import {
   ACCEPT_ATTR,
   MAX_FILES,
   MAX_FILE_MB,
+  evaluatePrintQuality,
   formatSize,
   isImage,
+  readImageDimensions,
   toAttachments,
   uploadCustomFile,
+  uploadGuestCustomFile,
   validateFile,
   type UploadItem,
 } from "@/lib/custom-uploads";
+import { WallScalePreview } from "@/components/site/WallScalePreview";
+import { SignatureButton } from "@/components/site/SignatureButton";
+import { ProductCard } from "@/components/site/ProductCard";
 import { toast } from "sonner";
+import catCustom from "@/assets/cat-custom.jpg";
 
 export const Route = createFileRoute("/custom")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(pageSeoQuery("/custom")),
-  head: ({ loaderData }) => buildSeoHead({ routePath: "/custom", seo: loaderData ?? null }),
+  loader: ({ context }) =>
+    Promise.all([
+      context.queryClient.ensureQueryData(pageSeoQuery("/custom")),
+      context.queryClient.ensureQueryData(productsQuery),
+    ]),
+  head: ({ loaderData }) =>
+    buildSeoHead({
+      routePath: "/custom",
+      seo: loaderData?.[0] ?? null,
+    }),
   component: CustomPage,
 });
 
-const BASE = 900;
-
-const SCREW_OPTIONS = [
-  { id: "silver" as const, label: "כסוף", swatch: "linear-gradient(135deg, #e8e8ea 0%, #b8b8bd 50%, #9a9aa1 100%)" },
-  { id: "gold" as const,   label: "זהב",  swatch: "linear-gradient(135deg, #f7e3a8 0%, #d4a85a 50%, #8c6a2d 100%)" },
-  { id: "black" as const,  label: "שחור", swatch: "linear-gradient(135deg, #3a3a3c 0%, #1a1a1c 50%, #050505 100%)" },
-];
+function getGuestSessionId(): string {
+  if (typeof window === "undefined") return "guest-ssr";
+  const key = "ylb-guest-upload-sid";
+  let existing = window.localStorage.getItem(key);
+  if (!existing) {
+    existing = `g-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
+    window.localStorage.setItem(key, existing);
+  }
+  return existing;
+}
 
 function randomId() {
   return Math.random().toString(36).slice(2, 10);
 }
 
+const QUIZ_LIGHT = ["אור טבעי חזק", "תאורה חמה ורכה", "חלל מוצל / פנימי"] as const;
+const QUIZ_STYLE = ["מודרני ומינימליסטי", "מופשט ודרמטי", "טבע ונופים", "קודש ויודאיקה"] as const;
+const QUIZ_WALL = [
+  { label: "קיר צר (עד 120 ס״מ)", orient: "square" as Orientation, recIdx: 2 },
+  { label: "מעל ספה בינונית (180–220 ס״מ)", orient: "rectangle" as Orientation, recIdx: 8 },
+  { label: "קיר סלון מרכזי (240+ ס״מ)", orient: "rectangle" as Orientation, recIdx: 11 },
+] as const;
+const QUIZ_PALETTE = ["שחור, לבן וזהב", "גווני אבן ובז׳", "כחול וירוק עמוק", "חם וצבעוני"] as const;
+
 function CustomPage() {
+  const { data: allProducts } = useSuspenseQuery(productsQuery);
+  const { user } = useSession();
+
+  const [mode, setMode] = useState<"upload" | "quiz">("upload");
+  const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
   const [orientation, setOrientation] = useState<Orientation>("rectangle");
-  const [sizeIdx, setSizeIdx] = useState(1);
-  const [screwColor, setScrewColor] = useState<"silver" | "gold" | "black">("silver");
+  const [sizeIdx, setSizeIdx] = useState(5);
+  const [screwColor, setScrewColor] = useState<StandoffColor>("silver");
   const [withInstall, setWithInstall] = useState(false);
   const [uploads, setUploads] = useState<UploadItem[]>([]);
-  const { user } = useSession();
-  const sessionId = user?.id ?? "";
-  const fileRef = useRef<HTMLInputElement>(null);
   const [dragOver, setDragOver] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  // Space-Matching Quiz state ("הקשבה לחלל")
+  const [quizLight, setQuizLight] = useState<string>("");
+  const [quizStyle, setQuizStyle] = useState<string>("");
+  const [quizWallIdx, setQuizWallIdx] = useState<number>(1);
+  const [quizPalette, setQuizPalette] = useState<string>("");
+
   const add = useCart((s) => s.add);
+  const guestSessionId = useMemo(() => getGuestSessionId(), []);
+  const sessionId = user?.id ?? guestSessionId;
 
   const sizeList = sizesFor(orientation);
-  const size = sizeList[Math.min(sizeIdx, sizeList.length - 1)];
-  const basePrice = BASE + size.price;
+  const size = sizeList[Math.min(sizeIdx, sizeList.length - 1)] ?? sizeList[0];
+  const unitBase = customUnitPrice(size); // size.price + CUSTOM_SURCHARGE_ILS (900)
   const installFee = useMemo(() => installationFee(size), [size]);
-  const price = basePrice + (withInstall ? installFee : 0);
-  const screw = SCREW_OPTIONS.find((s) => s.id === screwColor)!;
+  const totalPrice = unitBase + (withInstall ? installFee : 0);
+  const screw = STANDOFF_OPTIONS.find((s) => s.id === screwColor) ?? STANDOFF_OPTIONS[0];
 
   const doneUploads = uploads.filter((u) => u.status === "done");
   const hasPending = uploads.some((u) => u.status === "uploading" || u.status === "pending");
-  const primaryPreview = doneUploads.find((u) => u.previewUrl)?.previewUrl
-    ?? uploads.find((u) => u.previewUrl)?.previewUrl
-    ?? null;
+  const primaryItem = doneUploads.find((u) => u.previewUrl) ?? uploads.find((u) => u.previewUrl) ?? null;
+  const primaryPreview = primaryItem?.previewUrl ?? null;
+  const dpiFeedback = evaluatePrintQuality(primaryItem?.dimensions, size);
 
-  // Cleanup blob URLs on unmount
+  // Endowed progress: starts at 25% on Step 1!
+  const progressPct = step * 25;
+
+  // Unsaved custom design guard
   useEffect(() => {
-    return () => {
-      uploads.forEach((u) => { if (u.previewUrl) URL.revokeObjectURL(u.previewUrl); });
+    if (uploads.length === 0) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    window.addEventListener("beforeunload", onBeforeUnload);
+    return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [uploads.length]);
+
+  // Quiz-matched catalog recommendations
+  const quizMatches = useMemo(() => {
+    const publicItems = allProducts.filter((p) => !p.isHidden);
+    const chosenWall = QUIZ_WALL[quizWallIdx] ?? QUIZ_WALL[1];
+    let list = publicItems.filter((p) => p.orientation === chosenWall.orient);
+    if (quizStyle) {
+      const styleKey = quizStyle.split(" ")[0];
+      const exact = list.filter((p) => p.style.includes(styleKey) || p.name.includes(styleKey));
+      if (exact.length > 0) list = exact;
+    }
+    if (list.length === 0) list = publicItems;
+    return list.slice(0, 3);
+  }, [allProducts, quizStyle, quizWallIdx]);
 
   const handleFiles = async (files: FileList | File[]) => {
-    if (!sessionId) {
-      toast.error("יש להתחבר כדי להעלות קבצים");
-      return;
-    }
     const arr = Array.from(files);
     if (uploads.length + arr.length > MAX_FILES) {
       toast.error(`ניתן להעלות עד ${MAX_FILES} קבצים`);
@@ -86,18 +168,25 @@ function CustomPage() {
       const err = validateFile(file);
       const id = randomId();
       const previewUrl = isImage(file) ? URL.createObjectURL(file) : null;
+      const dimensions = previewUrl ? await readImageDimensions(previewUrl) : null;
+
       if (err) {
-        setUploads((u) => [...u, { id, file, previewUrl, progress: 0, status: "error", error: err }]);
+        setUploads((u) => [...u, { id, file, previewUrl, dimensions, progress: 0, status: "error", error: err }]);
         continue;
       }
-      setUploads((u) => [...u, { id, file, previewUrl, progress: 0, status: "uploading" }]);
+
+      setUploads((u) => [...u, { id, file, previewUrl, dimensions, progress: 5, status: "uploading" }]);
       try {
-        const path = await uploadCustomFile(sessionId, file, (pct) => {
-          setUploads((u) => u.map((it) => it.id === id ? { ...it, progress: pct } : it));
+        const uploader = user?.id ? uploadCustomFile : uploadGuestCustomFile;
+        const path = await uploader(sessionId, file, (pct) => {
+          setUploads((u) => u.map((it) => (it.id === id ? { ...it, progress: pct } : it)));
         });
-        setUploads((u) => u.map((it) => it.id === id ? { ...it, status: "done", progress: 100, path } : it));
+        setUploads((u) => u.map((it) => (it.id === id ? { ...it, status: "done", progress: 100, path } : it)));
+        if (step === 1) setStep(2);
       } catch (e) {
-        setUploads((u) => u.map((it) => it.id === id ? { ...it, status: "error", error: (e as Error).message } : it));
+        setUploads((u) =>
+          u.map((it) => (it.id === id ? { ...it, status: "error", error: (e as Error).message } : it)),
+        );
         toast.error(`העלאה נכשלה: ${file.name}`);
       }
     }
@@ -111,256 +200,450 @@ function CustomPage() {
     });
   };
 
-  const onDrop = (e: React.DragEvent) => {
-    e.preventDefault();
-    setDragOver(false);
-    if (e.dataTransfer.files?.length) handleFiles(e.dataTransfer.files);
-  };
-
   const canAdd = doneUploads.length > 0 && !hasPending;
 
   const addToCart = () => {
     if (!canAdd) return;
-    const attachments = toAttachments(uploads);
     add({
       productId: `custom-print-${sessionId}`,
       sku: "CUSTOM",
       name: "הדפסה בעיצוב אישי",
-      image: primaryPreview ?? "",
+      image: primaryPreview ?? catCustom,
       orientation,
       sizeId: size.id,
       sizeLabel: size.label,
-      basePrice,
+      basePrice: unitBase,
       screwColor,
       screwColorLabel: screw.label,
       withInstallation: withInstall,
       installationFee: withInstall ? installFee : 0,
-      unitPrice: price,
-      attachments,
+      unitPrice: totalPrice,
+      attachments: toAttachments(uploads),
     });
-    trackAddToCart({ sku: "CUSTOM", name: "הדפסה בעיצוב אישי", orientation, sizeId: size.id, unitPrice: price, withInstallation: withInstall });
-    toast.success("נוסף לעגלה");
+    trackAddToCart({
+      sku: "CUSTOM",
+      name: "הדפסה בעיצוב אישי",
+      orientation,
+      sizeId: size.id,
+      unitPrice: totalPrice,
+      withInstallation: withInstall,
+    });
+    toast.success("ההדפסה האישית נוספה לעגלה");
   };
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-14 md:px-8">
-      <header className="text-center">
-        <span className="text-xs uppercase tracking-[0.3em] text-rose-gold">הדפס בעיצוב אישי</span>
-        <h1 className="mt-3 font-serif text-4xl md:text-6xl">היצירה שלכם, על זכוכית פרימיום</h1>
-        <p className="mx-auto mt-4 max-w-2xl text-muted-foreground">העלו תמונה או קובץ עיצוב, בחרו מידה וקבלו תצוגה מקדימה. הצוות שלנו יבדוק את האיכות לפני ההדפסה ויחזור אליכם לאישור.</p>
-      </header>
+    <div className="mx-auto max-w-7xl px-4 py-12 md:px-8 md:py-16">
+      <header className="mx-auto max-w-2xl text-center">
+        <p className="text-xs font-medium tracking-[0.18em] text-bronze">הקשבה לחלל · עיצוב אישי</p>
+        <h1 className="text-display-section mt-3 text-foreground">היצירה שלך, על זכוכית פרימיום</h1>
+        <p className="mt-3 text-sm text-ink-secondary md:text-base">
+          העלו תמונה ללא צורך בהתחברות, או ענו על שאלון קצר להתאמה לחלל. הצוות שלנו בודק כל קובץ ושולח הוכחה דיגיטלית לפני ההדפסה.
+        </p>
 
-      <div className="mt-12 grid gap-10 lg:grid-cols-2">
-        {/* Preview */}
-        <div className="relative">
-          <div className="overflow-hidden rounded-2xl glass">
-            <div className="relative aspect-[4/3] bg-card">
-              <div className="absolute inset-0 bg-gradient-to-b from-secondary to-card" />
-              <div className="absolute inset-x-12 bottom-6 top-10 grid place-items-center">
-                <div className="relative h-full w-full max-w-md rounded-md bg-card shadow-2xl ring-1 ring-rose-gold/40">
-                  {primaryPreview ? (
-                    <img src={primaryPreview} alt="תצוגה מקדימה" className="h-full w-full object-cover" />
-                  ) : (
-                    <div className="grid h-full w-full place-items-center text-center text-muted-foreground">
-                      <div>
-                        <Upload className="mx-auto h-10 w-10 text-rose-gold/60" />
-                        <p className="mt-2 text-sm">העלו קובץ כדי לראות תצוגה מקדימה</p>
-                      </div>
-                    </div>
-                  )}
-                  <div className="absolute -inset-px rounded-md ring-1 ring-white/10 pointer-events-none" />
-                </div>
-              </div>
-              <div className="absolute inset-x-0 bottom-0 h-8 bg-gradient-to-t from-background/60 to-transparent" />
-            </div>
+        {/* 25% Endowed Progress Bar */}
+        <div className="mt-8">
+          <div className="flex items-center justify-between text-xs text-muted-foreground tabular-nums-bidi">
+            <span>שלב {step} מתוך 4</span>
+            <span className="font-medium text-bronze">{progressPct}% הושלם</span>
           </div>
-          <p className="mt-3 text-center text-xs text-muted-foreground">המוצר הסופי — הדפסה דיגיטלית על זכוכית מחוסמת בעובי 6 מ"מ</p>
+          <div
+            role="progressbar"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progressPct}
+            aria-label="התקדמות התאמת היצירה"
+            className="mt-2 h-1.5 w-full overflow-hidden bg-hairline"
+          >
+            <div
+              className="h-full bg-bronze transition-[width] duration-300 ease-out"
+              style={{ width: `${progressPct}%` }}
+            />
+          </div>
         </div>
 
-        {/* Form */}
-        <div>
-          <div className="rounded-2xl glass p-6">
-            <div className="flex items-center justify-between">
-              <h3 className="font-serif text-xl">1. העלו קבצים</h3>
-              <span className="text-xs text-muted-foreground">{uploads.length}/{MAX_FILES}</span>
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">
-              תמונות (JPG/PNG/WEBP/HEIC/SVG) או קבצי עיצוב (PDF/AI/EPS) · עד {MAX_FILE_MB}MB לקובץ
-            </p>
-            <input ref={fileRef} type="file" accept={ACCEPT_ATTR} multiple hidden
-              onChange={(e) => e.target.files && handleFiles(e.target.files)} />
-            {!sessionId ? (
-              <div className="mt-4">
-                <SignUpCard redirectPath="/custom" />
+        {/* Mode Toggle */}
+        <div role="tablist" aria-label="בחירת מסלול" className="mt-6 inline-flex border border-hairline bg-gallery-surface p-0.5">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "upload"}
+            onClick={() => setMode("upload")}
+            className={`inline-flex min-h-10 items-center gap-2 px-5 text-sm font-medium transition-colors ${
+              mode === "upload" ? "bg-obsidian text-gallery-canvas dark:bg-bronze dark:text-obsidian" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Upload className="h-4 w-4" aria-hidden="true" />
+            העלאת קובץ משלי
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === "quiz"}
+            onClick={() => setMode("quiz")}
+            className={`inline-flex min-h-10 items-center gap-2 px-5 text-sm font-medium transition-colors ${
+              mode === "quiz" ? "bg-obsidian text-gallery-canvas dark:bg-bronze dark:text-obsidian" : "text-muted-foreground hover:text-foreground"
+            }`}
+          >
+            <Compass className="h-4 w-4" aria-hidden="true" />
+            שאלון התאמה לחלל
+          </button>
+        </div>
+      </header>
+
+      {mode === "quiz" ? (
+        <section className="mx-auto mt-12 max-w-4xl space-y-8 border-t border-hairline pt-10">
+          <div className="grid gap-6 md:grid-cols-2">
+            <fieldset className="border border-hairline bg-gallery-elevated p-5">
+              <legend className="px-2 text-xs font-medium text-bronze">1. תאורה בחלל</legend>
+              <div className="mt-2 flex flex-col gap-2">
+                {QUIZ_LIGHT.map((l) => (
+                  <button
+                    key={l}
+                    type="button"
+                    onClick={() => { setQuizLight(l); setStep((s) => (s < 2 ? 2 : s)); }}
+                    aria-pressed={quizLight === l}
+                    className={`min-h-11 border px-4 text-start text-sm transition-colors ${
+                      quizLight === l ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian" : "border-hairline hover:border-bronze"
+                    }`}
+                  >
+                    {l}
+                  </button>
+                ))}
               </div>
-            ) : (
+            </fieldset>
+
+            <fieldset className="border border-hairline bg-gallery-elevated p-5">
+              <legend className="px-2 text-xs font-medium text-bronze">2. סגנון עיצוב</legend>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {QUIZ_STYLE.map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => { setQuizStyle(s); setStep((prev) => (prev < 3 ? 3 : prev)); }}
+                    aria-pressed={quizStyle === s}
+                    className={`min-h-11 border px-3 text-start text-xs transition-colors ${
+                      quizStyle === s ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian" : "border-hairline hover:border-bronze"
+                    }`}
+                  >
+                    {s}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="border border-hairline bg-gallery-elevated p-5">
+              <legend className="px-2 text-xs font-medium text-bronze">3. רוחב הקיר / הרהיט</legend>
+              <div className="mt-2 flex flex-col gap-2">
+                {QUIZ_WALL.map((w, idx) => (
+                  <button
+                    key={w.label}
+                    type="button"
+                    onClick={() => {
+                      setQuizWallIdx(idx);
+                      setOrientation(w.orient);
+                      setSizeIdx(w.recIdx);
+                      setStep(4);
+                    }}
+                    aria-pressed={quizWallIdx === idx}
+                    className={`min-h-11 border px-4 text-start text-sm transition-colors ${
+                      quizWallIdx === idx ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian" : "border-hairline hover:border-bronze"
+                    }`}
+                  >
+                    {w.label}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
+            <fieldset className="border border-hairline bg-gallery-elevated p-5">
+              <legend className="px-2 text-xs font-medium text-bronze">4. פלטת צבעים</legend>
+              <div className="mt-2 grid grid-cols-2 gap-2">
+                {QUIZ_PALETTE.map((p) => (
+                  <button
+                    key={p}
+                    type="button"
+                    onClick={() => { setQuizPalette(p); setStep(4); }}
+                    aria-pressed={quizPalette === p}
+                    className={`min-h-11 border px-3 text-start text-xs transition-colors ${
+                      quizPalette === p ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian" : "border-hairline hover:border-bronze"
+                    }`}
+                  >
+                    {p}
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          </div>
+
+          <div className="border-t border-hairline pt-8">
+            <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="text-xs font-medium text-bronze">המלצות הגלריה לחלל שלך</p>
+                <h2 className="font-display text-2xl text-foreground">
+                  יצירות מותאמות ({orientationLabel(QUIZ_WALL[quizWallIdx].orient)})
+                </h2>
+              </div>
+              <Link to="/shop" className="link-underline text-xs text-muted-foreground hover:text-foreground">
+                לכל הקטלוג <ArrowLeft className="inline h-3 w-3" aria-hidden="true" />
+              </Link>
+            </div>
+            <div className="grid gap-6 sm:grid-cols-3">
+              {quizMatches.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </div>
+        </section>
+      ) : (
+        <div className="mt-12 grid gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-12">
+          {/* STICKY Live Wall-Scale Preview */}
+          <div className="lg:sticky lg:top-24 lg:self-start">
+            <WallScalePreview
+              src={primaryPreview ?? catCustom}
+              alt={primaryPreview ? "תצוגה מקדימה של היצירה שלך" : "דוגמה להדפסה על זכוכית מחוסמת"}
+              size={size}
+              displayMode={orientation === "square" ? "square" : "portrait"}
+              defaultMode="wall"
+              compact
+              standoffColor={screwColor}
+            />
+            {dpiFeedback && (
+              <p
+                className={`mt-3 border px-3 py-2 text-xs tabular-nums-bidi ${
+                  dpiFeedback.level === "warning"
+                    ? "border-amber-500/40 bg-amber-500/10 text-foreground"
+                    : "border-hairline bg-gallery-surface text-ink-secondary"
+                }`}
+              >
+                {dpiFeedback.message}
+              </p>
+            )}
+          </div>
+
+          {/* 4-Step Configuration Form */}
+          <div className="space-y-6">
+            {/* Step 1: Guest Upload (NO Sign-In Wall!) */}
+            <section onFocus={() => setStep(1)} className="border border-hairline bg-gallery-elevated p-6">
+              <div className="flex items-center justify-between">
+                <h2 className="font-display text-xl text-foreground">1. העלאת קבצים (ללא התחברות)</h2>
+                <span className="tabular-nums-bidi text-xs text-muted-foreground">{uploads.length}/{MAX_FILES}</span>
+              </div>
+              <p className="mt-1 text-xs text-muted-foreground">
+                JPG / PNG / WEBP / HEIC / SVG / PDF / AI / EPS · עד <bdi>{MAX_FILE_MB}MB</bdi> לקובץ
+              </p>
+              <input
+                ref={fileRef}
+                type="file"
+                accept={ACCEPT_ATTR}
+                multiple
+                hidden
+                onChange={(e) => e.target.files && handleFiles(e.target.files)}
+              />
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
                 onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
                 onDragLeave={() => setDragOver(false)}
-                onDrop={onDrop}
-                className={`mt-4 flex w-full items-center justify-center gap-2 rounded-xl border-2 border-dashed py-8 transition ${
-                  dragOver ? "border-rose-gold bg-rose-gold/10" : "border-rose-gold/40 bg-rose-gold/5 hover:border-rose-gold"
-                }`}>
-                <Upload className="h-5 w-5 text-rose-gold" />
-                <span>{uploads.length ? "הוסיפו קבצים נוספים" : "בחרו קבצים או גררו לכאן"}</span>
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragOver(false);
+                  if (e.dataTransfer.files?.length) void handleFiles(e.dataTransfer.files);
+                }}
+                className={`mt-4 flex min-h-28 w-full flex-col items-center justify-center gap-2 border border-dashed px-4 py-6 text-sm transition-colors ${
+                  dragOver ? "border-bronze bg-bronze-tint" : "border-hairline bg-gallery-surface hover:border-bronze"
+                }`}
+              >
+                <Upload className="h-5 w-5 text-bronze" aria-hidden="true" />
+                <span>{uploads.length ? "הוסף קבצים נוספים" : "בחר קבצים או גרור לכאן"}</span>
               </button>
-            )}
 
-            {uploads.length > 0 && (
-              <ul className="mt-4 space-y-2">
-                {uploads.map((u) => (
-                  <li key={u.id} className="flex items-center gap-3 rounded-xl border border-border bg-card/50 p-2.5">
-                    <div className="h-12 w-12 shrink-0 overflow-hidden rounded-md bg-secondary grid place-items-center">
-                      {u.previewUrl
-                        ? <img src={u.previewUrl} alt="" className="h-full w-full object-cover" />
-                        : <FileText className="h-5 w-5 text-muted-foreground" />}
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm">{u.file.name}</div>
-                      <div className="text-xs text-muted-foreground">{formatSize(u.file.size)}</div>
-                      {u.status === "uploading" && (
-                        <div className="mt-1 h-1 w-full overflow-hidden rounded-full bg-secondary">
-                          <div className="h-full bg-rose-gold transition-all" style={{ width: `${u.progress}%` }} />
-                        </div>
-                      )}
-                      {u.status === "error" && (
-                        <div className="mt-0.5 flex items-center gap-1 text-xs text-destructive">
-                          <AlertCircle className="h-3 w-3" /> {u.error}
-                        </div>
-                      )}
-                    </div>
-                    <div className="flex items-center gap-1">
-                      {u.status === "uploading" && <Loader2 className="h-4 w-4 animate-spin text-rose-gold" />}
-                      {u.status === "done" && <Check className="h-4 w-4 text-rose-gold" />}
-                      <button onClick={() => removeUpload(u.id)} aria-label="הסר קובץ"
-                        className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
-                        <X className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
+              {uploads.length > 0 && (
+                <ul className="mt-4 divide-y divide-hairline border-t border-hairline">
+                  {uploads.map((u) => (
+                    <li key={u.id} className="flex items-center gap-3 py-3">
+                      <div className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden border border-hairline bg-gallery-surface">
+                        {u.previewUrl ? (
+                          <img src={u.previewUrl} alt="" className="h-full w-full object-cover" />
+                        ) : (
+                          <FileText className="h-5 w-5 text-muted-foreground" aria-hidden="true" />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="truncate text-sm text-foreground">{u.file.name}</div>
+                        <div className="tabular-nums-bidi text-xs text-muted-foreground"><bdi>{formatSize(u.file.size)}</bdi></div>
+                        {u.status === "uploading" && (
+                          <div className="mt-1.5 h-1 w-full overflow-hidden bg-hairline">
+                            <div className="h-full bg-bronze transition-all" style={{ width: `${u.progress}%` }} />
+                          </div>
+                        )}
+                        {u.status === "error" && (
+                          <div className="mt-1 flex items-center gap-1 text-xs text-destructive">
+                            <AlertCircle className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                            <span>{u.error}</span>
+                          </div>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-1">
+                        {u.status === "uploading" && <Loader2 className="h-4 w-4 animate-spin text-bronze" aria-hidden="true" />}
+                        {u.status === "done" && <Check className="h-4 w-4 text-success" aria-hidden="true" />}
+                        <button
+                          type="button"
+                          onClick={() => removeUpload(u.id)}
+                          aria-label={`הסר ${u.file.name}`}
+                          className="grid h-9 w-9 place-items-center text-muted-foreground hover:text-destructive"
+                        >
+                          <X className="h-4 w-4" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-          <div className="mt-5 rounded-2xl glass p-6">
-            <h3 className="font-serif text-xl">2. בחרו פורמט ומידה</h3>
-            <fieldset className="mt-4">
-              <legend className="text-xs text-muted-foreground">פורמט היצירה</legend>
-              <div className="mt-2 grid grid-cols-2 gap-2">
-                {ORIENTATIONS.map((o) => (
-                  <label
-                    key={o.id}
-                    className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-sm transition ${
-                      orientation === o.id ? "border-rose-gold bg-rose-gold/10 text-rose-gold" : "border-border hover:border-rose-gold/50"
+            {/* Step 2: Format & Size */}
+            <section onFocus={() => setStep(2)} className="border border-hairline bg-gallery-elevated p-6">
+              <h2 className="font-display text-xl text-foreground">2. בחירת פורמט ומידה</h2>
+              <fieldset className="mt-4">
+                <legend className="text-xs text-muted-foreground">פורמט היצירה</legend>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  {ORIENTATIONS.map((o) => (
+                    <label
+                      key={o.id}
+                      className={`flex min-h-11 cursor-pointer items-center gap-2 border px-3 text-sm transition-colors ${
+                        orientation === o.id ? "border-obsidian bg-gallery-surface font-medium dark:border-bronze" : "border-hairline hover:border-bronze"
+                      }`}
+                    >
+                      <input
+                        type="radio"
+                        name="custom-orientation"
+                        value={o.id}
+                        checked={orientation === o.id}
+                        onChange={() => { setOrientation(o.id); setSizeIdx(0); setStep(2); }}
+                        className="h-4 w-4 accent-bronze"
+                      />
+                      <span aria-hidden="true" className="block w-4 border border-current opacity-70" style={{ aspectRatio: o.ratio }} />
+                      <span>{o.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                {sizeList.map((s, i) => (
+                  <button
+                    key={s.id}
+                    type="button"
+                    onClick={() => { setSizeIdx(i); setStep(3); }}
+                    aria-pressed={size.id === s.id}
+                    className={`min-h-14 border px-2.5 py-2 text-center transition-colors active:scale-[0.97] ${
+                      size.id === s.id
+                        ? "border-obsidian bg-obsidian text-gallery-canvas dark:border-bronze dark:bg-bronze dark:text-obsidian"
+                        : "border-hairline hover:border-bronze"
                     }`}
                   >
-                    <input
-                      type="radio"
-                      name="custom-orientation"
-                      value={o.id}
-                      checked={orientation === o.id}
-                      onChange={() => { setOrientation(o.id); setSizeIdx(0); }}
-                      className="h-4 w-4 accent-rose-gold"
-                    />
-                    <span aria-hidden className="block w-5 rounded border border-current opacity-70" style={{ aspectRatio: o.ratio }} />
-                    <span>{o.label}</span>
-                  </label>
+                    <div className="tabular-nums-bidi text-xs font-medium"><bdi dir="ltr">{s.w}×{s.h}</bdi> ס״מ</div>
+                    <div className={`tabular-nums-bidi text-[11px] ${size.id === s.id ? "opacity-85" : "text-muted-foreground"}`}>
+                      <bdi dir="ltr">₪{customUnitPrice(s).toLocaleString("he-IL")}</bdi>
+                    </div>
+                  </button>
                 ))}
               </div>
-            </fieldset>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
-              {sizeList.map((s, i) => (
-                <button key={s.id} onClick={() => setSizeIdx(i)}
-                  className={`rounded-xl border-2 px-3 py-3 text-sm transition ${size.id === s.id ? "border-rose-gold bg-rose-gold/10 text-rose-gold" : "border-border hover:border-rose-gold/50"}`}>
-                  <div className="font-medium">{s.label}</div>
-                  <div className="text-xs text-muted-foreground">₪{BASE + s.price}</div>
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 text-[11px] text-muted-foreground">
-              המידות הזמינות נגזרות מהפורמט שנבחר ({orientationLabel(orientation)}) — לא ניתן לשלב מידה מפורמט אחר.
-            </p>
-          </div>
+            </section>
 
-
-          <div className="mt-5 rounded-2xl glass p-6">
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="font-serif text-xl">3. צבע ברגי תליה</h3>
-              <span className="text-xs text-muted-foreground">{screw.label}</span>
-            </div>
-            <div className="flex flex-wrap gap-3">
-              {SCREW_OPTIONS.map((opt) => (
-                <button key={opt.id} onClick={() => setScrewColor(opt.id)} aria-label={`בורג ${opt.label}`} aria-pressed={screwColor === opt.id}
-                  className={`flex items-center gap-2 rounded-full border-2 py-2 pl-4 pr-2 text-sm transition ${
-                    screwColor === opt.id ? "border-rose-gold bg-rose-gold/10 text-rose-gold" : "border-border hover:border-rose-gold/50"
-                  }`}>
-                  <span className="h-6 w-6 rounded-full ring-1 ring-border shadow-inner" style={{ background: opt.swatch }} />
-                  <span>{opt.label}</span>
-                </button>
-              ))}
-            </div>
-            <p className="mt-2 text-xs text-muted-foreground">ללא תוספת מחיר — בחירה בהתאמה לעיצוב החלל.</p>
-          </div>
-
-          <label className={`mt-5 flex cursor-pointer items-start gap-3 rounded-2xl border-2 p-4 transition ${withInstall ? "border-rose-gold bg-rose-gold/5" : "border-border hover:border-rose-gold/50"}`}>
-            <input type="checkbox" checked={withInstall} onChange={(e) => setWithInstall(e.target.checked)} className="mt-1 h-5 w-5 accent-rose-gold" />
-            <div className="flex-1">
-              <div className="flex items-center gap-2">
-                <Wrench className="h-4 w-4 text-rose-gold" />
-                <span className="font-medium">הוסף התקנה מקצועית לבית</span>
-              </div>
-              <p className="mt-1 text-xs text-muted-foreground">
-                תיאום מועד, מדידה והרכבה על ידי מתקין מוסמך. למידות עד 70×100 ס״מ — ₪300 (כולל מע״מ).
-              </p>
-              <p className="mt-1 text-xs text-rose-gold/90">
-                למידות מעל 70×100 ס״מ — ₪420 (כולל מע״מ).
-              </p>
-            </div>
-            <div className="shrink-0 text-left">
-              <div className="text-xs text-muted-foreground">תוספת</div>
-              <div className="font-semibold text-rose-gold">+₪{installFee}</div>
-            </div>
-          </label>
-
-          <div className="mt-5 rounded-2xl glass p-6">
-            <h3 className="font-serif text-xl">4. סקירה והזמנה</h3>
-            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-              <li className="flex gap-2"><Check className="h-4 w-4 text-rose-gold" />בדיקת איכות מקצועית של הקובץ</li>
-              <li className="flex gap-2"><Check className="h-4 w-4 text-rose-gold" />תצוגת הוכחה (Proof) לפני ייצור</li>
-              <li className="flex gap-2"><Check className="h-4 w-4 text-rose-gold" />זמן אספקה: עד 14 ימי עסקים</li>
-            </ul>
-            <div className="mt-5 flex items-center justify-between">
+            {/* Step 3: Standoff Hardware & Installation */}
+            <section onFocus={() => setStep(3)} className="border border-hairline bg-gallery-elevated p-6 space-y-5">
               <div>
-                <div className="text-xs text-muted-foreground">סה"כ (כולל מע״מ)</div>
-                <div className="text-2xl font-semibold text-rose-gold">₪{price}</div>
+                <div className="mb-3 flex items-center justify-between">
+                  <h2 className="font-display text-xl text-foreground">3. ברגי סטנד־אוף והתקנה</h2>
+                  <span className="text-xs text-muted-foreground">{screw.label}</span>
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  {STANDOFF_OPTIONS.map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => { setScrewColor(opt.id); setStep(3); }}
+                      aria-label={`ברגי סטנד־אוף בגימור ${opt.label}`}
+                      aria-pressed={screwColor === opt.id}
+                      className={`inline-flex min-h-11 items-center gap-2 border py-1.5 ps-2 pe-4 text-sm transition-colors ${
+                        screwColor === opt.id ? "border-obsidian bg-gallery-surface font-medium dark:border-bronze" : "border-hairline hover:border-bronze"
+                      }`}
+                    >
+                      <span aria-hidden="true" className="h-5 w-5 rounded-full ring-1 ring-black/15" style={{ background: opt.swatch }} />
+                      <span>{opt.label}</span>
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">{PRODUCT_SPECS.mountingDetail}</p>
+              </div>
+
+              <label
+                className={`flex cursor-pointer items-start gap-3 border p-4 transition-colors ${
+                  withInstall ? "border-bronze bg-bronze-tint/60" : "border-hairline hover:border-bronze"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={withInstall}
+                  onChange={(e) => { setWithInstall(e.target.checked); setStep(4); }}
+                  className="mt-1 h-4 w-4 accent-bronze"
+                />
+                <div className="flex-1 text-xs leading-relaxed text-muted-foreground">
+                  <div className="flex items-center gap-1.5 text-sm font-medium text-foreground">
+                    <Wrench className="h-4 w-4 text-bronze" aria-hidden="true" />
+                    הוסף התקנה מקצועית בבית
+                  </div>
+                  <p className="mt-1 tabular-nums-bidi">
+                    עד <bdi>70×100 ס״מ</bdi>: <bdi>₪{INSTALLATION_STANDARD_ILS}</bdi> · מעל <bdi>70×100 ס״מ</bdi>: <bdi>₪{INSTALLATION_LARGE_ILS}</bdi> (כולל מע״מ).
+                  </p>
+                </div>
+                <div className="tabular-nums-bidi text-sm font-semibold text-bronze"><bdi>+₪{installFee}</bdi></div>
+              </label>
+            </section>
+
+            {/* Step 4: Transparent Pricing Breakdown & Order */}
+            <section onFocus={() => setStep(4)} className="border border-hairline bg-gallery-elevated p-6">
+              <h2 className="font-display text-xl text-foreground">4. פירוט מחיר והוספה לעגלה</h2>
+              <dl className="mt-4 space-y-2 border-b border-hairline pb-4 text-sm tabular-nums-bidi">
+                <div className="flex justify-between text-muted-foreground">
+                  <dt>הדפסה על זכוכית (<bdi>{size.w}×{size.h} ס״מ</bdi>)</dt>
+                  <dd className="text-foreground"><bdi>₪{size.price.toLocaleString("he-IL")}</bdi></dd>
+                </div>
+                <div className="flex justify-between text-muted-foreground">
+                  <dt>הכנה מקצועית, איזון צבע והוכחה דיגיטלית (Proof)</dt>
+                  <dd className="text-foreground"><bdi>₪{CUSTOM_SURCHARGE_ILS.toLocaleString("he-IL")}</bdi></dd>
+                </div>
                 {withInstall && (
-                  <div className="mt-1 text-xs text-muted-foreground">
-                    הדפסה ₪{basePrice} + התקנה ₪{installFee}
+                  <div className="flex justify-between text-muted-foreground">
+                    <dt>התקנה מקצועית בבית</dt>
+                    <dd className="text-foreground"><bdi>₪{installFee.toLocaleString("he-IL")}</bdi></dd>
                   </div>
                 )}
-                {doneUploads.length > 0 && (
-                  <div className="mt-1 text-xs text-muted-foreground">{doneUploads.length} קבצים מצורפים</div>
-                )}
-              </div>
-              <button
-                disabled={!canAdd}
-                onClick={addToCart}
-                className="rounded-full btn-rose px-6 py-3 font-semibold disabled:cursor-not-allowed disabled:opacity-50 hover:btn-rose-hover">
-                <span className="inline-flex items-center gap-2">
-                  {hasPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+              </dl>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="text-xs text-muted-foreground">סה״כ (כולל מע״מ 18% · אספקה {LEAD_TIME_TEXT})</div>
+                  <div className="tabular-nums-bidi text-2xl font-medium text-foreground">
+                    <bdi>₪{totalPrice.toLocaleString("he-IL")}</bdi>
+                  </div>
+                </div>
+                <SignatureButton
+                  disabled={!canAdd}
+                  onClick={addToCart}
+                  variant="primary"
+                >
+                  {hasPending ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Sparkles className="h-4 w-4" aria-hidden="true" />}
                   {hasPending ? "מעלה קבצים…" : "הוסף לעגלה"}
-                </span>
-              </button>
-            </div>
-            {!canAdd && !hasPending && (
-              <p className="mt-3 text-center text-xs text-muted-foreground">יש להעלות לפחות קובץ אחד להמשך.</p>
-            )}
+                </SignatureButton>
+              </div>
+              {!canAdd && !hasPending && (
+                <p className="mt-3 text-xs text-muted-foreground">העלו לפחות קובץ אחד כדי להמשיך לעגלה.</p>
+              )}
+            </section>
           </div>
         </div>
-      </div>
+      )}
     </div>
   );
 }

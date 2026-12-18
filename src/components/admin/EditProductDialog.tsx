@@ -6,23 +6,37 @@ import {
   DISPLAY_MODES,
   ORIENTATIONS,
   displayModesFor,
+  normalizeStyleTag,
   type DisplayMode,
   type Orientation,
   type Product,
 } from "@/lib/catalog";
+import {
+  CONTROLLED_STYLE_TAGS,
+  recordSlugRedirect,
+  safeSlug,
+} from "@/lib/admin-guardrails";
+import { useSession } from "@/hooks/use-auth";
 import { toast } from "sonner";
-import { X } from "lucide-react";
+import { X, AlertTriangle } from "lucide-react";
 
-/** Create + edit dialog. `product === null` creates a new artwork. */
+/**
+ * Create + edit dialog with Track E zero-breakage guardrails:
+ * - Controlled style taxonomy dropdown (prevents duplicate tags like `טבע`/`טבעי`)
+ * - Safe slug generator that records a 301 redirect in `url_redirects` when slug changes
+ * - Strict validation + unsaved-changes guard + immediate TanStack Query invalidation
+ */
 export function EditProductDialog({ product, onClose }: { product: Product | null; onClose: () => void }) {
   const { data: categories = [] } = useQuery(categoriesQuery);
+  const { user } = useSession();
   const qc = useQueryClient();
   const isNew = product === null;
+
   const [name, setName] = useState(product?.name ?? "");
   const [slug, setSlug] = useState(product?.slug ?? "");
   const [description, setDescription] = useState(product?.description ?? "");
   const [categoryId, setCategoryId] = useState<string>(product?.categoryId ?? "");
-  const [style, setStyle] = useState(product?.style ?? "");
+  const [style, setStyle] = useState(normalizeStyleTag(product?.style ?? ""));
   const [sku, setSku] = useState(product?.sku ?? "");
   const [bestSeller, setBestSeller] = useState(product?.bestSeller ?? false);
   const [orientation, setOrientation] = useState<Orientation | "">(product?.orientation ?? "");
@@ -42,7 +56,6 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
     setDisplayMode(o === "square" ? "square" : displayMode === "square" ? "portrait" : displayMode);
   };
 
-  /** Snapshot of the initial values — used for the unsaved-changes guard. */
   const initial = useMemo(
     () =>
       JSON.stringify({
@@ -50,7 +63,7 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
         slug: product?.slug ?? "",
         description: product?.description ?? "",
         categoryId: product?.categoryId ?? "",
-        style: product?.style ?? "",
+        style: normalizeStyleTag(product?.style ?? ""),
         sku: product?.sku ?? "",
         bestSeller: product?.bestSeller ?? false,
         orientation: product?.orientation ?? "",
@@ -65,7 +78,6 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
   });
   const dirty = current !== initial;
 
-  /** Lock the page behind the modal so only the form body scrolls. */
   useEffect(() => {
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -86,8 +98,8 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
   const validate = () => {
     const next: Record<string, string> = {};
     if (!name.trim()) next.name = "יש להזין שם מוצר";
-    const cleanSlug = slug.trim().toLowerCase().replace(/[^a-z0-9-]+/g, "-").replace(/^-|-$/g, "");
-    if (isNew && !cleanSlug) next.slug = "יש להזין כתובת (slug) באנגלית";
+    const cleanSlug = safeSlug(slug);
+    if (!cleanSlug) next.slug = "יש להזין כתובת (slug) תקינה באנגלית";
     if (!orientation) next.orientation = "יש לבחור פורמט יצירה (מרובע או מלבני)";
     const qty = Number(stockQty);
     if (!Number.isInteger(qty) || qty < 0) next.stockQty = "כמות מלאי חייבת להיות מספר שלם מ־0 ומעלה";
@@ -97,7 +109,6 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
     return { ok: Object.keys(next).length === 0, cleanSlug, qty, low };
   };
 
-  /** Returns true only when the database write actually succeeded. */
   const save = async (): Promise<boolean> => {
     const { ok, cleanSlug, qty, low } = validate();
     if (!ok) {
@@ -105,11 +116,15 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
       return false;
     }
     setSaving(true);
+    const oldSlug = product?.slug ?? "";
+    const slugChanged = !isNew && oldSlug && cleanSlug !== oldSlug;
+
     const payload = {
       name: name.trim(),
+      slug: cleanSlug,
       description: description.trim(),
       category_id: categoryId || null,
-      style: style.trim(),
+      style: normalizeStyleTag(style),
       sku: sku.trim() || null,
       best_seller: bestSeller,
       orientation: orientation as Orientation,
@@ -117,8 +132,9 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
       stock_quantity: qty,
       low_stock_threshold: low,
     };
+
     const { error } = isNew
-      ? await supabase.from("products").insert({ ...payload, slug: cleanSlug })
+      ? await supabase.from("products").insert(payload)
       : await supabase.from("products").update(payload).eq("id", product.id);
 
     setSaving(false);
@@ -126,9 +142,18 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
       toast.error("שגיאה בשמירה: " + error.message);
       return false;
     }
+
+    if (slugChanged) {
+      const redirected = await recordSlugRedirect(oldSlug, cleanSlug, user?.email ?? "");
+      if (redirected) {
+        toast.info(`נוצרה הפניית 301 אוטומטית מ־/product/${oldSlug} ל־/product/${cleanSlug}`);
+      }
+    }
+
     toast.success(isNew ? "המוצר נוצר בהצלחה" : "השינויים נשמרו בהצלחה");
     qc.invalidateQueries({ queryKey: ["products"] });
-    if (product) qc.invalidateQueries({ queryKey: ["product", product.slug] });
+    if (oldSlug) qc.invalidateQueries({ queryKey: ["product", oldSlug] });
+    qc.invalidateQueries({ queryKey: ["product", cleanSlug] });
     return true;
   };
 
@@ -139,192 +164,228 @@ export function EditProductDialog({ product, onClose }: { product: Product | nul
   const err = (k: string) =>
     errors[k] ? <span className="mt-1 block text-[11px] text-destructive">{errors[k]}</span> : null;
   const fieldCls = (k: string) =>
-    `mt-1 w-full rounded-xl bg-card border px-4 py-2.5 outline-none ${
-      errors[k] ? "border-destructive" : "border-border focus:border-rose-gold"
+    `mt-1 h-10 w-full border bg-gallery-canvas px-3 text-sm outline-none ${
+      errors[k] ? "border-destructive" : "border-hairline focus:border-bronze"
     }`;
 
   return (
-    <div
-      onClick={requestClose}
-      className="fixed inset-0 z-[60] grid place-items-center bg-background/70 backdrop-blur-sm p-4"
-    >
+    <div onClick={requestClose} className="fixed inset-0 z-[60] grid place-items-center bg-obsidian/55 p-4 backdrop-blur-[2px]">
       <div
         onClick={(e) => e.stopPropagation()}
         role="dialog"
         aria-modal="true"
-        className="relative flex w-full max-w-lg max-h-[90dvh] flex-col overflow-hidden rounded-2xl glass-strong"
+        aria-label={isNew ? "מוצר חדש" : "עריכת מוצר"}
+        className="relative flex max-h-[90dvh] w-full max-w-lg flex-col overflow-hidden border border-hairline bg-gallery-elevated shadow-2xl"
         dir="rtl"
       >
-        {/* Header (stays visible) */}
-        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border/40 px-6 py-4">
-          <h2 className="font-serif text-2xl">{isNew ? "מוצר חדש" : "עריכת מוצר"}</h2>
-          <button onClick={requestClose} aria-label="סגור" className="grid h-9 w-9 shrink-0 place-items-center rounded-full hover:bg-secondary">
-            <X className="h-5 w-5" />
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-hairline px-6 py-4">
+          <h2 className="font-display text-2xl text-foreground">{isNew ? "מוצר חדש" : "עריכת מוצר"}</h2>
+          <button
+            type="button"
+            onClick={requestClose}
+            aria-label="סגור"
+            className="grid h-9 w-9 shrink-0 place-items-center border border-hairline text-foreground hover:border-bronze"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
-        {/* Scrollable form body — visible native scrollbar */}
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4 visible-scrollbar">
-
-        <div className="space-y-3 text-sm">
-          <label className="block">
-            <span className="text-xs text-muted-foreground">שם המוצר</span>
-            <input value={name} onChange={(e) => setName(e.target.value)} className={fieldCls("name")} />
-            {err("name")}
-          </label>
-          {isNew && (
+        <div className="visible-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 py-4">
+          <div className="space-y-3.5 text-sm">
             <label className="block">
-              <span className="text-xs text-muted-foreground">כתובת באנגלית (slug) <span className="text-rose-gold">*</span></span>
-              <input value={slug} onChange={(e) => setSlug(e.target.value)} dir="ltr" placeholder="modern-gold-lines"
-                className={fieldCls("slug")} />
+              <span className="text-xs font-medium text-ink-secondary">שם המוצר *</span>
+              <input value={name} onChange={(e) => setName(e.target.value)} className={fieldCls("name")} />
+              {err("name")}
+            </label>
+
+            <label className="block">
+              <span className="text-xs font-medium text-ink-secondary">כתובת SEO באנגלית (slug) *</span>
+              <input
+                value={slug}
+                onChange={(e) => setSlug(safeSlug(e.target.value))}
+                dir="ltr"
+                placeholder="golden-leaves-glass-art"
+                className={fieldCls("slug")}
+              />
+              {!isNew && product?.slug && slug !== product.slug && (
+                <span className="mt-1 flex items-center gap-1 text-[11px] text-bronze">
+                  <AlertTriangle className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  שינוי slug ירשום הפניית 301 אוטומטית מהכתובת הישנה.
+                </span>
+              )}
               {err("slug")}
             </label>
-          )}
-          <label className="block">
-            <span className="text-xs text-muted-foreground">סגנון</span>
-            <input value={style} onChange={(e) => setStyle(e.target.value)}
-              className="mt-1 w-full rounded-xl bg-card border border-border px-4 py-2.5 focus:border-rose-gold outline-none" />
-          </label>
-          <label className="block">
-            <span className="text-xs text-muted-foreground">מק״ט (SKU)</span>
-            <input value={sku} onChange={(e) => setSku(e.target.value)} dir="ltr" placeholder="למשל: YLB-MOD-001"
-              className="mt-1 w-full rounded-xl bg-card border border-border px-4 py-2.5 focus:border-rose-gold outline-none" />
-          </label>
 
-          <label className="block">
-            <span className="text-xs text-muted-foreground">קטגוריה</span>
-            <select value={categoryId} onChange={(e) => setCategoryId(e.target.value)}
-              className="mt-1 w-full rounded-xl bg-card border border-border px-4 py-2.5 focus:border-rose-gold outline-none">
-              <option value="">— ללא קטגוריה —</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>{c.name}</option>
-              ))}
-            </select>
-          </label>
-          <label className="block">
-            <span className="text-xs text-muted-foreground">תיאור</span>
-            <textarea value={description} onChange={(e) => setDescription(e.target.value)} rows={4}
-              className="mt-1 w-full rounded-xl bg-card border border-border px-4 py-2.5 focus:border-rose-gold outline-none resize-none" />
-          </label>
-
-          <div className="grid grid-cols-2 gap-3">
             <label className="block">
-              <span className="text-xs text-muted-foreground">כמות במלאי</span>
-              <input type="number" min={0} step={1} inputMode="numeric" value={stockQty}
-                onChange={(e) => setStockQty(e.target.value)} className={fieldCls("stockQty")} />
-              {err("stockQty")}
+              <span className="text-xs font-medium text-ink-secondary">סגנון (רשימה מבוקרת למניעת כפילויות)</span>
+              <select
+                value={style}
+                onChange={(e) => setStyle(e.target.value)}
+                className="mt-1 h-10 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none focus:border-bronze"
+              >
+                <option value="">— בחר סגנון —</option>
+                {CONTROLLED_STYLE_TAGS.map((tag) => (
+                  <option key={tag} value={tag}>{tag}</option>
+                ))}
+              </select>
             </label>
-            <label className="block">
-              <span className="text-xs text-muted-foreground">רף מלאי נמוך</span>
-              <input type="number" min={0} step={1} inputMode="numeric" value={lowStock}
-                onChange={(e) => setLowStock(e.target.value)} className={fieldCls("lowStock")} />
-              {err("lowStock")}
-            </label>
-          </div>
-          <p className="text-[11px] text-muted-foreground">
-            כמות 0 = אזל מהמלאי. כשהכמות יורדת עד הרף — יופיע סימון “מלאי נמוך” בטבלת המוצרים.
-          </p>
 
-          <fieldset>
-            <legend className="text-xs text-muted-foreground">
-              פורמט היצירה <span className="text-rose-gold">*</span>
-            </legend>
-            <div className="mt-1 grid grid-cols-2 gap-2">
-              {ORIENTATIONS.map((o) => (
-                <label
-                  key={o.id}
-                  className={`flex cursor-pointer items-center gap-2 rounded-xl border-2 px-3 py-2.5 text-sm transition ${
-                    orientation === o.id ? "border-rose-gold bg-rose-gold/10 text-rose-gold" : "border-border hover:border-rose-gold/50"
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="orientation"
-                    value={o.id}
-                    checked={orientation === o.id}
-                    onChange={() => pickOrientation(o.id)}
-                    required
-                    className="h-4 w-4 accent-rose-gold"
-                  />
-                  <span aria-hidden className="block w-6 rounded border border-current opacity-70" style={{ aspectRatio: o.ratio }} />
-                  <span>{o.label}</span>
-                </label>
-              ))}
+            <label className="block">
+              <span className="text-xs font-medium text-ink-secondary">מק״ט (SKU)</span>
+              <input
+                value={sku}
+                onChange={(e) => setSku(e.target.value)}
+                dir="ltr"
+                placeholder="YLB-MOD-001"
+                className="mt-1 h-10 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none focus:border-bronze"
+              />
+            </label>
+
+            <label className="block">
+              <span className="text-xs font-medium text-ink-secondary">קטגוריה</span>
+              <select
+                value={categoryId}
+                onChange={(e) => setCategoryId(e.target.value)}
+                className="mt-1 h-10 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none focus:border-bronze"
+              >
+                <option value="">— ללא קטגוריה —</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}{!c.is_active ? " (מוסתר)" : ""}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="block">
+              <span className="text-xs font-medium text-ink-secondary">תיאור</span>
+              <textarea
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                rows={3}
+                className="mt-1 w-full resize-none border border-hairline bg-gallery-canvas p-3 text-sm outline-none focus:border-bronze"
+              />
+            </label>
+
+            <div className="grid grid-cols-2 gap-3">
+              <label className="block">
+                <span className="text-xs font-medium text-ink-secondary">כמות במלאי</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  value={stockQty}
+                  onChange={(e) => setStockQty(e.target.value)}
+                  className={fieldCls("stockQty")}
+                />
+                {err("stockQty")}
+              </label>
+              <label className="block">
+                <span className="text-xs font-medium text-ink-secondary">רף מלאי נמוך</span>
+                <input
+                  type="number"
+                  min={0}
+                  step={1}
+                  inputMode="numeric"
+                  value={lowStock}
+                  onChange={(e) => setLowStock(e.target.value)}
+                  className={fieldCls("lowStock")}
+                />
+                {err("lowStock")}
+              </label>
             </div>
-            {err("orientation")}
-            <p className="mt-1 text-[11px] text-muted-foreground">
-              מאפיין קבוע של היצירה — קובע באיזו קולקציה היא מוצגת (מרובעות / מלבניות) ואילו מידות זמינות. לא ניתן לבחור בשניהם.
-            </p>
-          </fieldset>
 
-          {orientation === "rectangle" && (
-            <div>
-              <span className="text-xs text-muted-foreground">מצב תצוגת תמונה</span>
+            <fieldset>
+              <legend className="text-xs font-medium text-ink-secondary">פורמט היצירה *</legend>
               <div className="mt-1 grid grid-cols-2 gap-2">
-                {DISPLAY_MODES.filter((m) => allowedModes.includes(m.id)).map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setDisplayMode(m.id)}
-                    aria-pressed={effectiveMode === m.id}
-                    className={`rounded-xl border-2 px-2 py-2 text-xs transition ${
-                      effectiveMode === m.id ? "border-rose-gold bg-rose-gold/10 text-rose-gold" : "border-border hover:border-rose-gold/50"
+                {ORIENTATIONS.map((o) => (
+                  <label
+                    key={o.id}
+                    className={`flex min-h-11 cursor-pointer items-center gap-2 border px-3 text-sm transition-colors ${
+                      orientation === o.id ? "border-obsidian bg-gallery-surface font-medium dark:border-bronze" : "border-hairline hover:border-bronze"
                     }`}
                   >
-                    <span
-                      aria-hidden
-                      className="mx-auto mb-1.5 block w-8 rounded border border-current opacity-70"
-                      style={{ aspectRatio: m.ratio }}
+                    <input
+                      type="radio"
+                      name="orientation"
+                      value={o.id}
+                      checked={orientation === o.id}
+                      onChange={() => pickOrientation(o.id)}
+                      required
+                      className="h-4 w-4 accent-bronze"
                     />
-                    {m.label}
-                  </button>
+                    <span aria-hidden="true" className="block w-5 border border-current opacity-70" style={{ aspectRatio: o.ratio }} />
+                    <span>{o.label}</span>
+                  </label>
                 ))}
               </div>
-              <p className="mt-1 text-[11px] text-muted-foreground">
-                יחס התמונה בכל הגלריות באתר — התמונה תמיד מוצגת במלואה ללא חיתוך.
-              </p>
-            </div>
-          )}
+              {err("orientation")}
+            </fieldset>
 
+            {orientation === "rectangle" && (
+              <div>
+                <span className="text-xs font-medium text-ink-secondary">יחס תצוגה</span>
+                <div className="mt-1 grid grid-cols-2 gap-2">
+                  {DISPLAY_MODES.filter((m) => allowedModes.includes(m.id)).map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setDisplayMode(m.id)}
+                      aria-pressed={effectiveMode === m.id}
+                      className={`border px-2 py-2 text-xs transition-colors ${
+                        effectiveMode === m.id ? "border-obsidian bg-gallery-surface font-medium dark:border-bronze" : "border-hairline hover:border-bronze"
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
-          <label className="flex items-center gap-2">
-            <input type="checkbox" checked={bestSeller} onChange={(e) => setBestSeller(e.target.checked)}
-              className="h-4 w-4 accent-rose-gold" />
-            <span>סמן כרב מכר</span>
-          </label>
+            <label className="flex cursor-pointer items-center gap-2 pt-1">
+              <input
+                type="checkbox"
+                checked={bestSeller}
+                onChange={(e) => setBestSeller(e.target.checked)}
+                className="h-4 w-4 accent-bronze"
+              />
+              <span>הצג כנבחר הגלריה / רב מכר</span>
+            </label>
+          </div>
         </div>
-        </div>
 
-        {/* Sticky action bar */}
-        <div className="shrink-0 border-t border-border/40 bg-background/80 px-6 py-4 backdrop-blur">
+        <div className="shrink-0 border-t border-hairline bg-gallery-surface px-6 py-4">
           <div className="flex gap-2">
-            <button onClick={saveAndClose} disabled={saving}
-              className="flex-1 rounded-full btn-rose py-3 font-semibold hover:btn-rose-hover disabled:opacity-50">
-              {saving ? "שומר…" : isNew ? "צור מוצר" : "שמור שינויים"}
+            <button
+              type="button"
+              onClick={saveAndClose}
+              disabled={saving}
+              className="signature-btn signature-btn-primary flex-1 disabled:opacity-50"
+            >
+              {saving ? "שומר…" : isNew ? "יצירת מוצר" : "שמירת שינויים"}
             </button>
-            <button onClick={requestClose} className="rounded-full border border-border px-6 py-3 text-sm hover:bg-secondary">
+            <button type="button" onClick={requestClose} className="signature-btn signature-btn-secondary">
               ביטול
             </button>
           </div>
-          {dirty && <p className="mt-2 text-[11px] text-muted-foreground">יש שינויים שלא נשמרו.</p>}
+          {dirty && <p className="mt-2 text-[11px] text-bronze">יש שינויים שלא נשמרו.</p>}
         </div>
 
         {confirmClose && (
-          <div className="absolute inset-0 z-10 grid place-items-center bg-background/80 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-sm rounded-2xl glass-strong p-5 text-center">
-              <h3 className="font-serif text-xl">יש שינויים שלא נשמרו</h3>
-              <p className="mt-2 text-sm text-muted-foreground">מה לעשות עם השינויים שביצעת?</p>
+          <div className="absolute inset-0 z-10 grid place-items-center bg-obsidian/55 p-4 backdrop-blur-[2px]">
+            <div className="w-full max-w-sm border border-hairline bg-gallery-elevated p-6 text-center">
+              <h3 className="font-display text-xl text-foreground">יש שינויים שלא נשמרו</h3>
+              <p className="mt-2 text-sm text-muted-foreground">מה לעשות עם השינויים?</p>
               <div className="mt-5 space-y-2">
-                <button onClick={() => { setConfirmClose(false); void saveAndClose(); }} disabled={saving}
-                  className="w-full rounded-full btn-rose py-3 text-sm font-semibold disabled:opacity-50">
+                <button type="button" onClick={() => { setConfirmClose(false); void saveAndClose(); }} disabled={saving} className="signature-btn signature-btn-primary w-full">
                   שמור וצא
                 </button>
-                <button onClick={onClose}
-                  className="w-full rounded-full border border-destructive/50 py-3 text-sm text-destructive hover:bg-destructive/10">
+                <button type="button" onClick={onClose} className="w-full min-h-11 border border-destructive/50 text-sm text-destructive hover:bg-destructive/10">
                   צא בלי לשמור
                 </button>
-                <button onClick={() => setConfirmClose(false)}
-                  className="w-full rounded-full border border-border py-3 text-sm hover:bg-secondary">
+                <button type="button" onClick={() => setConfirmClose(false)} className="signature-btn signature-btn-secondary w-full">
                   המשך לערוך
                 </button>
               </div>

@@ -11,6 +11,23 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-2xl: calc(var(--radius) + 8px);
   --radius-3xl: calc(var(--radius) + 12px);
+
+  /* Quiet Luxury Architectural Gallery tokens */
+  --color-gallery-canvas: var(--gallery-canvas);
+  --color-gallery-surface: var(--gallery-surface);
+  --color-gallery-elevated: var(--gallery-elevated);
+  --color-obsidian: var(--obsidian);
+  --color-obsidian-soft: var(--obsidian-soft);
+  --color-ink-primary: var(--ink-primary);
+  --color-ink-secondary: var(--ink-secondary);
+  --color-ink-muted: var(--ink-muted);
+  --color-bronze: var(--bronze);
+  --color-bronze-hover: var(--bronze-hover);
+  --color-bronze-tint: var(--bronze-tint);
+  --color-hairline: var(--hairline);
+  --color-success: var(--success);
+
+  /* Semantic aliases mapped cleanly across existing UI primitives */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -30,323 +47,425 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-rose-gold: var(--rose-gold);
-  --color-rose-gold-soft: var(--rose-gold-soft);
+  --color-rose-gold: var(--bronze);
+  --color-rose-gold-soft: var(--bronze-tint);
   --color-champagne: var(--champagne);
-  --color-royal: var(--royal);
-  --color-crystal: var(--crystal);
-  --font-serif: var(--font-serif);
-  --font-serif-he: var(--font-serif-he);
-  --font-sans: var(--font-sans);
+
+  /* Typography — Hebrew-first */
+  --font-display: "Frank Ruhl Libre", "David Libre", Georgia, serif;
+  --font-serif: var(--font-display);
+  --font-serif-he: var(--font-display);
+  --font-sans: "Heebo", "Assistant", system-ui, -apple-system, sans-serif;
+
+  /* Motion Curves (Emil Kowalski / V1.2) */
+  --ease-out-quart: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-tactile: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-/* LIGHT MODE (Day) — default: pearl white marble with chrome rose-gold */
+/* LIGHT MODE — Default Architectural Gallery plaster palette (dual WCAG 2.2 AA + APCA) */
 :root {
-  --radius: 0.75rem;
+  --radius: 0.25rem;
 
-  --background: oklch(0.985 0.004 80);
-  --foreground: oklch(0.18 0.01 60);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.18 0.01 60);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.18 0.01 60);
+  --gallery-canvas: oklch(0.985 0.004 80);
+  --gallery-surface: oklch(0.962 0.006 78);
+  --gallery-elevated: oklch(0.996 0.002 80);
+  --obsidian: oklch(0.16 0.01 60);
+  --obsidian-soft: oklch(0.22 0.01 60);
 
-  --primary: oklch(0.62 0.13 30);
-  --primary-foreground: oklch(0.99 0 0);
+  --ink-primary: oklch(0.18 0.01 60);
+  --ink-secondary: oklch(0.40 0.012 65);
+  --ink-muted: oklch(0.46 0.012 65);
 
-  --secondary: oklch(0.95 0.008 60);
-  --secondary-foreground: oklch(0.18 0.01 60);
-  --muted: oklch(0.94 0.006 70);
-  --muted-foreground: oklch(0.42 0.012 60);
-  --accent: oklch(0.88 0.06 40);
-  --accent-foreground: oklch(0.18 0.01 60);
-  --destructive: oklch(0.58 0.22 25);
-  --destructive-foreground: oklch(0.99 0 0);
-  --border: oklch(0.62 0.13 30 / 22%);
-  --input: oklch(0.96 0.006 70);
-  --ring: oklch(0.62 0.13 30);
+  /* Brushed bronze/champagne tuned to >= 4.5:1 against gallery canvas */
+  --bronze: oklch(0.46 0.095 55);
+  --bronze-hover: oklch(0.38 0.095 55);
+  --bronze-tint: oklch(0.94 0.024 68);
+  --champagne: oklch(0.93 0.032 76);
 
-  --rose-gold: oklch(0.66 0.12 32);
-  --rose-gold-soft: oklch(0.82 0.08 38);
-  --champagne: oklch(0.92 0.045 75);
-  --royal: oklch(0.38 0.18 265);
-  --crystal: oklch(0.55 0.20 350);
+  --hairline: oklch(0.87 0.008 75);
+  --success: oklch(0.45 0.12 150);
 
-  /* Chrome rose gold — multi-stop metallic */
-  --gradient-rose: linear-gradient(
-    135deg,
-    oklch(0.92 0.05 40) 0%,
-    oklch(0.72 0.13 28) 22%,
-    oklch(0.55 0.14 25) 45%,
-    oklch(0.78 0.12 35) 65%,
-    oklch(0.95 0.04 45) 85%,
-    oklch(0.62 0.13 30) 100%
-  );
-  --gradient-chrome: linear-gradient(
-    135deg,
-    #f8d7c4 0%,
-    #c98c75 18%,
-    #8a4a3a 38%,
-    #e8b39a 55%,
-    #faf0e8 72%,
-    #b67260 100%
-  );
-  --gradient-royal: linear-gradient(135deg, oklch(0.45 0.20 265), oklch(0.30 0.18 280));
-  --gradient-crystal: linear-gradient(135deg, oklch(0.65 0.22 350), oklch(0.48 0.20 340));
-  --gradient-dark: linear-gradient(180deg, oklch(0.98 0.004 80), oklch(0.94 0.006 70));
-  --shadow-glow: 0 20px 60px -20px oklch(0.62 0.13 30 / 0.45),
-                 0 0 0 1px oklch(0.62 0.13 30 / 0.15);
-  --shadow-elegant: 0 12px 40px -12px oklch(0.30 0.05 30 / 0.18);
+  --background: var(--gallery-canvas);
+  --foreground: var(--ink-primary);
+  --card: var(--gallery-elevated);
+  --card-foreground: var(--ink-primary);
+  --popover: var(--gallery-elevated);
+  --popover-foreground: var(--ink-primary);
 
-  --font-serif: "Playfair Display", "Cormorant Garamond", ui-serif, serif;
-  --font-serif-he: "Frank Ruhl Libre", "David Libre", "Playfair Display", ui-serif, serif;
-  --font-sans: "Heebo", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --primary: var(--bronze);
+  --primary-foreground: oklch(0.99 0.003 80);
+
+  --secondary: var(--gallery-surface);
+  --secondary-foreground: var(--ink-primary);
+  --muted: var(--gallery-surface);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--bronze-tint);
+  --accent-foreground: var(--ink-primary);
+  --destructive: oklch(0.48 0.17 25);
+  --destructive-foreground: oklch(0.99 0.003 80);
+  --border: var(--hairline);
+  --input: var(--gallery-surface);
+  --ring: var(--bronze);
+
+  --rose-gold: var(--bronze);
+  --rose-gold-soft: var(--bronze-tint);
+
+  --shadow-elegant: 0 18px 48px -24px oklch(0.20 0.02 60 / 0.16);
+  --shadow-artwork: 0 24px 60px -22px oklch(0.18 0.02 60 / 0.28),
+                    0 4px 12px -4px oklch(0.18 0.02 60 / 0.12);
+
+  --font-display: "Frank Ruhl Libre", "David Libre", Georgia, serif;
+  --font-serif: var(--font-display);
+  --font-serif-he: var(--font-display);
+  --font-sans: "Heebo", "Assistant", system-ui, -apple-system, sans-serif;
 }
 
-/* DARK MODE (Night) — deep luxury with glowing crystal accents */
+/* DARK MODE — Calibrated Obsidian (never pure #000000 to prevent halation) */
 .dark {
-  --background: oklch(0.14 0.008 60);
-  --foreground: oklch(0.98 0.005 60);
-  --card: oklch(0.19 0.01 60);
-  --card-foreground: oklch(0.98 0.005 60);
-  --popover: oklch(0.17 0.01 60);
-  --popover-foreground: oklch(0.98 0.005 60);
+  --gallery-canvas: oklch(0.16 0.01 60);
+  --gallery-surface: oklch(0.20 0.01 60);
+  --gallery-elevated: oklch(0.23 0.01 60);
+  --obsidian: oklch(0.13 0.008 60);
+  --obsidian-soft: oklch(0.19 0.01 60);
 
-  --primary: oklch(0.80 0.10 38);
-  --primary-foreground: oklch(0.14 0.008 60);
+  --ink-primary: oklch(0.96 0.006 80);
+  --ink-secondary: oklch(0.80 0.012 75);
+  --ink-muted: oklch(0.70 0.012 72);
 
-  --secondary: oklch(0.24 0.01 60);
-  --secondary-foreground: oklch(0.98 0.005 60);
-  --muted: oklch(0.22 0.008 60);
-  --muted-foreground: oklch(0.74 0.015 60);
-  --accent: oklch(0.86 0.06 50);
-  --accent-foreground: oklch(0.14 0.008 60);
-  --destructive: oklch(0.58 0.22 25);
-  --destructive-foreground: oklch(0.98 0 0);
-  --border: oklch(0.80 0.10 38 / 28%);
-  --input: oklch(0.26 0.01 60);
-  --ring: oklch(0.80 0.10 38);
+  --bronze: oklch(0.76 0.088 68);
+  --bronze-hover: oklch(0.83 0.082 70);
+  --bronze-tint: oklch(0.26 0.028 65);
+  --champagne: oklch(0.30 0.03 70);
 
-  --rose-gold: oklch(0.82 0.10 40);
-  --rose-gold-soft: oklch(0.88 0.06 45);
-  --champagne: oklch(0.92 0.045 75);
-  --royal: oklch(0.72 0.18 265);
-  --crystal: oklch(0.78 0.22 350);
+  --hairline: oklch(0.30 0.01 65);
+  --success: oklch(0.68 0.12 150);
 
-  --gradient-rose: linear-gradient(
-    135deg,
-    oklch(0.96 0.04 50) 0%,
-    oklch(0.82 0.12 35) 22%,
-    oklch(0.62 0.14 28) 45%,
-    oklch(0.86 0.11 40) 65%,
-    oklch(0.98 0.03 50) 85%,
-    oklch(0.72 0.13 32) 100%
-  );
-  --gradient-chrome: linear-gradient(
-    135deg,
-    #fde6d5 0%,
-    #d89c84 18%,
-    #9a5a48 38%,
-    #f0c4ab 55%,
-    #fff5ec 72%,
-    #c88474 100%
-  );
-  --gradient-royal: linear-gradient(135deg, oklch(0.62 0.22 265), oklch(0.42 0.20 280));
-  --gradient-crystal: linear-gradient(135deg, oklch(0.75 0.24 350), oklch(0.55 0.22 340));
-  --gradient-dark: linear-gradient(180deg, oklch(0.18 0.008 60), oklch(0.12 0.008 60));
-  --shadow-glow: 0 20px 60px -20px oklch(0.82 0.10 40 / 0.5),
-                 0 0 0 1px oklch(0.82 0.10 40 / 0.25);
-  --shadow-elegant: 0 12px 40px -12px oklch(0 0 0 / 0.7);
+  --background: var(--gallery-canvas);
+  --foreground: var(--ink-primary);
+  --card: var(--gallery-elevated);
+  --card-foreground: var(--ink-primary);
+  --popover: var(--gallery-elevated);
+  --popover-foreground: var(--ink-primary);
+
+  --primary: var(--bronze);
+  --primary-foreground: oklch(0.16 0.01 60);
+
+  --secondary: var(--gallery-surface);
+  --secondary-foreground: var(--ink-primary);
+  --muted: var(--gallery-surface);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--bronze-tint);
+  --accent-foreground: var(--ink-primary);
+  --destructive: oklch(0.66 0.18 25);
+  --destructive-foreground: oklch(0.15 0.01 60);
+  --border: var(--hairline);
+  --input: var(--gallery-surface);
+  --ring: var(--bronze);
+
+  --rose-gold: var(--bronze);
+  --rose-gold-soft: var(--bronze-tint);
+
+  --shadow-elegant: 0 20px 56px -24px oklch(0.08 0.01 60 / 0.65);
+  --shadow-artwork: 0 28px 68px -22px oklch(0.06 0.01 60 / 0.78),
+                    0 6px 16px -6px oklch(0.06 0.01 60 / 0.45);
 }
 
 @layer base {
   * { border-color: var(--color-border); }
-  html { direction: rtl; }
+  html {
+    direction: rtl;
+    scroll-behavior: smooth;
+    background-color: var(--background);
+    color: var(--foreground);
+  }
   body {
     background-color: var(--color-background);
     color: var(--color-foreground);
     font-family: var(--font-sans);
+    font-size: clamp(1rem, 0.96rem + 0.15vw, 1.0625rem);
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
-    background-image:
-      radial-gradient(at 82% -8%, color-mix(in oklab, var(--rose-gold) 14%, transparent) 0px, transparent 55%),
-      radial-gradient(at 0% 100%, color-mix(in oklab, var(--rose-gold) 10%, transparent) 0px, transparent 55%);
-    background-attachment: fixed;
-    transition: background-color .4s ease, color .4s ease;
     overflow-x: clip;
   }
-  h1, h2, h3, h4, .font-serif {
-    font-family: var(--font-serif-he);
-    font-weight: 700;
+  h1, h2, h3, h4, .font-serif, .font-display {
+    font-family: var(--font-display);
+    font-style: normal;
     letter-spacing: -0.015em;
   }
-  h1 { font-weight: 800; }
+  h1 {
+    font-weight: 500;
+    line-height: 1.08;
+    font-size: clamp(2.25rem, 1.5rem + 3vw, 4rem);
+  }
+  h2 {
+    font-weight: 500;
+    line-height: 1.15;
+  }
+  /* Native SI 5568 high-contrast keyboard focus ring */
+  :is(a, button, input, select, textarea, [tabindex]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+  /* Never italicize Hebrew */
+  :lang(he) em, :lang(he) i {
+    font-style: normal;
+  }
 }
 
+/* Fluid accessible display utilities (rem-based clamp for 200% zoom) */
+@utility text-display-hero {
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 1.5rem + 3.2vw, 4.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+@utility text-display-section {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  font-weight: 500;
+}
+@utility tabular-nums-bidi {
+  font-variant-numeric: tabular-nums;
+  unicode-bidi: isolate;
+}
+
+/* Quiet Luxury gallery surface primitives (replaces legacy blur glassmorphism) */
+@utility gallery-panel {
+  background-color: var(--gallery-elevated);
+  border: 1px solid var(--hairline);
+}
+@utility gallery-recessed {
+  background-color: var(--gallery-surface);
+  border: 1px solid var(--hairline);
+}
+
+/* Backwards-compatible semantic utilities restyled for Quiet Luxury */
 @utility glass {
-  background: color-mix(in oklab, var(--card) 60%, transparent);
-  backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid color-mix(in oklab, var(--rose-gold) 26%, transparent);
-  box-shadow:
-    inset 0 1px 0 color-mix(in oklab, white 22%, transparent),
-    0 8px 28px -16px color-mix(in oklab, var(--rose-gold) 35%, transparent);
+  background-color: var(--gallery-elevated);
+  border: 1px solid var(--hairline);
 }
 @utility glass-strong {
-  background: color-mix(in oklab, var(--background) 78%, transparent);
-  backdrop-filter: blur(24px) saturate(170%);
-  border-bottom: 1px solid color-mix(in oklab, var(--rose-gold) 28%, transparent);
+  background-color: color-mix(in oklab, var(--gallery-canvas) 94%, transparent);
+  backdrop-filter: blur(10px);
+  border-block-end: 1px solid var(--hairline);
 }
 @utility text-gradient-rose {
-  background: var(--gradient-chrome);
-  background-size: 200% 200%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: 0 1px 0 color-mix(in oklab, var(--rose-gold) 12%, transparent);
-  animation: chrome-shimmer 8s ease-in-out infinite;
-}
-@utility text-gradient-royal {
-  background: var(--gradient-royal);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-}
-@utility text-gradient-crystal {
-  background: var(--gradient-crystal);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: var(--bronze);
 }
 @utility btn-rose {
-  position: relative;
-  background: var(--gradient-chrome);
-  background-size: 200% 200%;
-  color: #2a1410;
-  font-weight: 700;
-  box-shadow: var(--shadow-glow);
-  transition: transform .25s ease, box-shadow .25s ease, filter .25s ease, background-position .6s ease;
-  isolation: isolate;
+  background-color: var(--obsidian);
+  color: oklch(0.985 0.004 80);
+  border: 1px solid var(--obsidian);
+  font-weight: 500;
+  transition:
+    background-color 220ms var(--ease-out-quart),
+    border-color 220ms var(--ease-out-quart),
+    transform 140ms var(--ease-out-quart);
+}
+.dark .btn-rose {
+  background-color: var(--bronze);
+  color: var(--obsidian);
+  border-color: var(--bronze);
 }
 @utility btn-rose-hover {
-  transform: translateY(-1px);
-  filter: brightness(1.08) saturate(1.1);
-  background-position: 100% 100%;
+  background-color: var(--bronze);
+  border-color: var(--bronze);
+  color: oklch(0.99 0.003 80);
 }
-@utility diamond-border {
+.dark .btn-rose-hover {
+  background-color: var(--bronze-hover);
+  border-color: var(--bronze-hover);
+  color: var(--obsidian);
+}
+.btn-rose:active {
+  transform: scale(0.97);
+}
+
+/* Signature button subtle sheen/tactile interaction */
+.signature-btn {
   position: relative;
-  border-radius: var(--radius-xl);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  min-height: 3rem;
+  padding-inline: 1.75rem;
+  border-radius: 2px;
+  font-weight: 500;
+  transition:
+    transform 160ms var(--ease-out-quart),
+    background-color 220ms var(--ease-out-quart),
+    color 220ms var(--ease-out-quart),
+    border-color 220ms var(--ease-out-quart);
 }
-@utility diamond-border-after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: var(--gradient-chrome);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-          mask-composite: exclude;
-  pointer-events: none;
-  opacity: .85;
+.signature-btn:active {
+  transform: scale(0.97);
 }
-@utility sparkle {
+.signature-btn-primary {
+  background-color: var(--obsidian);
+  color: oklch(0.985 0.004 80);
+  border: 1px solid var(--obsidian);
+}
+.signature-btn-primary:hover {
+  background-color: var(--bronze);
+  border-color: var(--bronze);
+  color: oklch(0.99 0.003 80);
+}
+.dark .signature-btn-primary {
+  background-color: var(--bronze);
+  color: var(--obsidian);
+  border-color: var(--bronze);
+}
+.dark .signature-btn-primary:hover {
+  background-color: var(--bronze-hover);
+  border-color: var(--bronze-hover);
+}
+.signature-btn-secondary {
+  background-color: transparent;
+  color: var(--foreground);
+  border: 1px solid var(--hairline);
+}
+.signature-btn-secondary:hover {
+  border-color: var(--bronze);
+  color: var(--bronze);
+}
+
+/* Dynamic glass specular sheen for PDP Studio View */
+.glass-specular-stage {
   position: relative;
   overflow: hidden;
 }
-@utility sparkle-after {
+.glass-specular-overlay {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  opacity: 0.22;
+  background: linear-gradient(
+    118deg,
+    transparent 24%,
+    oklch(0.99 0.005 80 / 0.55) 45%,
+    oklch(0.99 0.005 80 / 0.08) 54%,
+    transparent 74%
+  );
+  transform: translate3d(var(--sheen-x, 0%), var(--sheen-y, 0%), 0);
+  transition: transform 280ms var(--ease-out-quart), opacity 240ms var(--ease-out-quart);
+}
+
+/* RTL right-to-left shimmer skeleton */
+@keyframes shimmer-rtl {
+  0% { transform: translateX(100%); }
+  100% { transform: translateX(-100%); }
+}
+.skeleton-rtl {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--gallery-surface);
+}
+.skeleton-rtl::after {
   content: "";
   position: absolute;
   inset: 0;
   background: linear-gradient(
-    115deg,
-    transparent 30%,
-    color-mix(in oklab, white 55%, transparent) 48%,
-    color-mix(in oklab, white 80%, transparent) 50%,
-    color-mix(in oklab, white 55%, transparent) 52%,
-    transparent 70%
+    270deg,
+    transparent 0%,
+    color-mix(in oklab, var(--gallery-elevated) 75%, transparent) 50%,
+    transparent 100%
   );
-  transform: translateX(-120%);
-  animation: sparkle-sweep 5s ease-in-out infinite;
-  pointer-events: none;
-  mix-blend-mode: overlay;
+  animation: shimmer-rtl 1.6s var(--ease-out-quart) infinite;
 }
 
-@keyframes chrome-shimmer {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-@keyframes sparkle-sweep {
-  0% { transform: translateX(-120%); }
-  60% { transform: translateX(120%); }
-  100% { transform: translateX(120%); }
+/* View Transition API morph timing */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-out-quart);
 }
 
-/* High-contrast accessibility mode */
-.a11y-contrast {
-  filter: contrast(1.3) saturate(1.15);
-}
-.a11y-readable * {
-  font-family: "Heebo", "Arial", sans-serif !important;
-  letter-spacing: 0.01em;
+/* CSS Scroll-Driven Reveal (0KB JS progressive enhancement) */
+@supports (animation-timeline: view()) {
+  @keyframes gallery-fade-rise {
+    from {
+      opacity: 0.01;
+      transform: translateY(14px) scale(0.98);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .scroll-reveal-css {
+    animation: gallery-fade-rise linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 22%;
+  }
 }
 
-/* Smooth scrolling site-wide (honors reduced motion) */
-html { scroll-behavior: smooth; }
-@media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
-  .reveal { opacity: 1 !important; transform: none !important; }
-}
-
-/* Scroll reveal */
+/* Keep scroll-reveal fallback safe */
 .reveal {
   opacity: 1;
   transform: none;
-  transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transition: opacity 280ms var(--ease-out-quart), transform 280ms var(--ease-out-quart);
 }
-.js .reveal { opacity: 0; transform: translateY(24px); will-change: opacity, transform; }
+.js .reveal { opacity: 0; transform: translateY(12px); }
 .js .reveal-in { opacity: 1; transform: none; }
 
-.floating-control {
-  bottom: max(1rem, env(safe-area-inset-bottom));
-}
-@media (min-width: 640px) {
-  .floating-control { bottom: max(1.5rem, env(safe-area-inset-bottom)); }
-  .back-to-top-control { bottom: max(6rem, calc(1.5rem + env(safe-area-inset-bottom))); }
-}
-
 /* Shrinking sticky header */
-.site-header { transition: padding 0.3s ease, backdrop-filter 0.3s ease, background-color 0.3s ease; }
-.site-header.is-scrolled { box-shadow: 0 4px 24px -12px color-mix(in oklab, var(--rose-gold) 40%, transparent); }
-.site-header.is-scrolled .site-header-inner { height: 3.5rem; }
+.site-header {
+  transition: background-color 220ms var(--ease-out-quart), border-color 220ms var(--ease-out-quart);
+}
+.site-header.is-scrolled .site-header-inner { height: 3.75rem; }
 @media (min-width: 768px) {
-  .site-header.is-scrolled .site-header-inner { height: 4rem; }
+  .site-header.is-scrolled .site-header-inner { height: 4.25rem; }
 }
 
-/* Elegant link underline animation */
+/* Logical link underline animation */
 .link-underline { position: relative; }
 .link-underline::after {
-  content: ""; position: absolute; inset-inline: 0; bottom: -2px; height: 1px;
-  background: var(--rose-gold); transform: scaleX(0); transform-origin: right;
-  transition: transform 0.35s ease;
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -2px;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: inline-start;
+  transition: transform 240ms var(--ease-out-quart);
 }
-.link-underline:hover::after { transform: scaleX(1); transform-origin: left; }
+.link-underline:hover::after { transform: scaleX(1); }
 
-/* Visible native scrollbar — used where overlay/auto-hidden scrollbars are unacceptable */
+/* Floating controls — safe logical bottom clearance */
+.floating-control {
+  inset-block-end: max(1rem, env(safe-area-inset-bottom));
+}
+@media (min-width: 640px) {
+  .floating-control { inset-block-end: max(1.5rem, env(safe-area-inset-bottom)); }
+  .back-to-top-control { inset-block-end: max(5.5rem, calc(1.5rem + env(safe-area-inset-bottom))); }
+}
+
+/* Visible native scrollbar */
 @utility visible-scrollbar {
   scrollbar-width: auto;
   scrollbar-color: var(--color-muted-foreground) var(--color-muted);
-  &::-webkit-scrollbar {
-    width: 12px;
-    height: 12px;
-  }
-  &::-webkit-scrollbar-track {
-    background: var(--color-muted);
-    border-radius: 6px;
-  }
+  &::-webkit-scrollbar { width: 10px; height: 10px; }
+  &::-webkit-scrollbar-track { background: var(--color-muted); }
   &::-webkit-scrollbar-thumb {
     background: var(--color-muted-foreground);
-    border-radius: 6px;
-    border: 3px solid var(--color-muted);
+    border: 2px solid var(--color-muted);
   }
+}
+
+/* Respect prefers-reduced-motion globally */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .reveal, .js .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  .scroll-reveal-css { animation: none !important; }
+  .skeleton-rtl::after { animation: none !important; }
+  .glass-specular-overlay { transition: none !important; transform: none !important; }
+  .signature-btn, .btn-rose, .link-underline::after { transition: none !important; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0ms !important; }
 }
 
 /* Isolated suspension palette: never changes the preserved store's theme. */
@@ -408,4 +527,3 @@ html { scroll-behavior: smooth; }
   .suspension-screen a, .suspension-cta svg { transition: none; }
   .suspension-screen a:hover, .suspension-cta:hover svg { transform: none; }
 }
-

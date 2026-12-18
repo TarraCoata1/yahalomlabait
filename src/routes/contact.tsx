@@ -24,7 +24,7 @@ export const Route = createFileRoute("/contact")({
             name: "יהלום לבית",
             alternateName: "יהלום לבית",
             telephone: "+972-53-320-6500",
-            email: "moshemalkaa@gmail.com",
+            email: "info@yahalom-la-bait.com",
             url: "https://www.yahalom-la-bait.com",
             priceRange: "₪₪₪",
             address: {
@@ -89,7 +89,7 @@ function Contact() {
         <aside className="space-y-4">
           {[
             { i: Phone, t: "טלפון", d: "053-320-6500", href: "tel:0533206500" },
-            { i: Mail, t: "אימייל", d: "moshemalkaa@gmail.com", href: "mailto:moshemalkaa@gmail.com" },
+            { i: Mail, t: "אימייל", d: "info@yahalom-la-bait.com", href: "mailto:info@yahalom-la-bait.com" },
             { i: MapPin, t: "מיקום", d: "מודיעין, ישראל" },
             { i: Clock, t: "שעות פעילות", d: "א'–ה' · 10:00–18:00" },
           ].map((c) => {

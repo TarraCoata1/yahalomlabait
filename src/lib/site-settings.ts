@@ -1,6 +1,15 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
+import {
+  BRAND_INFO,
+  CUSTOM_SURCHARGE_ILS,
+  FREE_SHIPPING_THRESHOLD_ILS,
+  INSTALLATION_LARGE_ILS,
+  INSTALLATION_STANDARD_ILS,
+  LEAD_TIME_TEXT,
+  SHIPPING_FEE_ILS,
+} from "@/data/pricing";
 
 export type PaymentMethodConfig = {
   id: "bank_transfer" | "bit" | "cash" | "online" | string;
@@ -9,12 +18,25 @@ export type PaymentMethodConfig = {
   instructions?: string;
 };
 
+export type HeroConfig = {
+  eyebrow?: string;
+  headline?: string;
+  headlineAccent?: string;
+  subtitle?: string;
+  primaryCtaLabel?: string;
+  secondaryCtaLabel?: string;
+  imageUrl?: string;
+};
+
+export type FaqItemConfig = {
+  q: string;
+  a: string;
+};
+
 export type SiteSettings = {
-  // Meta / social
   site_title: string;
   site_description: string;
   social_image_url: string;
-  // Business
   company_name: string;
   logo_url: string;
   contact_email: string;
@@ -23,18 +45,15 @@ export type SiteSettings = {
   address: string;
   google_maps_url: string;
   google_business_url: string;
-  // Socials
   facebook_url: string;
   instagram_url: string;
   tiktok_url: string;
   youtube_url: string;
-  // Marketing / verification
   ga4_measurement_id: string;
   gtm_container_id: string;
   facebook_pixel_id: string;
   gsc_verification: string;
   business_hours: NonNullable<Json>;
-  // Fulfillment
   pickup_enabled: boolean;
   pickup_address: string;
   pickup_instructions: string;
@@ -42,24 +61,32 @@ export type SiteSettings = {
   large_size_install_note: string;
   show_warranty: boolean;
   payment_methods: PaymentMethodConfig[];
+  // Dynamic pricing & storefront overrides (optional columns — fallback to src/data/pricing.ts)
+  shipping_fee_ils: number;
+  free_shipping_threshold_ils: number;
+  installation_standard_ils: number;
+  installation_large_ils: number;
+  custom_surcharge_ils: number;
+  hero_config: HeroConfig;
+  faq_items: FaqItemConfig[];
 };
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
-  site_title: "יהלום לבית | תמונות זכוכית יוקרתית ואמנות פרימיום לבית",
+  site_title: "יהלום לבית | תמונות זכוכית מחוסמת ואמנות קיר פרימיום",
   site_description:
-    "יהלום לבית — קולקציית תמונות זכוכית מחוסמת אקסטרה קליר בהדפסה דיגיטלית ברמת גלריה. אמנות מודרנית, נופים, יודאיקה ועיצוב אישי, תוצרת ישראל, משלוח מבוטח.",
+    "תמונות זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסה דיגיטלית UV ברמת גלריה. ייצור ישראלי במודיעין, משלוח מבוטח לכל הארץ ועיצוב אישי.",
   social_image_url: "",
-  company_name: "יהלום לבית",
+  company_name: BRAND_INFO.name,
   logo_url: "",
-  contact_email: "moshemalkaa@gmail.com",
-  contact_phone: "+972-53-320-6500",
-  whatsapp_number: "972533206500",
-  address: "מודיעין, ישראל",
+  contact_email: BRAND_INFO.email,
+  contact_phone: BRAND_INFO.phoneE164,
+  whatsapp_number: BRAND_INFO.whatsappNumber,
+  address: BRAND_INFO.address,
   google_maps_url: "",
   google_business_url: "",
-  facebook_url: "",
-  instagram_url: "",
-  tiktok_url: "",
+  facebook_url: BRAND_INFO.socials.facebook,
+  instagram_url: BRAND_INFO.socials.instagram,
+  tiktok_url: BRAND_INFO.socials.tiktok,
   youtube_url: "",
   ga4_measurement_id: "",
   gtm_container_id: "",
@@ -69,15 +96,28 @@ export const DEFAULT_SITE_SETTINGS: SiteSettings = {
   pickup_enabled: false,
   pickup_address: "",
   pickup_instructions: "",
-  shipping_lead_time_text: "עד 14 ימי עסקים",
-  large_size_install_note:
-    "למידות מעל 70×100 ס״מ, ההתקנה מתחילה מ־₪350 ועולה בהתאם למידה שנבחרה.",
+  shipping_lead_time_text: LEAD_TIME_TEXT,
+  large_size_install_note: `למידות מעל 70×100 ס״מ — ₪${INSTALLATION_LARGE_ILS} (כולל מע״מ).`,
   show_warranty: false,
   payment_methods: [
     { id: "bank_transfer", label: "העברה בנקאית", enabled: true, instructions: "פרטי חשבון יישלחו במייל לאחר ההזמנה." },
     { id: "bit", label: "ביט (Bit)", enabled: true, instructions: "מספר לתשלום ב־Bit יישלח לאחר ההזמנה." },
     { id: "cash", label: "מזומן במעמד האיסוף/ההתקנה", enabled: true, instructions: "תשלום במזומן במעמד האיסוף העצמי או ההתקנה בבית." },
   ],
+  shipping_fee_ils: SHIPPING_FEE_ILS,
+  free_shipping_threshold_ils: FREE_SHIPPING_THRESHOLD_ILS,
+  installation_standard_ils: INSTALLATION_STANDARD_ILS,
+  installation_large_ils: INSTALLATION_LARGE_ILS,
+  custom_surcharge_ils: CUSTOM_SURCHARGE_ILS,
+  hero_config: {
+    eyebrow: "YAHALOM LA BAIT · MODI'IN",
+    headline: "הקשבה לחלל.",
+    headlineAccent: "אמנות קיר על זכוכית",
+    subtitle: "זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסת UV ישירה ברמת גלריה, בהתאמה מדויקת לפרופורציית הקיר שלך.",
+    primaryCtaLabel: "לצפייה בקולקציה",
+    secondaryCtaLabel: "התאמה לחלל / עיצוב אישי",
+  },
+  faq_items: [],
 };
 
 export async function fetchSiteSettings(): Promise<SiteSettings> {
@@ -87,12 +127,16 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
       .select("*")
       .maybeSingle();
     if (error || !data) return DEFAULT_SITE_SETTINGS;
-    return {
+    const merged = {
       ...DEFAULT_SITE_SETTINGS,
       ...Object.fromEntries(
         Object.entries(data).filter(([, v]) => v !== null && v !== undefined),
       ),
     } as SiteSettings;
+    if (merged.contact_email === "moshemalkaa@gmail.com") {
+      merged.contact_email = BRAND_INFO.email;
+    }
+    return merged;
   } catch {
     return DEFAULT_SITE_SETTINGS;
   }
@@ -104,7 +148,7 @@ export const siteSettingsQuery = queryOptions({
   staleTime: 60_000,
 });
 
-const SOCIAL_IMAGE_EXPIRY = 60 * 60 * 24 * 365 * 10; // 10 years
+const SOCIAL_IMAGE_EXPIRY = 60 * 60 * 24 * 365 * 10;
 
 export async function uploadSocialImage(file: File): Promise<string> {
   const ext = (file.name.split(".").pop() || "png").toLowerCase();
@@ -123,9 +167,10 @@ export async function uploadSocialImage(file: File): Promise<string> {
 }
 
 export async function saveSiteSettings(patch: Partial<SiteSettings>) {
+  // Cast gently so optional new columns save cleanly once the migration runs.
   const { error } = await supabase
     .from("site_settings")
-    .update({ ...patch })
+    .update(patch as never)
     .eq("id", true);
   if (error) throw error;
 }

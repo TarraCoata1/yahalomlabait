@@ -1,16 +1,19 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Lock, Check, Truck, Store, Loader2 } from "lucide-react";
+import { Lock, Check, Truck, Store, Loader2, AlertCircle } from "lucide-react";
 import { useCart, cartTotal, cartInstallationTotal } from "@/lib/cart";
 import { siteSettingsQuery, type PaymentMethodConfig } from "@/lib/site-settings";
 import { pageSeoQuery, buildSeoHead } from "@/lib/page-seo";
 import { orientationLabel } from "@/lib/catalog";
-import type { Json } from "@/integrations/supabase/types";
-
-import { supabase } from "@/integrations/supabase/client";
+import {
+  FREE_SHIPPING_THRESHOLD_ILS,
+  SHIPPING_FEE_ILS,
+  calculateShippingFee,
+} from "@/data/pricing";
 import { LegalConsentCheckbox, MarketingConsentCheckbox } from "@/components/site/ConsentCheckboxes";
 import { readMarketingConsent, writeMarketingConsent } from "@/lib/consent";
+import { SignatureButton } from "@/components/site/SignatureButton";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/checkout")({
@@ -24,54 +27,91 @@ type FulfillmentType = "shipping" | "pickup";
 function Checkout() {
   const { items, clear } = useCart();
   const { data: settings } = useQuery(siteSettingsQuery);
-  const navigate = useNavigate();
 
-  const enabledMethods: PaymentMethodConfig[] = useMemo(
-    () => (settings?.payment_methods ?? []).filter((m) => m.enabled && m.id !== "online"),
-    [settings],
-  );
   const pickupEnabled = !!settings?.pickup_enabled;
+  const [fulfillment, setFulfillment] = useState<FulfillmentType>("shipping");
+
+  // Reconcile payment options: hide cash-on-pickup when pickup is disabled (unless installation is selected).
+  const hasInstall = items.some((i) => i.withInstallation);
+  const enabledMethods: PaymentMethodConfig[] = useMemo(() => {
+    const base = settings?.payment_methods ?? [];
+    return base.filter((m) => {
+      if (!m.enabled) return false;
+      if (m.id === "cash" && !pickupEnabled && !hasInstall) return false;
+      return true;
+    });
+  }, [settings, pickupEnabled, hasInstall]);
 
   const subtotal = cartTotal(items);
-  const installationFee = cartInstallationTotal(items);
-  const productSubtotal = subtotal - installationFee;
-
-  const [fulfillment, setFulfillment] = useState<FulfillmentType>("shipping");
-  const shippingFee = fulfillment === "pickup" ? 0 : productSubtotal > 1800 ? 0 : 59;
+  const installationTotal = cartInstallationTotal(items);
+  const productSubtotal = subtotal - installationTotal;
+  const shippingFee = calculateShippingFee(productSubtotal, fulfillment);
   const total = subtotal + shippingFee;
 
   const [method, setMethod] = useState<string>("");
-  const selected = enabledMethods.find((m) => m.id === method) ?? null;
+  const selected = enabledMethods.find((m) => m.id === method) ?? enabledMethods[0] ?? null;
+
+  useEffect(() => {
+    if (!method && enabledMethods[0]) setMethod(enabledMethods[0].id);
+  }, [enabledMethods, method]);
 
   const [form, setForm] = useState({
-    name: "", email: "", phone: "",
-    street: "", city: "", zip: "", notes: "",
+    name: "",
+    phone: "",
+    email: "",
+    street: "",
+    city: "",
+    zip: "",
+    notes: "",
   });
-  const setField = <K extends keyof typeof form>(k: K, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const setField = <K extends keyof typeof form>(k: K, v: string) =>
+    setForm((f) => ({ ...f, [k]: v }));
 
   const [legalConsent, setLegalConsent] = useState(false);
   const [marketingConsent, setMarketingConsent] = useState(false);
-  useEffect(() => { setMarketingConsent(readMarketingConsent()); }, []);
+  useEffect(() => {
+    setMarketingConsent(readMarketingConsent());
+  }, []);
+
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-  const [done, setDone] = useState<null | { method: PaymentMethodConfig | null; orderNumber: number | null }>(null);
+  const [done, setDone] = useState<null | {
+    method: PaymentMethodConfig | null;
+    orderNumber: number | null;
+    total: number;
+  }>(null);
 
   if (done) {
     return (
-      <div className="mx-auto max-w-lg px-4 py-24 text-center">
-        <div className="mx-auto grid h-16 w-16 place-items-center rounded-full btn-rose"><Check className="h-8 w-8" aria-hidden /></div>
-        <h1 className="mt-6 font-serif text-3xl">תודה על ההזמנה!</h1>
+      <div className="mx-auto max-w-lg px-4 py-20 text-center">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-full border border-bronze bg-bronze-tint text-bronze">
+          <Check className="h-7 w-7" aria-hidden="true" />
+        </div>
+        <h1 className="text-display-section mt-6 text-foreground">ההזמנה התקבלה</h1>
         {done.orderNumber != null && (
-          <p className="mt-2 text-sm text-muted-foreground">מספר הזמנה: <span className="font-mono text-foreground" dir="ltr">#{done.orderNumber}</span></p>
+          <p className="mt-2 text-sm text-muted-foreground tabular-nums-bidi">
+            מספר הזמנה:{" "}
+            <span className="font-medium text-foreground">
+              <bdi>#{done.orderNumber}</bdi>
+            </span>
+          </p>
         )}
-        <p className="mt-3 text-muted-foreground">קיבלנו את הפרטים. נציג יצור איתך קשר בהקדם לאישור ולהמשך תהליך הייצור.</p>
+        <p className="mt-2 text-sm text-muted-foreground tabular-nums-bidi">
+          סה״כ לתשלום (כולל מע״מ): <bdi className="font-semibold text-foreground">₪{done.total.toLocaleString("he-IL")}</bdi>
+        </p>
+        <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
+          תודה על ההזמנה מיהלום לבית. צוות הסטודיו ייצור עמך קשר בהקדם לאישור הפרטים ולתחילת הייצור.
+        </p>
         {done.method?.instructions && (
-          <div className="mt-6 rounded-2xl glass p-5 text-right">
-            <div className="text-xs uppercase tracking-widest text-rose-gold">אמצעי התשלום שבחרת</div>
-            <div className="mt-1 font-medium">{done.method.label}</div>
-            <p className="mt-2 text-sm text-muted-foreground whitespace-pre-line">{done.method.instructions}</p>
+          <div className="mt-6 border border-hairline bg-gallery-surface p-5 text-start">
+            <p className="text-xs font-medium text-bronze">הנחיות לתשלום — {done.method.label}</p>
+            <p className="mt-2 whitespace-pre-line text-sm text-ink-secondary">{done.method.instructions}</p>
           </div>
         )}
-        <Link to="/" className="mt-8 inline-block rounded-full btn-rose px-6 py-3 font-semibold">חזרה לבית</Link>
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <SignatureButton to="/shop" variant="primary">חזרה לקטלוג</SignatureButton>
+          <SignatureButton to="/" variant="secondary">לדף הבית</SignatureButton>
+        </div>
       </div>
     );
   }
@@ -79,111 +119,149 @@ function Checkout() {
   if (items.length === 0) {
     return (
       <div className="mx-auto max-w-lg px-4 py-24 text-center">
-        <h1 className="font-serif text-3xl">העגלה ריקה</h1>
-        <Link to="/shop" className="mt-6 inline-block rounded-full btn-rose px-6 py-3 font-semibold">לחנות</Link>
+        <h1 className="font-display text-3xl text-foreground">העגלה ריקה</h1>
+        <p className="mt-2 text-sm text-muted-foreground">הוסיפו יצירות מהקטלוג לפני המעבר לתשלום.</p>
+        <SignatureButton to="/shop" variant="primary" className="mt-6">לקטלוג היצירות</SignatureButton>
       </div>
     );
   }
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!selected) { toast.error("בחר אמצעי תשלום"); return; }
-    if (!legalConsent) { toast.error("יש לאשר את התקנון ומדיניות הפרטיות"); return; }
-    if (fulfillment === "shipping" && (!form.street.trim() || !form.city.trim())) {
-      toast.error("יש למלא כתובת למשלוח"); return;
+    setErrorMsg(null);
+    if (!selected) {
+      setErrorMsg("יש לבחור אמצעי תשלום.");
+      return;
     }
+    if (!legalConsent) {
+      setErrorMsg("יש לאשר את התקנון ומדיניות הפרטיות להמשך.");
+      return;
+    }
+    if (fulfillment === "shipping" && (!form.street.trim() || !form.city.trim())) {
+      setErrorMsg("יש למלא כתובת מלאה (רחוב ועיר) למשלוח.");
+      return;
+    }
+
     setSubmitting(true);
     try {
-      const address = fulfillment === "shipping"
-        ? { street: form.street.trim(), city: form.city.trim(), zip: form.zip.trim() }
-        : null;
-
-      const itemsPayload = items.map((it) => ({
-        product_id: it.productId,
-        orientation: it.orientation,
-        size_id: it.sizeId,
-        size_label: it.sizeLabel,
-        screw_color: it.screwColor,
-        with_installation: it.withInstallation,
-        quantity: it.qty,
-        customization: {
-          orientation: it.orientation,
-          screw_color_label: it.screwColorLabel,
-          attachments: it.attachments ?? [],
-        },
-      }));
-
-      const rpcRes = await (supabase.rpc as unknown as (
-        fn: string,
-        args: Record<string, unknown>,
-      ) => Promise<{ data: Array<{ order_id: string; order_number: number }> | null; error: { message: string } | null }>)("place_order", {
-        _items: itemsPayload as unknown as Json,
-        _customer: {
-          name: form.name.trim(),
-          email: form.email.trim(),
-          phone: form.phone.trim(),
-        } as unknown as Json,
-        _payment_method: selected.id,
-        _payment_meta: { method_label: selected.label } as unknown as Json,
-        _fulfillment: fulfillment,
-        _shipping_address: (address ?? {}) as unknown as Json,
-        _notes: [
-          form.notes.trim(),
-          "אישור תקנון ומדיניות פרטיות: כן",
-          `הסכמה לדיוור שיווקי: ${marketingConsent ? "כן" : "לא"}`,
-        ].filter(Boolean).join("\n"),
+      const res = await fetch("/api/guest-checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((it) => ({
+            product_id: it.productId,
+            orientation: it.orientation,
+            size_id: it.sizeId,
+            size_label: it.sizeLabel,
+            screw_color: it.screwColor,
+            with_installation: it.withInstallation,
+            quantity: it.qty,
+            customization: {
+              orientation: it.orientation,
+              screw_color_label: it.screwColorLabel,
+              attachments: it.attachments ?? [],
+            },
+          })),
+          customer: {
+            name: form.name.trim(),
+            email: form.email.trim(),
+            phone: form.phone.trim(),
+          },
+          fulfillment,
+          shipping_address:
+            fulfillment === "shipping"
+              ? { street: form.street.trim(), city: form.city.trim(), zip: form.zip.trim() }
+              : null,
+          payment_method: selected.id,
+          payment_label: selected.label,
+          notes: form.notes.trim(),
+          legal_consent: true,
+          marketing_consent: marketingConsent,
+        }),
       });
 
+      const body = (await res.json().catch(() => ({}))) as {
+        error?: string;
+        order_number?: number;
+        total?: number;
+        payment_redirect_url?: string | null;
+      };
 
-      if (rpcRes.error) throw rpcRes.error;
-      const row = Array.isArray(rpcRes.data) ? rpcRes.data[0] : rpcRes.data;
-      const orderNumber: number | null = (row?.order_number as number | undefined) ?? null;
+      if (!res.ok) {
+        throw new Error(body.error || "שליחת ההזמנה נכשלה. הפרטים נשמרו — נסו שוב.");
+      }
 
       writeMarketingConsent(marketingConsent);
       clear();
-      setDone({ method: selected, orderNumber });
-      setTimeout(() => navigate({ to: "/" }), 10000);
 
+      if (body.payment_redirect_url) {
+        window.location.href = body.payment_redirect_url;
+        return;
+      }
+
+      setDone({
+        method: selected,
+        orderNumber: body.order_number ?? null,
+        total: body.total ?? total,
+      });
     } catch (err) {
-      toast.error("שגיאה בשליחת ההזמנה: " + (err as Error).message);
+      const msg = (err as Error).message;
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-12 md:px-8">
-      <h1 className="font-serif text-3xl md:text-4xl">השלמת הזמנה</h1>
-      <p className="mt-2 text-sm text-muted-foreground"><Lock className="inline h-3 w-3" aria-hidden /> החיבור מאובטח ב־SSL</p>
+    <div className="mx-auto max-w-6xl px-4 py-12 md:px-8 md:py-16">
+      <h1 className="text-display-section text-foreground">השלמת הזמנה (אורח)</h1>
+      <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+        <Lock className="h-3.5 w-3.5 text-bronze" aria-hidden="true" />
+        רכישה מאובטחת ללא צורך ביצירת חשבון
+      </p>
 
-      <form onSubmit={submit} className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
+      {errorMsg && (
+        <div role="alert" className="mt-6 flex items-start gap-2.5 border border-destructive/40 bg-destructive/10 px-4 py-3 text-sm text-foreground">
+          <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" aria-hidden="true" />
+          <span>{errorMsg}</span>
+        </div>
+      )}
+
+      <form onSubmit={submit} className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,1fr)_380px]">
         <div className="space-y-6">
-          <section aria-labelledby="contact-h" className="rounded-2xl glass p-6">
-            <h2 id="contact-h" className="font-serif text-xl">פרטי קשר</h2>
+          {/* Contact (3 fields) */}
+          <section aria-labelledby="contact-h" className="border border-hairline bg-gallery-elevated p-6">
+            <h2 id="contact-h" className="font-display text-xl text-foreground">פרטי קשר</h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <Field label="שם מלא" required value={form.name} onChange={(v) => setField("name", v)} autoComplete="name" />
-              <Field label="טלפון" type="tel" required value={form.phone} onChange={(v) => setField("phone", v)} autoComplete="tel" />
-              <Field label="אימייל" type="email" required className="sm:col-span-2" value={form.email} onChange={(v) => setField("email", v)} autoComplete="email" />
+              <Field label="טלפון" type="tel" required placeholder="050-000-0000" value={form.phone} onChange={(v) => setField("phone", v)} autoComplete="tel" dir="ltr" />
+              <Field label="אימייל" type="email" required className="sm:col-span-2" value={form.email} onChange={(v) => setField("email", v)} autoComplete="email" dir="ltr" />
             </div>
           </section>
 
-          <section aria-labelledby="fulfill-h" className="rounded-2xl glass p-6">
-            <h2 id="fulfill-h" className="font-serif text-xl">שיטת אספקה</h2>
+          {/* Fulfillment & Address (3-4 fields) */}
+          <section aria-labelledby="fulfill-h" className="border border-hairline bg-gallery-elevated p-6">
+            <h2 id="fulfill-h" className="font-display text-xl text-foreground">שיטת אספקה</h2>
             <div className={`mt-4 grid gap-2 ${pickupEnabled ? "sm:grid-cols-2" : ""}`} role="radiogroup" aria-labelledby="fulfill-h">
               <FulfillmentOption
                 selected={fulfillment === "shipping"}
                 onClick={() => setFulfillment("shipping")}
                 icon={Truck}
                 title="משלוח מבוטח"
-                subtitle={productSubtotal > 1800 ? "משלוח חינם להזמנה זו" : "₪59 · חינם מעל ₪1,800"}
+                subtitle={
+                  productSubtotal >= FREE_SHIPPING_THRESHOLD_ILS
+                    ? "משלוח חינם להזמנה זו"
+                    : `₪${SHIPPING_FEE_ILS} · חינם מ־₪${FREE_SHIPPING_THRESHOLD_ILS.toLocaleString("he-IL")}`
+                }
               />
               {pickupEnabled && (
                 <FulfillmentOption
                   selected={fulfillment === "pickup"}
                   onClick={() => setFulfillment("pickup")}
                   icon={Store}
-                  title="איסוף עצמי"
-                  subtitle={settings?.pickup_address || "ללא עלות"}
+                  title="איסוף עצמי ממודיעין"
+                  subtitle={settings?.pickup_address || "ללא עלות (₪0)"}
                 />
               )}
             </div>
@@ -191,81 +269,111 @@ function Checkout() {
               <div className="mt-4 grid gap-4 sm:grid-cols-2">
                 <Field label="רחוב ומספר" required className="sm:col-span-2" value={form.street} onChange={(v) => setField("street", v)} autoComplete="street-address" />
                 <Field label="עיר" required value={form.city} onChange={(v) => setField("city", v)} autoComplete="address-level2" />
-                <Field label="מיקוד" value={form.zip} onChange={(v) => setField("zip", v)} autoComplete="postal-code" />
-                <Field label="הערות למשלוח" className="sm:col-span-2" value={form.notes} onChange={(v) => setField("notes", v)} />
+                <Field label="מיקוד (אופציונלי)" value={form.zip} onChange={(v) => setField("zip", v)} autoComplete="postal-code" dir="ltr" />
+                <Field label="הערות לסטודיו או לשליח (אופציונלי)" className="sm:col-span-2" value={form.notes} onChange={(v) => setField("notes", v)} />
               </div>
-            )}
-            {fulfillment === "pickup" && settings?.pickup_instructions && (
-              <p className="mt-4 whitespace-pre-line text-sm text-muted-foreground">{settings.pickup_instructions}</p>
             )}
           </section>
 
-          <section aria-labelledby="pay-h" className="rounded-2xl glass p-6">
-            <h2 id="pay-h" className="font-serif text-xl">אמצעי תשלום</h2>
+          {/* Payment */}
+          <section aria-labelledby="pay-h" className="border border-hairline bg-gallery-elevated p-6">
+            <h2 id="pay-h" className="font-display text-xl text-foreground">אמצעי תשלום</h2>
             {enabledMethods.length === 0 ? (
-              <p className="mt-4 text-sm text-muted-foreground">אין כרגע אמצעי תשלום פעילים. יש לפנות אלינו לביצוע ההזמנה.</p>
+              <p className="mt-4 text-sm text-muted-foreground">אין כרגע אמצעי תשלום פעילים. יש לפנות אלינו להשלמת ההזמנה.</p>
             ) : (
               <div className="mt-4 grid gap-2 sm:grid-cols-3" role="radiogroup" aria-labelledby="pay-h">
                 {enabledMethods.map((m) => (
-                  <button key={m.id} type="button" role="radio" aria-checked={method === m.id} onClick={() => setMethod(m.id)}
-                    className={`flex flex-col items-start gap-1 rounded-xl border-2 p-4 text-right text-sm transition ${method === m.id ? "border-rose-gold bg-rose-gold/10" : "border-border hover:border-rose-gold/50"}`}>
-                    <span className="font-medium">{m.label}</span>
-                    {m.instructions && <span className="text-xs text-muted-foreground line-clamp-2">{m.instructions}</span>}
+                  <button
+                    key={m.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected?.id === m.id}
+                    onClick={() => setMethod(m.id)}
+                    className={`flex min-h-16 flex-col items-start justify-center gap-1 border p-3.5 text-start text-sm transition-colors ${
+                      selected?.id === m.id
+                        ? "border-obsidian bg-gallery-surface font-medium dark:border-bronze"
+                        : "border-hairline hover:border-bronze"
+                    }`}
+                  >
+                    <span>{m.label}</span>
+                    {m.instructions && <span className="line-clamp-2 text-[11px] font-normal text-muted-foreground">{m.instructions}</span>}
                   </button>
                 ))}
               </div>
             )}
-            {selected?.instructions && (
-              <div className="mt-4 rounded-xl bg-card/60 border border-border p-4 text-sm text-muted-foreground whitespace-pre-line">
-                {selected.instructions}
-              </div>
-            )}
-            <p className="mt-4 text-[11px] text-muted-foreground">
-              ההזמנה תישמר במערכת בסטטוס "ממתין לתשלום". נציג יצור איתך קשר לאישור התשלום ולתחילת הייצור.
+            <p className="mt-4 text-xs text-muted-foreground">
+              תשלום בכרטיס אשראי / Apple Pay / Google Pay יופעל מיידית עם חיבור סליקת Grow/Meshulam; עד אז ההזמנה נשמרת ונציג הסטודיו מאשר עמכם את התשלום.
             </p>
           </section>
         </div>
 
-        <aside className="space-y-4 lg:sticky lg:top-24 lg:self-start">
-          <div className="rounded-2xl glass p-6">
-            <h2 className="font-serif text-xl">סיכום ההזמנה</h2>
-            <ul className="mt-4 space-y-3 max-h-80 overflow-y-auto">
+        {/* Summary */}
+        <aside className="lg:sticky lg:top-24 lg:self-start">
+          <div className="border border-hairline bg-gallery-surface p-6">
+            <h2 className="font-display text-xl text-foreground">סיכום ההזמנה</h2>
+            <ul className="mt-4 max-h-72 divide-y divide-hairline overflow-y-auto">
               {items.map((it) => (
-                <li key={it.key} className="flex gap-3">
-                  <img src={it.image} alt="" className="h-14 w-14 shrink-0 rounded-md object-cover" />
+                <li key={it.key} className="flex gap-3 py-3">
+                  <img src={it.image} alt="" className="h-14 w-14 shrink-0 border border-hairline object-cover" />
                   <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm">{it.name}</div>
-                    <div className="text-xs text-muted-foreground">{orientationLabel(it.orientation)} · {it.sizeLabel} · ברגי {it.screwColorLabel} · ×{it.qty}</div>
-                    {it.withInstallation && <div className="text-xs text-rose-gold/90">כולל התקנה מקצועית</div>}
-                    {it.attachments && it.attachments.length > 0 && (
-                      <div className="text-xs text-rose-gold/90">{it.attachments.length} קבצים מצורפים</div>
-                    )}
-                    {it.sku && <div className="text-[10px] font-mono text-muted-foreground/70" dir="ltr">SKU: {it.sku}</div>}
+                    <div className="truncate text-sm font-medium text-foreground">{it.name}</div>
+                    <div className="tabular-nums-bidi text-xs text-muted-foreground">
+                      {orientationLabel(it.orientation)} · <bdi>{it.sizeLabel}</bdi> · סטנד־אוף {it.screwColorLabel} · ×{it.qty}
+                    </div>
+                    {it.withInstallation && <div className="text-xs text-bronze">כולל התקנה מקצועית</div>}
                   </div>
-                  <div className="text-sm font-medium">₪{it.unitPrice * it.qty}</div>
+                  <div className="tabular-nums-bidi text-sm font-medium text-foreground">
+                    <bdi>₪{(it.unitPrice * it.qty).toLocaleString("he-IL")}</bdi>
+                  </div>
                 </li>
               ))}
             </ul>
-            <div className="mt-5 space-y-2 border-t border-border pt-4 text-sm">
-              <Row label="מוצרים" value={`₪${productSubtotal}`} />
-              {installationFee > 0 && <Row label="התקנה מקצועית" value={`₪${installationFee}`} />}
-              <Row label={fulfillment === "pickup" ? "איסוף עצמי" : "משלוח"} value={shippingFee === 0 ? "חינם" : `₪${shippingFee}`} />
-              <div className="mt-3 flex items-baseline justify-between border-t border-border pt-3">
-                <span className="font-medium">סה"כ לתשלום</span>
-                <span className="text-2xl font-semibold text-rose-gold">₪{total}</span>
+
+            <dl className="mt-4 space-y-2 border-t border-hairline pt-4 text-sm tabular-nums-bidi">
+              <div className="flex justify-between text-muted-foreground">
+                <dt>מוצרים</dt>
+                <dd className="text-foreground"><bdi>₪{productSubtotal.toLocaleString("he-IL")}</bdi></dd>
               </div>
-            </div>
+              {installationTotal > 0 && (
+                <div className="flex justify-between text-muted-foreground">
+                  <dt>התקנה מקצועית</dt>
+                  <dd className="text-foreground"><bdi>₪{installationTotal.toLocaleString("he-IL")}</bdi></dd>
+                </div>
+              )}
+              <div className="flex justify-between text-muted-foreground">
+                <dt>{fulfillment === "pickup" ? "איסוף עצמי" : "משלוח מבוטח"}</dt>
+                <dd className={shippingFee === 0 ? "font-medium text-success" : "text-foreground"}>
+                  {shippingFee === 0 ? "חינם" : <bdi>₪{shippingFee}</bdi>}
+                </dd>
+              </div>
+              <div className="flex items-baseline justify-between border-t border-hairline pt-3 text-base font-medium text-foreground">
+                <dt>סה״כ לתשלום (כולל מע״מ)</dt>
+                <dd className="text-xl"><bdi>₪{total.toLocaleString("he-IL")}</bdi></dd>
+              </div>
+            </dl>
+
             <div className="mt-5 space-y-2">
               <LegalConsentCheckbox checked={legalConsent} onChange={setLegalConsent} context="purchase" />
               <MarketingConsentCheckbox checked={marketingConsent} onChange={setMarketingConsent} />
             </div>
-            <button type="submit" disabled={submitting || !selected || !legalConsent}
-              className="mt-5 flex w-full items-center justify-center gap-2 rounded-full btn-rose py-4 font-semibold hover:btn-rose-hover disabled:opacity-60">
-              {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-              {submitting ? "שולח…" : `שלח הזמנה · ₪${total}`}
-            </button>
+
+            <SignatureButton
+              type="submit"
+              disabled={submitting || !selected || !legalConsent}
+              className="mt-5 w-full"
+            >
+              {submitting && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              <span className="tabular-nums-bidi">
+                {submitting ? "שולח הזמנה…" : `אישור ושליחה · ₪${total.toLocaleString("he-IL")}`}
+              </span>
+            </SignatureButton>
+
             <p className="mt-3 text-center text-xs text-muted-foreground">
-              בשליחת ההזמנה אתם מאשרים את <Link to="/terms" className="text-rose-gold hover:underline">תנאי הרכישה</Link>.
+              למידע על ביטול עסקה:{" "}
+              <Link to="/cancel-order" className="text-bronze underline underline-offset-4">
+                מדיניות וטופס ביטול
+              </Link>
+              .
             </p>
           </div>
         </aside>
@@ -277,17 +385,26 @@ function Checkout() {
 function FulfillmentOption({
   selected, onClick, icon: Icon, title, subtitle,
 }: {
-  selected: boolean; onClick: () => void;
+  selected: boolean;
+  onClick: () => void;
   icon: React.ComponentType<{ className?: string; "aria-hidden"?: boolean }>;
-  title: string; subtitle: string;
+  title: string;
+  subtitle: string;
 }) {
   return (
-    <button type="button" role="radio" aria-checked={selected} onClick={onClick}
-      className={`flex items-start gap-3 rounded-xl border-2 p-4 text-right transition ${selected ? "border-rose-gold bg-rose-gold/10" : "border-border hover:border-rose-gold/50"}`}>
-      <Icon className="mt-0.5 h-5 w-5 text-rose-gold" aria-hidden />
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onClick}
+      className={`flex min-h-16 items-start gap-3 border p-4 text-start transition-colors ${
+        selected ? "border-obsidian bg-gallery-surface dark:border-bronze" : "border-hairline hover:border-bronze"
+      }`}
+    >
+      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-bronze" aria-hidden />
       <div>
-        <div className="font-medium">{title}</div>
-        <div className="text-xs text-muted-foreground">{subtitle}</div>
+        <div className="text-sm font-medium text-foreground">{title}</div>
+        <div className="tabular-nums-bidi text-xs text-muted-foreground">{subtitle}</div>
       </div>
     </button>
   );
@@ -296,17 +413,23 @@ function FulfillmentOption({
 function Field({
   label, className = "", value, onChange, ...rest
 }: {
-  label: string; className?: string; value?: string; onChange?: (v: string) => void;
+  label: string;
+  className?: string;
+  value?: string;
+  onChange?: (v: string) => void;
 } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
   return (
     <label className={`block ${className}`}>
-      <span className="mb-1 block text-xs text-muted-foreground">{label}{rest.required && <span className="text-rose-gold"> *</span>}</span>
-      <input {...rest} value={value} onChange={(e) => onChange?.(e.target.value)}
-        className="w-full rounded-lg border border-border bg-input/50 px-3 py-2.5 outline-none focus:border-rose-gold" />
+      <span className="mb-1.5 block text-xs font-medium text-ink-secondary">
+        {label}
+        {rest.required && <span className="text-bronze"> *</span>}
+      </span>
+      <input
+        {...rest}
+        value={value}
+        onChange={(e) => onChange?.(e.target.value)}
+        className="h-11 w-full border border-hairline bg-gallery-canvas px-3 text-sm outline-none transition-colors focus:border-bronze"
+      />
     </label>
   );
-}
-
-function Row({ label, value }: { label: string; value: string }) {
-  return <div className="flex justify-between text-muted-foreground"><span>{label}</span><span className="text-foreground">{value}</span></div>;
 }
