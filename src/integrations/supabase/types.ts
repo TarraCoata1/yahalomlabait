@@ -20,6 +20,7 @@ export type Database = {
           email: string
           note: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -44,6 +45,7 @@ export type Database = {
           tagline: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -79,6 +81,7 @@ export type Database = {
           published_by_email: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           content?: string
           created_at?: string
@@ -125,6 +128,7 @@ export type Database = {
           updated_by: string | null
           updated_by_email: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           draft_content?: string
@@ -160,7 +164,7 @@ export type Database = {
       order_items: {
         Row: {
           created_at: string
-          customization: Json
+          customization: NonNullable<Json>
           id: string
           installation_fee: number
           line_total: number
@@ -177,9 +181,10 @@ export type Database = {
           unit_price: number
           with_installation: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
-          customization?: Json
+          customization?: NonNullable<Json>
           id?: string
           installation_fee?: number
           line_total?: number
@@ -200,7 +205,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
-          customization?: Json
+          customization?: NonNullable<Json>
           id?: string
           installation_fee?: number
           line_total?: number
@@ -243,11 +248,11 @@ export type Database = {
           installation_fee: number
           notes: string | null
           order_number: number
-          payment_meta: Json
+          payment_meta: NonNullable<Json>
           payment_method: Database["public"]["Enums"]["payment_method"]
           payment_reference: string | null
           payment_status: Database["public"]["Enums"]["payment_status"]
-          shipping_address: Json
+          shipping_address: NonNullable<Json>
           shipping_fee: number
           status: Database["public"]["Enums"]["order_status"]
           subtotal: number
@@ -255,6 +260,7 @@ export type Database = {
           updated_at: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           admin_notes?: string | null
           created_at?: string
@@ -268,11 +274,11 @@ export type Database = {
           installation_fee?: number
           notes?: string | null
           order_number?: number
-          payment_meta?: Json
+          payment_meta?: NonNullable<Json>
           payment_method: Database["public"]["Enums"]["payment_method"]
           payment_reference?: string | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
-          shipping_address?: Json
+          shipping_address?: NonNullable<Json>
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
@@ -293,11 +299,11 @@ export type Database = {
           installation_fee?: number
           notes?: string | null
           order_number?: number
-          payment_meta?: Json
+          payment_meta?: NonNullable<Json>
           payment_method?: Database["public"]["Enums"]["payment_method"]
           payment_reference?: string | null
           payment_status?: Database["public"]["Enums"]["payment_status"]
-          shipping_address?: Json
+          shipping_address?: NonNullable<Json>
           shipping_fee?: number
           status?: Database["public"]["Enums"]["order_status"]
           subtotal?: number
@@ -323,11 +329,12 @@ export type Database = {
           robots_follow: boolean
           robots_index: boolean
           route_path: string
-          schema_jsonld: Json
+          schema_jsonld: NonNullable<Json>
           title: string
           twitter_card: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           breadcrumb_title?: string
           canonical_url?: string
@@ -343,7 +350,7 @@ export type Database = {
           robots_follow?: boolean
           robots_index?: boolean
           route_path: string
-          schema_jsonld?: Json
+          schema_jsonld?: NonNullable<Json>
           title?: string
           twitter_card?: string
           updated_at?: string
@@ -363,7 +370,7 @@ export type Database = {
           robots_follow?: boolean
           robots_index?: boolean
           route_path?: string
-          schema_jsonld?: Json
+          schema_jsonld?: NonNullable<Json>
           title?: string
           twitter_card?: string
           updated_at?: string
@@ -391,6 +398,7 @@ export type Database = {
           style: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           best_seller?: boolean
           category_id?: string | null
@@ -444,7 +452,7 @@ export type Database = {
       site_settings: {
         Row: {
           address: string
-          business_hours: Json
+          business_hours: NonNullable<Json>
           company_name: string
           contact_email: string
           contact_phone: string
@@ -459,7 +467,7 @@ export type Database = {
           instagram_url: string
           large_size_install_note: string
           logo_url: string
-          payment_methods: Json
+          payment_methods: NonNullable<Json>
           pickup_address: string
           pickup_enabled: boolean
           pickup_instructions: string
@@ -473,9 +481,10 @@ export type Database = {
           whatsapp_number: string
           youtube_url: string
         }
+        ComputedFields: never
         Insert: {
           address?: string
-          business_hours?: Json
+          business_hours?: NonNullable<Json>
           company_name?: string
           contact_email?: string
           contact_phone?: string
@@ -490,7 +499,7 @@ export type Database = {
           instagram_url?: string
           large_size_install_note?: string
           logo_url?: string
-          payment_methods?: Json
+          payment_methods?: NonNullable<Json>
           pickup_address?: string
           pickup_enabled?: boolean
           pickup_instructions?: string
@@ -506,7 +515,7 @@ export type Database = {
         }
         Update: {
           address?: string
-          business_hours?: Json
+          business_hours?: NonNullable<Json>
           company_name?: string
           contact_email?: string
           contact_phone?: string
@@ -521,7 +530,7 @@ export type Database = {
           instagram_url?: string
           large_size_install_note?: string
           logo_url?: string
-          payment_methods?: Json
+          payment_methods?: NonNullable<Json>
           pickup_address?: string
           pickup_enabled?: boolean
           pickup_instructions?: string
@@ -544,6 +553,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -564,7 +574,7 @@ export type Database = {
     }
     Functions: {
       admin_legal_documents: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           draft_content: string
