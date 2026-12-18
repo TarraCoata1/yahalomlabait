@@ -75,7 +75,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     const s = (loaderData as { settings?: import("@/lib/site-settings").SiteSettings } | undefined)?.settings ?? {
       site_title: "יהלום לבית | תמונות זכוכית מחוסמת ואמנות קיר פרימיום",
       site_description:
-        "תמונות זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסה דיגיטלית UV ברמת גלריה. ייצור ישראלי במודיעין, משלוח מבוטח לכל הארץ ועיצוב אישי.",
+        "תמונות זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסת UV ישירה במודיעין — אמנות קיר צפה ללא מסגרות כבדות, מותאמת לרהיטי הסלון, פינת האוכל, חדרי הבית ומרפסות מקורות. משלוח מבוטח לכל הארץ ועיצוב אישי.",
       social_image_url: "",
       company_name: BRAND_INFO.name,
       contact_email: BRAND_INFO.email,
@@ -137,7 +137,27 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           image: s.social_image_url || `${BRAND_INFO.siteUrl}/og-cover.jpg`,
           logo: `${BRAND_INFO.siteUrl}/favicon-192.png`,
           description:
-            "יהלום לבית — גלריית בוטיק ישראלית לאמנות קיר על זכוכית מחוסמת אקסטרה קליר 6 מ״מ, בהדפסה דיגיטלית UV ישירה במודיעין.",
+            "יהלום לבית — גלריית בוטיק ישראלית המייצרת תמונות זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסת UV ישירה במודיעין. אמנות קיר צפה ללא מסגרות כבדות, מותאמת לרהיטי הבית (ספה, מזנון, פינת אוכל וחדר שינה) ועמידה ללחות ולאור עבור מרפסות מקורות וגינות מוגנות מגשם.",
+          knowsAbout: [
+            "תמונות זכוכית לבית",
+            "זכוכית מחוסמת אקסטרה קליר 6 מ״מ",
+            "הדפסת UV ישירה על זכוכית",
+            "אמנות קיר ללא מסגרות",
+            "תמונות זכוכית לסלון מעל הספה",
+            "התאמת תמונות לרהיטים בבית",
+            "תמונות זכוכית למרפסת מקורה ולגינה",
+            "הדפסת תמונות בעיצוב אישי",
+          ],
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name: "קטלוג תמונות זכוכית מחוסמת — יהלום לבית",
+            itemListElement: [
+              { "@type": "OfferCatalog", name: "תמונות זכוכית מלבניות (15×20 עד 100×200 ס״מ)" },
+              { "@type": "OfferCatalog", name: "תמונות זכוכית מרובעות (30×30 עד 100×100 ס״מ)" },
+              { "@type": "OfferCatalog", name: "הדפסה על זכוכית בעיצוב אישי" },
+              { "@type": "OfferCatalog", name: "תמונות זכוכית למטבח, למרפסת מקורה ולגינה" },
+            ],
+          },
           telephone: s.contact_phone,
           email: BRAND_INFO.email,
           priceRange: "₪₪",

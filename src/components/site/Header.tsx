@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import logo from "@/assets/logo.png.asset.json";
 import { useCart, cartCount } from "@/lib/cart";
 import { ThemeToggle } from "./ThemeToggle";
+import { BrandWordmark } from "./BrandWordmark";
 import { useSession, useIsAdmin } from "@/hooks/use-auth";
 
 const nav = [
@@ -63,7 +64,9 @@ export function Header() {
             className="h-10 w-10 rounded-full border border-hairline object-cover"
           />
           <div className="hidden sm:block leading-tight">
-            <div className="font-display text-lg font-medium tracking-tight text-foreground">יהלום לבית</div>
+            <div className="font-display text-lg font-medium tracking-tight">
+              <BrandWordmark />
+            </div>
             <div className="text-[11px] tracking-[0.14em] text-muted-foreground" dir="ltr" aria-hidden="true">
               Glass Art Gallery
             </div>

@@ -9,6 +9,7 @@ import { categoriesQuery, isPublicCategory, productsQuery } from "@/lib/catalog"
 import { ProductCard } from "@/components/site/ProductCard";
 import { USPBar } from "@/components/site/USPBar";
 import { SignatureButton } from "@/components/site/SignatureButton";
+import { BrandWordmark } from "@/components/site/BrandWordmark";
 import { ensureScrollTrigger, gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
 import { jsonLd } from "@/lib/seo";
 import { pageSeoQuery, buildSeoHead } from "@/lib/page-seo";
@@ -268,8 +269,10 @@ function Home() {
 
         <div className="mx-auto w-full max-w-7xl px-4 py-14 md:px-8 md:py-24">
           <div className="max-w-xl">
-            <p data-hero-reveal className="text-xs font-medium tracking-[0.22em] text-bronze">
-              <bdi dir="ltr">{heroCfg.eyebrow || "YAHALOM LA BAIT · MODI'IN"}</bdi>
+            <p data-hero-reveal className="text-xs font-medium">
+              <BrandWordmark variant="en">
+                {heroCfg.eyebrow || "YAHALOM LA BAIT · MODI'IN"}
+              </BrandWordmark>
             </p>
             <h1 data-hero-reveal className="text-display-hero mt-4 text-foreground">
               {heroCfg.headline || "הקשבה לחלל."}
@@ -383,7 +386,7 @@ function Home() {
           לא מוצר מדף. <span className="text-bronze">יצירה שמאזנת את החלל.</span>
         </h2>
         <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-ink-secondary md:text-lg">
-          {BRAND_INFO.name} מייצרת תמונות זכוכית מחוסמת אקסטרה קליר במפעל במודיעין. כל הזמנה עוברת
+          <BrandWordmark sparkle={false} className="font-display font-medium" /> מייצרת תמונות זכוכית מחוסמת אקסטרה קליר במפעל במודיעין. כל הזמנה עוברת
           הדפסת UV ישירה, ליטוש קצוות, ובקרת איכות לפני יציאה במשלוח מבוטח עד דלת הבית.
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
@@ -393,6 +396,56 @@ function Home() {
           <Link to="/guides/glass-art-size-guide" className="link-underline text-sm font-medium text-ink-secondary hover:text-foreground">
             מדריך בחירת מידה לסלון ←
           </Link>
+        </div>
+      </section>
+
+      {/* Editorial Authority Block — clear entity definition for readers & AI search */}
+      <section
+        aria-labelledby="what-we-do-heading"
+        className="border-t border-hairline bg-gallery-surface/35 py-20 md:py-24"
+      >
+        <div className="mx-auto max-w-7xl px-4 md:px-8">
+          <div className="mb-12">
+            <div className="flex flex-wrap items-end justify-between gap-4 pb-5">
+              <div>
+                <p className="text-xs font-medium tracking-[0.18em] text-bronze">סטנדרט ייצור ישראלי</p>
+                <h2 id="what-we-do-heading" className="text-display-section mt-2 text-foreground">
+                  מה אנחנו עושים ב<BrandWordmark sparklePosition="end" className="font-display" />
+                </h2>
+              </div>
+              <Link to="/guides/extra-clear-glass-vs-canvas" className="link-underline text-sm text-ink-secondary hover:text-foreground">
+                השוואת זכוכית מול קנבס ומסגרות ←
+              </Link>
+            </div>
+            <div data-hairline-draw aria-hidden="true" className="hairline-draw" />
+          </div>
+
+          <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="border-t border-hairline pt-5">
+              <h3 className="font-display text-xl text-foreground">זכוכית מחוסמת אקסטרה קליר</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                הדפסת UV ישירה על זכוכית אקסטרה קליר בעובי 6 מ״מ המיוצרת בישראל — צבעים חדים ועמוקים ללא הגוון הירקרק של זכוכית רגילה, עמידים בדהייה לאורך שנים.
+              </p>
+            </div>
+            <div className="border-t border-hairline pt-5">
+              <h3 className="font-display text-xl text-foreground">ללא מסגרות כבדות</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                תלייה צפה ונקייה על ברגי סטנד־אוף מנירוסטה (כסוף, זהב או שחור) המחליפה מסגרות עץ עבות ותמונות קנבס שצוברות אבק — מראה ארכיטקטוני מדויק שמתנקה במטלית לחה.
+              </p>
+            </div>
+            <div className="border-t border-hairline pt-5">
+              <h3 className="font-display text-xl text-foreground">התאמה מדויקת לרהיטים</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                כל יצירה מוצעת במבחר מידות שתוכננו להשלים רהיטים בבית — מעל הספה בסלון, מעל המזנון, בפינת האוכל או בחדר השינה, כולל תצוגת קנה מידה חיה לפני ההזמנה.
+              </p>
+            </div>
+            <div className="border-t border-hairline pt-5">
+              <h3 className="font-display text-xl text-foreground">גם למרפסת מקורה ולגינה</h3>
+              <p className="mt-2.5 text-sm leading-relaxed text-ink-secondary">
+                בזכות חוזק הזכוכית המחוסמת ועמידות הדפסת ה־UV ללחות ולאור, התמונות מתאימות לא רק לסלון ולמטבח אלא גם למרפסות מקורות, פאטיו וחללי אירוח מוגנים מגשם ישיר.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 

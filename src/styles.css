@@ -370,6 +370,116 @@
   transform-origin: right center;
 }
 
+/* Luxury brushed champagne-gold wordmark with diagonal diamond glint (~4.5s) */
+@keyframes diamond-gold-sweep {
+  0%, 16% {
+    background-position: 135% 50%;
+    filter: drop-shadow(0 0 0 oklch(0.84 0.11 78 / 0));
+  }
+  42% {
+    background-position: -35% 50%;
+    filter: drop-shadow(0 0 7px oklch(0.80 0.12 75 / 0.34));
+  }
+  58%, 100% {
+    background-position: -35% 50%;
+    filter: drop-shadow(0 0 0 oklch(0.84 0.11 78 / 0));
+  }
+}
+
+@keyframes diamond-star-glint {
+  0%, 24%, 100% {
+    transform: scale(0.82) rotate(0deg);
+    opacity: 0.72;
+  }
+  38% {
+    transform: scale(1.16) rotate(12deg);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.92) rotate(18deg);
+    opacity: 0.85;
+  }
+}
+
+.brand-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--bronze);
+  vertical-align: baseline;
+}
+
+.brand-wordmark-text {
+  color: var(--bronze);
+  font-style: normal;
+}
+
+/* WCAG AA-safe burnished bronze/champagne gold gradient on light gallery canvas */
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .brand-wordmark-text {
+    background-image: linear-gradient(
+      115deg,
+      oklch(0.40 0.088 52) 0%,
+      oklch(0.46 0.095 55) 28%,
+      oklch(0.56 0.112 70) 44%,
+      oklch(0.93 0.038 82) 50%,
+      oklch(0.56 0.112 70) 56%,
+      oklch(0.46 0.095 55) 72%,
+      oklch(0.40 0.088 52) 100%
+    );
+    background-size: 260% 100%;
+    background-position: 135% 50%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    animation: diamond-gold-sweep 4.5s var(--ease-out-quart) infinite;
+  }
+
+  .dark .brand-wordmark-text,
+  .brand-wordmark-dark .brand-wordmark-text {
+    background-image: linear-gradient(
+      115deg,
+      oklch(0.72 0.092 65) 0%,
+      oklch(0.80 0.098 72) 30%,
+      oklch(0.88 0.082 78) 45%,
+      oklch(0.99 0.012 85) 50%,
+      oklch(0.88 0.082 78) 55%,
+      oklch(0.80 0.098 72) 70%,
+      oklch(0.72 0.092 65) 100%
+    );
+  }
+
+  .brand-wordmark-light .brand-wordmark-text {
+    background-image: linear-gradient(
+      115deg,
+      oklch(0.40 0.088 52) 0%,
+      oklch(0.46 0.095 55) 28%,
+      oklch(0.56 0.112 70) 44%,
+      oklch(0.93 0.038 82) 50%,
+      oklch(0.56 0.112 70) 56%,
+      oklch(0.46 0.095 55) 72%,
+      oklch(0.40 0.088 52) 100%
+    );
+  }
+}
+
+.brand-wordmark-dark {
+  color: oklch(0.82 0.095 72);
+}
+
+.brand-wordmark-light {
+  color: oklch(0.46 0.095 55);
+}
+
+.brand-diamond-glint {
+  width: 0.58em;
+  height: 0.58em;
+  color: currentColor;
+  transform-origin: center;
+  animation: diamond-star-glint 4.5s var(--ease-out-quart) infinite;
+}
+
 /* RTL right-to-left shimmer skeleton */
 @keyframes shimmer-rtl {
   0% { transform: translateX(100%); }
@@ -481,6 +591,19 @@
   .skeleton-rtl::after { animation: none !important; }
   .glass-specular-overlay { transition: none !important; transform: none !important; }
   .hairline-draw { transform: none !important; }
+  .brand-wordmark-text {
+    animation: none !important;
+    background-position: 50% 50% !important;
+    filter: none !important;
+    -webkit-text-fill-color: currentColor !important;
+    color: currentColor !important;
+    background-image: none !important;
+  }
+  .brand-diamond-glint {
+    animation: none !important;
+    transform: none !important;
+    opacity: 0.9 !important;
+  }
   .signature-btn, .btn-rose, .link-underline::after { transition: none !important; }
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0ms !important; }
 }

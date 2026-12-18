@@ -3,6 +3,7 @@ import { openCookieSettings } from "@/components/site/CookieConsent";
 import { Instagram, Facebook, Mail, Phone, MapPin, MessageCircle } from "lucide-react";
 import logo from "@/assets/logo.png.asset.json";
 import { BRAND_INFO } from "@/data/pricing";
+import { BrandWordmark } from "@/components/site/BrandWordmark";
 
 function TikTokIcon({ className }: { className?: string }) {
   return (
@@ -19,7 +20,9 @@ export function Footer() {
         <div className="space-y-3 md:col-span-2">
           <div className="flex items-center gap-3">
             <img src={logo.url} alt="לוגו יהלום לבית" width={48} height={48} className="h-12 w-12 rounded-full border border-hairline" />
-            <div className="font-display text-2xl font-medium text-foreground">{BRAND_INFO.name}</div>
+            <div className="font-display text-2xl font-medium">
+              <BrandWordmark />
+            </div>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-ink-secondary">
             גלריית בוטיק ישראלית לאמנות קיר על זכוכית מחוסמת אקסטרה קליר 6 מ״מ בהדפסת UV ישירה — מודיעין, ישראל.
@@ -108,7 +111,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-hairline px-4 py-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} {BRAND_INFO.name} · כל הזכויות שמורות · המחירים באתר כוללים מע״מ (18%)
+        © {new Date().getFullYear()} <BrandWordmark sparkle={false} /> · כל הזכויות שמורות · המחירים באתר כוללים מע״מ (18%)
       </div>
     </footer>
   );

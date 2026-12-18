@@ -14,6 +14,7 @@ import {
 import { LegalConsentCheckbox, MarketingConsentCheckbox } from "@/components/site/ConsentCheckboxes";
 import { readMarketingConsent, writeMarketingConsent } from "@/lib/consent";
 import { SignatureButton } from "@/components/site/SignatureButton";
+import { BrandWordmark } from "@/components/site/BrandWordmark";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/checkout")({
@@ -100,7 +101,7 @@ function Checkout() {
           סה״כ לתשלום (כולל מע״מ): <bdi className="font-semibold text-foreground">₪{done.total.toLocaleString("he-IL")}</bdi>
         </p>
         <p className="mt-4 text-sm leading-relaxed text-ink-secondary">
-          תודה על ההזמנה מיהלום לבית. צוות הסטודיו ייצור עמך קשר בהקדם לאישור הפרטים ולתחילת הייצור.
+          תודה על ההזמנה מ<BrandWordmark sparkle={false} className="font-display font-medium" />. צוות הסטודיו ייצור עמך קשר בהקדם לאישור הפרטים ולתחילת הייצור.
         </p>
         {done.method?.instructions && (
           <div className="mt-6 border border-hairline bg-gallery-surface p-5 text-start">

@@ -20,6 +20,32 @@ import { pageSeoQuery, buildSeoHead } from "@/lib/page-seo";
 
 const PAGE_SIZE = 24;
 
+/**
+ * Clean Hebrew synonym map so intent-based searches (rooms, outdoor covered patios,
+ * frames/canvas alternatives, furniture pairing, gifts) return relevant artworks.
+ */
+const SEARCH_SYNONYMS: Record<string, string[]> = {
+  זכוכית: ["*"],
+  "תמונות לבית": ["*"],
+  "תמונות זכוכית": ["*"],
+  "אמנות קיר": ["*"],
+  "מתנה לבית": ["*"],
+  מסגרות: ["*"],
+  מסגרת: ["*"],
+  ממוסגר: ["*"],
+  "תמונות ממוסגרות": ["*"],
+  קנבס: ["*"],
+  סלון: ["מודרני", "מופשט", "זהב", "גדול", "אבסטרקט", "*"],
+  רהיטים: ["מודרני", "סלון", "*"],
+  מזנון: ["מודרני", "מינימליסטי", "*"],
+  "פינת אוכל": ["מודרני", "טבע", "נוף", "*"],
+  "חדר שינה": ["רך", "שקט", "מופשט", "*"],
+  גינה: ["טבע", "נוף", "עלים", "פרח", "ירוק", "צמח", "ים", "כחול", "*"],
+  מרפסת: ["טבע", "נוף", "עלים", "פרח", "ירוק", "ים", "כחול", "מודרני", "*"],
+  חוץ: ["טבע", "נוף", "עלים", "ירוק", "כחול", "*"],
+  פאטיו: ["טבע", "נוף", "עלים", "ירוק", "מודרני", "*"],
+};
+
 const schema = z.object({
   cat: fallback(z.string(), "").optional(),
   orient: fallback(z.enum(["all", "square", "rectangle"]), "all").optional(),
@@ -134,13 +160,35 @@ export function ShopCatalogView({
     let list = [...publicProducts];
     const term = query.trim().toLowerCase();
     if (term) {
-      list = list.filter(
-        (p) =>
-          p.name.toLowerCase().includes(term) ||
-          p.style.toLowerCase().includes(term) ||
-          p.description.toLowerCase().includes(term) ||
-          p.colors.some((c) => c.toLowerCase().includes(term)),
-      );
+      const matchesText = (p: import("@/lib/catalog").Product, needle: string) =>
+        p.name.toLowerCase().includes(needle) ||
+        p.style.toLowerCase().includes(needle) ||
+        p.description.toLowerCase().includes(needle) ||
+        (p.categorySlug ?? "").toLowerCase().includes(needle) ||
+        p.colors.some((c) => c.toLowerCase().includes(needle));
+
+      const exactMatches = list.filter((p) => matchesText(p, term));
+      if (exactMatches.length > 0) {
+        list = exactMatches;
+      } else {
+        const synKeys = Object.keys(SEARCH_SYNONYMS).filter(
+          (k) => term.includes(k) || k.includes(term),
+        );
+        const expanded = Array.from(new Set(synKeys.flatMap((k) => SEARCH_SYNONYMS[k])));
+        if (expanded.length > 0) {
+          if (expanded.includes("*")) {
+            const topicalTerms = expanded.filter((t) => t !== "*");
+            const topical = topicalTerms.length
+              ? list.filter((p) => topicalTerms.some((t) => matchesText(p, t)))
+              : [];
+            list = topical.length > 0 ? topical : list;
+          } else {
+            list = list.filter((p) => expanded.some((t) => matchesText(p, t)));
+          }
+        } else {
+          list = [];
+        }
+      }
     }
     if (orient !== "all") list = list.filter((p) => p.orientation === orient);
     if (cat) list = list.filter((p) => p.categorySlug === cat);
