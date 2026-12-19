@@ -902,10 +902,19 @@ function OrderDetailDialog({ order, onClose }: { order: OrderRow; onClose: () =>
     },
   });
 
+  // Fetch with the admin's own session on every click, so access ends the moment the admin role is removed
+  // (no shareable signed link is created).
   const openFile = async (path: string, name: string) => {
-    const { data, error } = await supabase.storage.from("custom-uploads").createSignedUrl(path, 600, { download: name });
-    if (error || !data?.signedUrl) return toast.error("לא ניתן לפתוח את הקובץ");
-    window.open(data.signedUrl, "_blank", "noopener");
+    const { data, error } = await supabase.storage.from("custom-uploads").download(path);
+    if (error || !data) return toast.error("לא ניתן לפתוח את הקובץ");
+    const url = URL.createObjectURL(data);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
   };
 
   return (

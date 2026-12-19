@@ -21,6 +21,33 @@ function rateOk(key: string, max: number, windowMs: number) {
   return true;
 }
 
+// Mirrors src/lib/cancel-order.ts: only the customer on the order may request its cancellation.
+function normalizeOrderNumber(input: string): number | null {
+  const digits = input.trim().replace(/^#/, "").trim();
+  if (!/^\d{1,12}$/.test(digits)) return null;
+  const n = Number(digits);
+  return n > 0 ? n : null;
+}
+
+function normalizePhone(phone: string): string {
+  let digits = phone.replace(/[^\d]/g, "");
+  if (digits.startsWith("972")) digits = digits.slice(3);
+  return digits.replace(/^0+/, "");
+}
+
+function orderMatchesContact(
+  order: { customer_email: string | null; customer_phone: string | null } | null,
+  email: string,
+  phone: string,
+): boolean {
+  if (!order) return false;
+  const orderEmail = (order.customer_email ?? "").trim().toLowerCase();
+  const orderPhone = normalizePhone(order.customer_phone ?? "");
+  const emailOk = orderEmail.length > 0 && orderEmail === email.trim().toLowerCase();
+  const phoneOk = orderPhone.length >= 8 && orderPhone === normalizePhone(phone);
+  return emailOk || phoneOk;
+}
+
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
     status,
@@ -60,10 +87,25 @@ Deno.serve(async (req) => {
   if (!url || !serviceKey) return json({ error: "info@yahalom-la-bait.com" }, 503);
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
+  const orderNo = normalizeOrderNumber(orderNumber);
+  const { data: order } = orderNo
+    ? await admin.from("orders").select("customer_email, customer_phone").eq("order_number", orderNo).maybeSingle()
+    : { data: null };
+  if (!orderNo || !orderMatchesContact(order, email, phone)) {
+    return json(
+      {
+        error:
+          "לא מצאנו הזמנה התואמת לפרטים שהוזנו. ודאו שמספר ההזמנה והאימייל או הטלפון זהים לאלה שנמסרו בהזמנה, או פנו אלינו במייל info@yahalom-la-bait.com.",
+        code: "ORDER_NOT_MATCHED",
+      },
+      404,
+    );
+  }
+
   const { data, error } = await admin
     .from("cancellation_requests")
     .insert({
-      order_number: orderNumber,
+      order_number: String(orderNo),
       customer_name: name,
       customer_email: email,
       customer_phone: phone,
@@ -82,7 +124,7 @@ Deno.serve(async (req) => {
       await fetch(webhook, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "cancellation_request", to: "info@yahalom-la-bait.com", requestId: data.id, orderNumber, name, email, phone, itemType, reason }),
+        body: JSON.stringify({ type: "cancellation_request", to: "info@yahalom-la-bait.com", requestId: data.id, orderNumber: String(orderNo), name, email, phone, itemType, reason }),
       });
     } catch {
       // Non-fatal
