@@ -33,6 +33,71 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_snapshots: {
+        Row: {
+          created_at: string
+          created_by: string
+          entity_key: string
+          entity_type: string
+          id: string
+          snapshot: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          entity_key?: string
+          entity_type: string
+          id?: string
+          snapshot: NonNullable<Json>
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          entity_key?: string
+          entity_type?: string
+          id?: string
+          snapshot?: NonNullable<Json>
+        }
+        Relationships: []
+      }
+      cancellation_requests: {
+        Row: {
+          created_at: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string
+          id: string
+          item_type: string
+          order_number: string
+          reason: string
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_email: string
+          customer_name: string
+          customer_phone: string
+          id?: string
+          item_type: string
+          order_number: string
+          reason?: string
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          customer_email?: string
+          customer_name?: string
+          customer_phone?: string
+          id?: string
+          item_type?: string
+          order_number?: string
+          reason?: string
+          status?: string
+        }
+        Relationships: []
+      }
       categories: {
         Row: {
           created_at: string
@@ -456,21 +521,28 @@ export type Database = {
           company_name: string
           contact_email: string
           contact_phone: string
+          custom_surcharge_ils: number
           facebook_pixel_id: string
           facebook_url: string
+          faq_items: NonNullable<Json>
+          free_shipping_threshold_ils: number
           ga4_measurement_id: string
           google_business_url: string
           google_maps_url: string
           gsc_verification: string
           gtm_container_id: string
+          hero_config: NonNullable<Json>
           id: boolean
           instagram_url: string
+          installation_large_ils: number
+          installation_standard_ils: number
           large_size_install_note: string
           logo_url: string
           payment_methods: NonNullable<Json>
           pickup_address: string
           pickup_enabled: boolean
           pickup_instructions: string
+          shipping_fee_ils: number
           shipping_lead_time_text: string
           show_warranty: boolean
           site_description: string
@@ -488,21 +560,28 @@ export type Database = {
           company_name?: string
           contact_email?: string
           contact_phone?: string
+          custom_surcharge_ils?: number
           facebook_pixel_id?: string
           facebook_url?: string
+          faq_items?: NonNullable<Json>
+          free_shipping_threshold_ils?: number
           ga4_measurement_id?: string
           google_business_url?: string
           google_maps_url?: string
           gsc_verification?: string
           gtm_container_id?: string
+          hero_config?: NonNullable<Json>
           id?: boolean
           instagram_url?: string
+          installation_large_ils?: number
+          installation_standard_ils?: number
           large_size_install_note?: string
           logo_url?: string
           payment_methods?: NonNullable<Json>
           pickup_address?: string
           pickup_enabled?: boolean
           pickup_instructions?: string
+          shipping_fee_ils?: number
           shipping_lead_time_text?: string
           show_warranty?: boolean
           site_description?: string
@@ -519,21 +598,28 @@ export type Database = {
           company_name?: string
           contact_email?: string
           contact_phone?: string
+          custom_surcharge_ils?: number
           facebook_pixel_id?: string
           facebook_url?: string
+          faq_items?: NonNullable<Json>
+          free_shipping_threshold_ils?: number
           ga4_measurement_id?: string
           google_business_url?: string
           google_maps_url?: string
           gsc_verification?: string
           gtm_container_id?: string
+          hero_config?: NonNullable<Json>
           id?: boolean
           instagram_url?: string
+          installation_large_ils?: number
+          installation_standard_ils?: number
           large_size_install_note?: string
           logo_url?: string
           payment_methods?: NonNullable<Json>
           pickup_address?: string
           pickup_enabled?: boolean
           pickup_instructions?: string
+          shipping_fee_ils?: number
           shipping_lead_time_text?: string
           show_warranty?: boolean
           site_description?: string
@@ -543,6 +629,34 @@ export type Database = {
           updated_at?: string
           whatsapp_number?: string
           youtube_url?: string
+        }
+        Relationships: []
+      }
+      url_redirects: {
+        Row: {
+          created_at: string
+          created_by: string
+          from_path: string
+          id: string
+          status_code: number
+          to_path: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by?: string
+          from_path: string
+          id?: string
+          status_code?: number
+          to_path: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          from_path?: string
+          id?: string
+          status_code?: number
+          to_path?: string
         }
         Relationships: []
       }
