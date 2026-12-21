@@ -1044,7 +1044,7 @@ function SiteSettingsPanel({ editorEmail, onDirtyChange }: { editorEmail: string
       <div className="space-y-4 border border-hairline bg-gallery-elevated p-6">
         <h2 className="font-display text-2xl text-foreground">פרטי קשר ואמצעי תשלום</h2>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="אימייל ממותג"><input type="email" value={form.contact_email} onChange={(e) => setField("contact_email", e.target.value)} className={inputCls} dir="ltr" /></Field>
+          <Field label="אימייל ליצירת קשר"><input type="email" value={form.contact_email} readOnly className={inputCls} dir="ltr" /></Field>
           <Field label="טלפון"><input value={form.contact_phone} onChange={(e) => setField("contact_phone", e.target.value)} className={inputCls} dir="ltr" /></Field>
         </div>
         <div className="space-y-2">

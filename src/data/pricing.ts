@@ -30,7 +30,7 @@ export const BRAND_INFO = {
   nameEn: "Yahalom LaBait",
   tagline: "הקשבה לחלל — מתאימים יצירה למקום שלך.",
   siteUrl: "https://www.yahalom-la-bait.com",
-  email: "info@yahalom-la-bait.com",
+  email: "moshemalkaa@gmail.com",
   phoneDisplay: "053-320-6500",
   phoneE164: "+972-53-320-6500",
   whatsappNumber: "972533206500",

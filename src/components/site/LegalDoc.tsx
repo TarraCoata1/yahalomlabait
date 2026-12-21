@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import { formatLegalDate } from "@/lib/legal";
+import { BRAND_INFO } from "@/data/pricing";
 
 /* ------------------------------------------------------------------ *
  * Minimal, safe Markdown subset renderer (no dangerouslySetInnerHTML)
@@ -226,7 +227,7 @@ export function LegalPage({
       <div className="mt-12 rounded-2xl glass-strong p-8 text-center">
         <h2 className="font-serif text-2xl">יש שאלה על המסמך?</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          צוות יהלום לבית זמין בטלפון 053-320-6500 ובדוא״ל info@yahalom-la-bait.com.
+          צוות יהלום לבית זמין בטלפון 053-320-6500 ובדוא״ל <bdi dir="ltr">{BRAND_INFO.email}</bdi>.
         </p>
         <Link to="/contact" className="btn-copper-pill mt-5 text-sm">
           צור קשר

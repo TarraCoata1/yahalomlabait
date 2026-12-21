@@ -57,7 +57,7 @@ Deno.serve(async (req) => {
 
   const url = Deno.env.get("SUPABASE_URL");
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
-  if (!url || !serviceKey) return json({ error: "info@yahalom-la-bait.com" }, 503);
+  if (!url || !serviceKey) return json({ error: "moshemalkaa@gmail.com" }, 503);
 
   const admin = createClient(url, serviceKey, { auth: { persistSession: false, autoRefreshToken: false } });
   const { data, error } = await admin
@@ -82,7 +82,7 @@ Deno.serve(async (req) => {
       await fetch(webhook, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ type: "cancellation_request", to: "info@yahalom-la-bait.com", requestId: data.id, orderNumber, name, email, phone, itemType, reason }),
+        body: JSON.stringify({ type: "cancellation_request", to: "moshemalkaa@gmail.com", requestId: data.id, orderNumber, name, email, phone, itemType, reason }),
       });
     } catch {
       // Non-fatal

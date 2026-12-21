@@ -21,9 +21,9 @@ import {
 import { resolveRedirectTarget } from "./redirects.ts";
 
 describe("pricing SSOT & consistency rules", () => {
-  it("uses Israeli 18% VAT rate and branded domain email", () => {
+  it("uses Israeli 18% VAT rate and business owner email", () => {
     assert.equal(ISRAEL_VAT_RATE, 0.18);
-    assert.equal(BRAND_INFO.email, "info@yahalom-la-bait.com");
+    assert.equal(BRAND_INFO.email, "moshemalkaa@gmail.com");
   });
 
   it("matches installation fees (₪300 <= 70x100, ₪420 > 70x100)", () => {
@@ -60,7 +60,7 @@ describe("pricing SSOT & consistency rules", () => {
     const llms = readFileSync(resolve("public/llms.txt"), "utf8");
     const full = readFileSync(resolve("public/llms-full.txt"), "utf8");
     for (const content of [llms, full]) {
-      assert.ok(content.includes("info@yahalom-la-bait.com"));
+      assert.ok(content.includes("moshemalkaa@gmail.com"));
       assert.ok(content.includes("₪59"));
       assert.ok(content.includes("₪1,800"));
       assert.ok(content.includes("₪300"));

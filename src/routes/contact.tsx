@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Phone, Mail, MapPin, Clock } from "lucide-react";
 import { useState } from "react";
 import { jsonLd, breadcrumbSchema } from "@/lib/seo";
+import { BRAND_INFO } from "@/data/pricing";
 import { pageSeoQuery, buildSeoHead } from "@/lib/page-seo";
 
 export const Route = createFileRoute("/contact")({
@@ -24,7 +25,7 @@ export const Route = createFileRoute("/contact")({
             name: "יהלום לבית",
             alternateName: "יהלום לבית",
             telephone: "+972-53-320-6500",
-            email: "info@yahalom-la-bait.com",
+            email: BRAND_INFO.email,
             url: "https://www.yahalom-la-bait.com",
             priceRange: "₪₪₪",
             address: {
@@ -89,7 +90,7 @@ function Contact() {
         <aside className="space-y-4">
           {[
             { i: Phone, t: "טלפון", d: "053-320-6500", href: "tel:0533206500" },
-            { i: Mail, t: "אימייל", d: "info@yahalom-la-bait.com", href: "mailto:info@yahalom-la-bait.com" },
+            { i: Mail, t: "אימייל", d: BRAND_INFO.email, href: `mailto:${BRAND_INFO.email}` },
             { i: MapPin, t: "מיקום", d: "מודיעין, ישראל" },
             { i: Clock, t: "שעות פעילות", d: "א'–ה' · 10:00–18:00" },
           ].map((c) => {

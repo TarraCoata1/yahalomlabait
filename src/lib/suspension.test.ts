@@ -7,9 +7,9 @@ const expect = (actual: unknown) => ({ toBe: (expected: unknown) => assert.equal
 describe("suspension rules", () => {
   it("disables the centralized suspension", () => expect(SITE_SUSPENDED).toBe(false));
   it("uses the requested brand destination", () => expect(SUSPENSION_CONTACT.brand).toBe("https://www.tarracoata.com"));
-  it("addresses the support mailbox with the requested subject", () => {
+  it("addresses the business owner mailbox with the requested subject", () => {
     const url = new URL(SUSPENSION_CONTACT.emailHref);
-    expect(url.pathname).toBe("support@tarracoata.com");
+    expect(url.pathname).toBe("moshemalkaa@gmail.com");
     expect(url.searchParams.get("subject")).toBe("פנייה בנושא זמינות אתר");
   });
   it("uses the requested WhatsApp conversation and message", () => {

@@ -133,9 +133,7 @@ export async function fetchSiteSettings(): Promise<SiteSettings> {
         Object.entries(data).filter(([, v]) => v !== null && v !== undefined),
       ),
     } as SiteSettings;
-    if (merged.contact_email === "moshemalkaa@gmail.com") {
-      merged.contact_email = BRAND_INFO.email;
-    }
+    merged.contact_email = BRAND_INFO.email;
     return merged;
   } catch {
     return DEFAULT_SITE_SETTINGS;
