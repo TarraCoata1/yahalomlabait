@@ -28,7 +28,6 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ApiCancelOrderRouteImport } from './routes/api.cancel-order'
 import { Route as ApiGuestCheckoutRouteImport } from './routes/api.guest-checkout'
-import { Route as ApiGuestUploadRouteImport } from './routes/api.guest-upload'
 import { Route as GuidesExtraClearGlassVsCanvasRouteImport } from './routes/guides.extra-clear-glass-vs-canvas'
 import { Route as GuidesGlassArtSizeGuideRouteImport } from './routes/guides.glass-art-size-guide'
 import { Route as GuidesHangingTemperedGlassArtRouteImport } from './routes/guides.hanging-tempered-glass-art'
@@ -132,11 +131,6 @@ const ApiGuestCheckoutRoute = ApiGuestCheckoutRouteImport.update({
   path: '/api/guest-checkout',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiGuestUploadRoute = ApiGuestUploadRouteImport.update({
-  id: '/api/guest-upload',
-  path: '/api/guest-upload',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const GuidesExtraClearGlassVsCanvasRoute =
   GuidesExtraClearGlassVsCanvasRouteImport.update({
     id: '/guides/extra-clear-glass-vs-canvas',
@@ -195,7 +189,6 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/api/cancel-order': typeof ApiCancelOrderRoute
   '/api/guest-checkout': typeof ApiGuestCheckoutRoute
-  '/api/guest-upload': typeof ApiGuestUploadRoute
   '/guides/extra-clear-glass-vs-canvas': typeof GuidesExtraClearGlassVsCanvasRoute
   '/guides/glass-art-size-guide': typeof GuidesGlassArtSizeGuideRoute
   '/guides/hanging-tempered-glass-art': typeof GuidesHangingTemperedGlassArtRoute
@@ -224,7 +217,6 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/api/cancel-order': typeof ApiCancelOrderRoute
   '/api/guest-checkout': typeof ApiGuestCheckoutRoute
-  '/api/guest-upload': typeof ApiGuestUploadRoute
   '/guides/extra-clear-glass-vs-canvas': typeof GuidesExtraClearGlassVsCanvasRoute
   '/guides/glass-art-size-guide': typeof GuidesGlassArtSizeGuideRoute
   '/guides/hanging-tempered-glass-art': typeof GuidesHangingTemperedGlassArtRoute
@@ -254,7 +246,6 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/api/cancel-order': typeof ApiCancelOrderRoute
   '/api/guest-checkout': typeof ApiGuestCheckoutRoute
-  '/api/guest-upload': typeof ApiGuestUploadRoute
   '/guides/extra-clear-glass-vs-canvas': typeof GuidesExtraClearGlassVsCanvasRoute
   '/guides/glass-art-size-guide': typeof GuidesGlassArtSizeGuideRoute
   '/guides/hanging-tempered-glass-art': typeof GuidesHangingTemperedGlassArtRoute
@@ -285,7 +276,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/cancel-order'
     | '/api/guest-checkout'
-    | '/api/guest-upload'
     | '/guides/extra-clear-glass-vs-canvas'
     | '/guides/glass-art-size-guide'
     | '/guides/hanging-tempered-glass-art'
@@ -314,7 +304,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/cancel-order'
     | '/api/guest-checkout'
-    | '/api/guest-upload'
     | '/guides/extra-clear-glass-vs-canvas'
     | '/guides/glass-art-size-guide'
     | '/guides/hanging-tempered-glass-art'
@@ -343,7 +332,6 @@ export interface FileRouteTypes {
     | '/terms'
     | '/api/cancel-order'
     | '/api/guest-checkout'
-    | '/api/guest-upload'
     | '/guides/extra-clear-glass-vs-canvas'
     | '/guides/glass-art-size-guide'
     | '/guides/hanging-tempered-glass-art'
@@ -373,7 +361,6 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   ApiCancelOrderRoute: typeof ApiCancelOrderRoute
   ApiGuestCheckoutRoute: typeof ApiGuestCheckoutRoute
-  ApiGuestUploadRoute: typeof ApiGuestUploadRoute
   GuidesExtraClearGlassVsCanvasRoute: typeof GuidesExtraClearGlassVsCanvasRoute
   GuidesGlassArtSizeGuideRoute: typeof GuidesGlassArtSizeGuideRoute
   GuidesHangingTemperedGlassArtRoute: typeof GuidesHangingTemperedGlassArtRoute
@@ -518,13 +505,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiGuestCheckoutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/guest-upload': {
-      id: '/api/guest-upload'
-      path: '/api/guest-upload'
-      fullPath: '/api/guest-upload'
-      preLoaderRoute: typeof ApiGuestUploadRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/guides/extra-clear-glass-vs-canvas': {
       id: '/guides/extra-clear-glass-vs-canvas'
       path: '/guides/extra-clear-glass-vs-canvas'
@@ -597,7 +577,6 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   ApiCancelOrderRoute: ApiCancelOrderRoute,
   ApiGuestCheckoutRoute: ApiGuestCheckoutRoute,
-  ApiGuestUploadRoute: ApiGuestUploadRoute,
   GuidesExtraClearGlassVsCanvasRoute: GuidesExtraClearGlassVsCanvasRoute,
   GuidesGlassArtSizeGuideRoute: GuidesGlassArtSizeGuideRoute,
   GuidesHangingTemperedGlassArtRoute: GuidesHangingTemperedGlassArtRoute,

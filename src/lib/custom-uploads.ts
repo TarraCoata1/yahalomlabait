@@ -76,15 +76,18 @@ function safeName(name: string): string {
   return name.replace(/[^\w.-]+/g, "_").slice(0, 120);
 }
 
-/** Authenticated direct upload into user's own RLS-protected folder. */
+/**
+ * Uploads need a signed-in account: the file goes straight into the user's own
+ * RLS-protected folder, so every stored file has an identified owner.
+ */
 export async function uploadCustomFile(
-  sessionId: string,
+  userId: string,
   file: File,
   onProgress?: (pct: number) => void,
 ): Promise<string> {
   const ts = Date.now();
   const rand = Math.random().toString(36).slice(2, 8);
-  const path = `${sessionId}/${ts}-${rand}-${safeName(file.name)}`;
+  const path = `${userId}/${ts}-${rand}-${safeName(file.name)}`;
 
   onProgress?.(20);
   const { error } = await supabase.storage
@@ -95,49 +98,6 @@ export async function uploadCustomFile(
       contentType: file.type || undefined,
     });
   if (error) throw error;
-  onProgress?.(100);
-  return path;
-}
-
-/**
- * Guest upload flow via validated server endpoint `/api/guest-upload`.
- * Obtains a one-time signed upload URL so `custom-uploads` stays closed to direct `anon` writes.
- */
-export async function uploadGuestCustomFile(
-  sessionId: string,
-  file: File,
-  onProgress?: (pct: number) => void,
-): Promise<string> {
-  onProgress?.(15);
-  const res = await fetch("/api/guest-upload", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      sessionId,
-      fileName: file.name,
-      fileSize: file.size,
-      contentType: file.type || undefined,
-    }),
-  });
-
-  if (!res.ok) {
-    const errBody = (await res.json().catch(() => ({}))) as { error?: string };
-    throw new Error(errBody.error || "העלאת הקובץ נכשלה.");
-  }
-
-  const { path, signedUrl } = (await res.json()) as { path: string; signedUrl: string };
-  onProgress?.(50);
-
-  const putRes = await fetch(signedUrl, {
-    method: "PUT",
-    headers: { "Content-Type": file.type || "application/octet-stream" },
-    body: file,
-  });
-
-  if (!putRes.ok) {
-    throw new Error("העלאת הקובץ לשרת נכשלה. נסו שוב.");
-  }
-
   onProgress?.(100);
   return path;
 }

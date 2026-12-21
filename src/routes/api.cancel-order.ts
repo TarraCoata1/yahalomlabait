@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import type {} from "@tanstack/react-start";
 import { z } from "zod";
 import { BRAND_INFO } from "@/data/pricing";
+import { normalizeOrderNumber, orderMatchesContact } from "@/lib/cancel-order";
 import {
   checkRateLimit,
   getAdminSupabase,
@@ -72,10 +73,29 @@ export const Route = createFileRoute("/api/cancel-order")({
           );
         }
 
+        // Only the customer on the order may request its cancellation.
+        const orderNumber = normalizeOrderNumber(d.orderNumber);
+        const { data: order } = orderNumber
+          ? await admin
+              .from("orders")
+              .select("customer_email, customer_phone")
+              .eq("order_number", orderNumber)
+              .maybeSingle()
+          : { data: null };
+        if (!orderNumber || !orderMatchesContact(order, d.email, d.phone)) {
+          return jsonResponse(
+            {
+              error: `לא מצאנו הזמנה התואמת לפרטים שהוזנו. ודאו שמספר ההזמנה והאימייל או הטלפון זהים לאלה שנמסרו בהזמנה, או פנו אלינו במייל ${BRAND_INFO.email}.`,
+              code: "ORDER_NOT_MATCHED",
+            },
+            404,
+          );
+        }
+
         const { data, error } = await admin
           .from("cancellation_requests")
           .insert({
-            order_number: d.orderNumber,
+            order_number: String(orderNumber),
             customer_name: d.name,
             customer_email: d.email,
             customer_phone: d.phone,
@@ -101,6 +121,7 @@ export const Route = createFileRoute("/api/cancel-order")({
                 to: BRAND_INFO.email,
                 requestId: data.id,
                 ...d,
+                orderNumber: String(orderNumber),
               }),
             });
           } catch {
