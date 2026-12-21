@@ -38,10 +38,10 @@
 ## 3. Motion, CRO & Strict Bans
 - UI motion ceiling `< 300ms`; optimistic feedback `< 100ms`; default `ease-out` (never `ease-in`); animate scale from `0.95` (never `0`); press `scale(0.97)`; GPU-only (`transform`, `opacity`, `clip-path`).
 - Use View Transition API (gallery → PDP) and CSS Scroll-Driven Animations; honor `prefers-reduced-motion: reduce`.
-- **STRICT BANS:** No Scroll Hijacking. No Custom Cursors. No Accessibility Overlay Widgets. No floating elements overlapping prices/CTAs. No opening `anon` directly on Supabase `place_order` or `custom-uploads` (use validated server routes with signed URLs & rate limiting).
+- **STRICT BANS:** No Scroll Hijacking. No Custom Cursors. No Accessibility Overlay Widgets. No floating elements overlapping prices/CTAs. No opening `anon` on Supabase `place_order` or `custom-uploads`, directly or through a server route that signs uploads for unidentified callers (uploads go through the signed-in user's own RLS folder).
 - **Hero:** Clean 50ms above-the-fold composition; trust strip below fold.
 - **Catalog:** Never dump 210+ cards into one flat grid. Instant search, real price/newest sorting, 24-item pagination/load-more.
-- **PDP & Custom:** Dynamic `WallScalePreview` (studio sheen vs. 240cm sofa wall scale). `/custom`: Guest upload + 25% Endowed-Progress Space Quiz + sticky preview + transparent pricing.
+- **PDP & Custom:** Dynamic `WallScalePreview` (studio sheen vs. 240cm sofa wall scale). `/custom`: sign-in required to upload (every stored file needs an identified owner; no guest upload endpoint) + 25% Endowed-Progress Space Quiz + sticky preview + transparent pricing.
 - **Cart & Checkout:** Slide-out RTL Cart Drawer with `₪1,800` free-shipping bar, upfront `₪59` shipping, 5s Undo Toast. Guest Checkout default (6–8 fields), reconciled pickup/cash, 18 component states.
 
 ## 4. SEO / AEO / GEO & Israeli Law (P0)

@@ -45,10 +45,10 @@ import {
   readImageDimensions,
   toAttachments,
   uploadCustomFile,
-  uploadGuestCustomFile,
   validateFile,
   type UploadItem,
 } from "@/lib/custom-uploads";
+import { SignUpCard } from "@/components/site/SignUpCard";
 import { WallScalePreview } from "@/components/site/WallScalePreview";
 import { SignatureButton } from "@/components/site/SignatureButton";
 import { ProductCard } from "@/components/site/ProductCard";
@@ -69,17 +69,6 @@ export const Route = createFileRoute("/custom")({
   component: CustomPage,
 });
 
-function getGuestSessionId(): string {
-  if (typeof window === "undefined") return "guest-ssr";
-  const key = "ylb-guest-upload-sid";
-  let existing = window.localStorage.getItem(key);
-  if (!existing) {
-    existing = `g-${Math.random().toString(36).slice(2, 10)}${Date.now().toString(36)}`;
-    window.localStorage.setItem(key, existing);
-  }
-  return existing;
-}
-
 function randomId() {
   return Math.random().toString(36).slice(2, 10);
 }
@@ -95,7 +84,7 @@ const QUIZ_PALETTE = ["שחור, לבן וזהב", "גווני אבן ובז׳",
 
 function CustomPage() {
   const { data: allProducts } = useSuspenseQuery(productsQuery);
-  const { user } = useSession();
+  const { user, loading: sessionLoading } = useSession();
 
   const [mode, setMode] = useState<"upload" | "quiz">("upload");
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
@@ -114,8 +103,7 @@ function CustomPage() {
   const [quizPalette, setQuizPalette] = useState<string>("");
 
   const add = useCart((s) => s.add);
-  const guestSessionId = useMemo(() => getGuestSessionId(), []);
-  const sessionId = user?.id ?? guestSessionId;
+  const sessionId = user?.id ?? "guest";
 
   const sizeList = sizesFor(orientation);
   const size = sizeList[Math.min(sizeIdx, sizeList.length - 1)] ?? sizeList[0];
@@ -159,6 +147,11 @@ function CustomPage() {
   }, [allProducts, quizStyle, quizWallIdx]);
 
   const handleFiles = async (files: FileList | File[]) => {
+    const userId = user?.id;
+    if (!userId) {
+      toast.error("יש להתחבר לחשבון כדי להעלות קבצים");
+      return;
+    }
     const arr = Array.from(files);
     if (uploads.length + arr.length > MAX_FILES) {
       toast.error(`ניתן להעלות עד ${MAX_FILES} קבצים`);
@@ -177,8 +170,7 @@ function CustomPage() {
 
       setUploads((u) => [...u, { id, file, previewUrl, dimensions, progress: 5, status: "uploading" }]);
       try {
-        const uploader = user?.id ? uploadCustomFile : uploadGuestCustomFile;
-        const path = await uploader(sessionId, file, (pct) => {
+        const path = await uploadCustomFile(userId, file, (pct) => {
           setUploads((u) => u.map((it) => (it.id === id ? { ...it, progress: pct } : it)));
         });
         setUploads((u) => u.map((it) => (it.id === id ? { ...it, status: "done", progress: 100, path } : it)));
@@ -237,7 +229,7 @@ function CustomPage() {
         <p className="text-xs font-medium tracking-[0.18em] text-copper-deep">הקשבה לחלל · עיצוב אישי</p>
         <h1 className="text-display-section mt-3 text-foreground">היצירה שלך, על זכוכית פרימיום</h1>
         <p className="mt-3 text-sm text-ink-secondary md:text-base">
-          העלו תמונה ללא צורך בהתחברות, או ענו על שאלון קצר להתאמה לחלל. הצוות שלנו בודק כל קובץ ושולח הוכחה דיגיטלית לפני ההדפסה.
+          התחברו והעלו תמונה, או ענו על שאלון קצר להתאמה לחלל. הצוות שלנו בודק כל קובץ ושולח הוכחה דיגיטלית לפני ההדפסה.
         </p>
 
         {/* 25% Endowed Progress Bar */}
@@ -422,40 +414,58 @@ function CustomPage() {
 
           {/* 4-Step Configuration Form */}
           <div className="space-y-6">
-            {/* Step 1: Guest Upload (NO Sign-In Wall!) */}
+            {/* Step 1: Upload (signed-in accounts only, so every file has an owner) */}
             <section onFocus={() => setStep(1)} className="rounded-2xl border border-hairline bg-gallery-elevated p-6">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-xl text-foreground">1. העלאת קבצים (ללא התחברות)</h2>
+                <h2 className="font-display text-xl text-foreground">1. העלאת קבצים</h2>
                 <span className="tabular-nums-bidi text-xs text-muted-foreground">{uploads.length}/{MAX_FILES}</span>
               </div>
               <p className="mt-1 text-xs text-muted-foreground">
                 JPG / PNG / WEBP / HEIC / SVG / PDF / AI / EPS · עד <bdi dir="ltr">{MAX_FILE_MB}MB</bdi> לקובץ
               </p>
-              <input
-                ref={fileRef}
-                type="file"
-                accept={ACCEPT_ATTR}
-                multiple
-                hidden
-                onChange={(e) => e.target.files && handleFiles(e.target.files)}
-              />
-              <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
-                onDragLeave={() => setDragOver(false)}
-                onDrop={(e) => {
-                  e.preventDefault();
-                  setDragOver(false);
-                  if (e.dataTransfer.files?.length) void handleFiles(e.dataTransfer.files);
-                }}
-                className={`rounded-full mt-4 flex min-h-28 w-full flex-col items-center justify-center gap-2 border border-dashed px-4 py-6 text-sm transition-colors ${
-                  dragOver ? "border-copper-deep bg-copper-tint" : "border-hairline bg-gallery-surface hover:border-copper-deep"
-                }`}
-              >
-                <Upload className="h-5 w-5 text-copper-deep" aria-hidden="true" />
-                <span>{uploads.length ? "הוסף קבצים נוספים" : "בחר קבצים או גרור לכאן"}</span>
-              </button>
+              {!user ? (
+                sessionLoading ? (
+                  <div className="mt-4 grid min-h-28 place-items-center" role="status" aria-label="טוען">
+                    <Loader2 className="h-5 w-5 animate-spin text-copper-deep" aria-hidden="true" />
+                  </div>
+                ) : (
+                  <div className="mt-4">
+                    <SignUpCard
+                      title="התחברות להעלאת קבצים"
+                      description="כדי לשמור על הקבצים שלכם, העלאה אפשרית רק מחשבון מחובר. ההתחברות נמשכת כמה שניות."
+                      redirectPath="/custom"
+                    />
+                  </div>
+                )
+              ) : (
+                <>
+                <input
+                  ref={fileRef}
+                  type="file"
+                  accept={ACCEPT_ATTR}
+                  multiple
+                  hidden
+                  onChange={(e) => e.target.files && handleFiles(e.target.files)}
+                />
+                <button
+                  type="button"
+                  onClick={() => fileRef.current?.click()}
+                  onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
+                  onDragLeave={() => setDragOver(false)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragOver(false);
+                    if (e.dataTransfer.files?.length) void handleFiles(e.dataTransfer.files);
+                  }}
+                  className={`rounded-full mt-4 flex min-h-28 w-full flex-col items-center justify-center gap-2 border border-dashed px-4 py-6 text-sm transition-colors ${
+                    dragOver ? "border-copper-deep bg-copper-tint" : "border-hairline bg-gallery-surface hover:border-copper-deep"
+                  }`}
+                >
+                  <Upload className="h-5 w-5 text-copper-deep" aria-hidden="true" />
+                  <span>{uploads.length ? "הוסף קבצים נוספים" : "בחר קבצים או גרור לכאן"}</span>
+                </button>
+                </>
+              )}
 
               {uploads.length > 0 && (
                 <ul className="mt-4 divide-y divide-hairline border-t border-hairline">

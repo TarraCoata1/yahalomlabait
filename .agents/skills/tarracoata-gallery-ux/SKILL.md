@@ -62,7 +62,7 @@ Keep Light Mode as default for maximum Processing Fluency and accurate artwork c
 - **Clean 50ms Hero + `SignatureButton`:** Single flagship room composition, concise Hebrew headline, primary `SignatureButton` (subtle pointer-only magnetic pull disabled on touch/keyboard/`prefers-reduced-motion`). Trust strip below the fold.
 - **Gallery-to-PDP View Transition + Uniform Framing:** `view-transition-name: artwork-<slug>` on cards and PDP image. Instant search (`< 100ms`), true sort (`featured`, `price-asc`, `price-desc`, `newest`, `title-asc`), 24-item incremental load-more.
 - **Interactive Wall-Scale Room Preview (PDP):** Toggle `תצוגת סטודיו` (subtle pointer-reactive CSS glass specular sheen) vs. `תצוגה על קיר` (`240 cm` minimalist sofa reference with true cm-to-sofa scaling + 3 wall swatches: `טיח שמנת`, `אפור בטון`, `פחם כהה`).
-- **`/custom` — Guest Upload + 25% Endowed Progress:** Server-signed guest upload (no forced Google Sign-In wall) OR 4-prompt `"התאמה לחלל"` quiz (natural light → style → wall width → palette). `sticky` live `WallScalePreview`, itemized pricing breakdown (`₪900` studio prep/proofing surcharge + size price from `src/data/pricing.ts`).
+- **`/custom` — Signed-In Upload + 25% Endowed Progress:** Upload into the signed-in user's own folder (sign-in card shown in step 1; no guest upload endpoint) OR 4-prompt `"התאמה לחלל"` quiz (natural light → style → wall width → palette). `sticky` live `WallScalePreview`, itemized pricing breakdown (`₪900` studio prep/proofing surcharge + size price from `src/data/pricing.ts`).
 
 ## 3. Single Source of Truth (`src/data/pricing.ts`)
 - Sizes: `RECT_SIZES` (`15×20` ₪300 → `100×200` ₪2,400) & `SQUARE_SIZES` (`30×30` ₪420 → `100×100` ₪1,080), VAT-inclusive (Israeli 18% VAT).
